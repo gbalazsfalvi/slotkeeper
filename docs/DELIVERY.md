@@ -12,6 +12,10 @@ The first full correction verification retained a formatting ERROR; the next ret
 
 An intermediate full verification passed all 70 tasks and 15 security categories at source `4287c576caaca0f376e05c4b1100798fa8a637c22ebf4d06c3ae1134dd7cb729`. The subsequent lifecycle audit pinned one short-lived measurement clock caller: a new regression observed 40 residual backends before closure and zero afterward. Both fixture-connection cases then passed. Final verification includes that additional regression and its separately recorded source identity.
 
+The next fresh whole verification passed **218 Java results**, **18 React tests**, fifteen security categories and all eight actual browser journeys at input `aab58481234c4c2f4917490b278477574fe8def708df368bcf6ada2fe5e15fe8`. Its complete fifteen-arm comparison retained **52 PASS / 2 FAIL**, with unchanged workload and no source drift. Seed-one Ed25519/budget-on missed three benign deadlines; ML-DSA/budget-off exceeded its paired p95 allowance. Those are real failures, even though the originally failing five gate combinations passed in that repetition.
+
+The next native regression reproduced independent slots unnecessarily waiting on an exclusive parent-room lock. Shared room-read protection plus an exclusive slot lock now permits those independent transactions while preserving same-slot exclusion and room-disable exclusion. All three new cases and the full **23-case PostgreSQL booking class** passed, as did application/core Javadoc. The [dispatch diagnostic](evidence/pqc-dispatch-diagnostic/README.md) retains numeric before/after timings, observed waits and exact artifact inventories; it does not replace the required final full comparison.
+
 ## Signed-admission extension — 19 November 2026
 
 This extension is local only. It adds an independent issuer, fixed-profile ML-DSA-65 hold permits, mutually authenticated and pinned service identities, nonrefundable approval accounting, atomic one-use redemption and receipt-first recovery. Neither normal executable exposes comparison-only algorithms or disabled budgets. No new GitHub release or portfolio deployment is part of this delivery.
@@ -20,7 +24,7 @@ The [admission contract](ADMISSION.md), [runtime and upgrade procedure](LOCAL_PQ
 
 The extension keeps physical offered-arrival latency separate from logical decision-time occupancy. Its security assertions and performance gates are independently reported. Shared-host performance observations can fail even when no duplicate or unauthorized write is observed. A failed gate is a result to inspect, not a reason to change the frozen threshold.
 
-### Final corrected verification and comparison
+### Earlier fenced verification and comparison — archived
 
 Final executable-code revision: `5674da5`; execution-input SHA-256: `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`. Later commits add documentation and recovery orchestration outside the measured execution-input set. The orchestration and loaded artifacts have their own provenance.
 
@@ -42,9 +46,9 @@ The normal ML-DSA/budget-on treatment completed 200/200 benign intents per seed.
 
 The approval budget reduced paired logical single-actor occupancy from 18–20 to four slot-minutes: 77.78–80%. All arms still allowed 200 holds from 100 valid actors. Three approvals for occupied slots also exhausted the budget before a free legitimate request in every budget-on repetition. Authority, abuse policy, legitimate-user cost and performance are separate conclusions.
 
-Current desktop/mobile and security/comparison images are actual captures from the corrected source. [The method](PQC_MEASUREMENTS.md) and [median/range analysis](evidence/pqc-admission-fenced/comparison/analysis.md) give the full denominators and boundaries. Original v0.1.0 and pre-fence evidence remain unchanged below and in their own snapshots.
+The archived [49 PASS / 5 FAIL comparison capture](images/slotkeeper-pqc-comparison-fenced.png) and [fenced security capture](images/slotkeeper-pqc-security-fenced.png) belong to this source identity. [The method](PQC_MEASUREMENTS.md) and [median/range analysis](evidence/pqc-admission-fenced/comparison/analysis.md) give the full denominators and boundaries. Original v0.1.0 and pre-fence evidence remain unchanged below and in their own snapshots.
 
-### Canonical local main adoption
+### Earlier canonical local main adoption — archived
 
 The completed branch was integrated into local `main`, then the normal `up` command built and started the product at http://127.0.0.1:4190 against its existing database volume. V003/V004 were applied additively after issuer-role provisioning. All 22 earlier reservation IDs, 29 complete receipt rows, 48 complete event rows and the eight original private configuration values survived. No history reset or credential rotation was used.
 
@@ -66,7 +70,7 @@ Trust replacement uses actual independent cryptographic verifier workers. It sho
 
 The subsequent `pqc-browser` command passed all eight actual Chromium journeys against independent signed fixtures: four desktop cases in 14.5 seconds and four mobile cases in 13.1 seconds, with retries disabled. Member booking/cancellation, room administration, stale-slot conflict and per-workspace roles all used the normal UI and actual session/CSRF login. Each viewport received a fresh disposable dataset so one viewport's nonrefundable approvals did not contaminate the other. Persistent local history was not reset.
 
-The extension's desktop/mobile booking images and security-report image in `docs/images/slotkeeper-pqc-*.png` are actual captures from these runs. No permit, signing key, cookie or private credential is shown.
+The original pre-fence [security report](evidence/pqc-admission/security/report.html) and [browser record](evidence/pqc-admission/browser/report.json) retain these observations. Common image filenames can be refreshed by later verified runs; this section's source identity is the original typed export.
 
 ### Frozen comparison and evidence delivery
 
@@ -76,7 +80,7 @@ The full repeated comparison completed all 15 arm executions at the same executi
 
 The normal ML-DSA/budget-on treatment met every applicable gate in all three seeds: 200/200 benign and 100/100 quiet-stressed successes each time, benign p95 median 150.06 ms [128.21–240.94], and four logical unconfirmed slot-minutes against the paired historical 18. The 77.78% occupancy reduction is a policy observation under the declared decision-time workload. Every arm still reached 200 simultaneous valid-actor holds. Three occupied-slot approvals exhausted the budget before a genuinely free request in all budget-on repetitions.
 
-[Original typed exports and portable snapshot](evidence/pqc-admission/README.md), [all repetitions and ranges](evidence/pqc-admission/comparison/analysis.md), and [the method](PQC_MEASUREMENTS.md) preserve these costs and failed gates. The earlier pilot, with two setup errors, is included separately. No selective replacement of pilot arms or post-observation threshold adjustment was used. The comparison screenshot is an actual capture of its FAIL-marked HTML.
+[Original typed exports and portable snapshot](evidence/pqc-admission/README.md), [all repetitions and ranges](evidence/pqc-admission/comparison/analysis.md), and [the method](PQC_MEASUREMENTS.md) preserve these costs and failed gates. The earlier pilot, with two setup errors, is included separately. No selective replacement of pilot arms or post-observation threshold adjustment was used. The [original FAIL-marked HTML](evidence/pqc-admission/comparison/report.html) belongs to this pre-fence collection; the separately archived fenced PNG belongs to the later 49/5 collection.
 
 ### Execution decisions and their costs
 

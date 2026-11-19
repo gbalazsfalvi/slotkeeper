@@ -46,4 +46,35 @@ The original distribution reproduced a benign p95 of 830.37 ms and 83/100 quiet 
 
 The diagnostic is one unrandomized before/after pair on a shared host. It is not the acceptance dataset, population confidence or an isolated cryptographic benchmark. Original terminal samples lack complete dispatch and packet timelines. No zero-attempt sample occurred in the three failed original quiet cohorts; that alone neither establishes nor excludes client-queue starvation. In both the original and corrected diagnostic, some one-attempt intents took longer than their configured attempt budget end to end, leaving client scheduling/queueing and deadline-enforcement scheduling relevant. Exact per-request causal decomposition is not established.
 
-The correction removes the demonstrated handshake cost. The complete unchanged five-arm, three-seed comparison is still the gate for whether the requested five failures are corrected. Its eventual observations, including any remaining failure, must be recorded beside the original data rather than replacing it.
+## The first complete correction still had two failing gates
+
+The first complete correction repetition (`20261119T145230Z-85899708`, input SHA-256 `aab58481234c4c2f4917490b278477574fe8def708df368bcf6ada2fe5e15fe8`) completed all fifteen arm/seed executions with no input drift. It had **52 PASS / 2 FAIL** gates. The five originally failing arm/seed/gate combinations passed in this repetition, but that alone was not sufficient: the whole collection still failed.
+
+| Seed | Arm | Gate | Observation | Unchanged threshold |
+| --- | --- | --- | --- | --- |
+| 2026111901 | Ed25519, budget on | Benign false-positive rate | 3/200 missed the offered deadline; 1.5% | Strictly below 1% |
+| 2026111901 | ML-DSA-65, budget off | Paired benign p95 overhead | 347.4425 ms | At most 150 ms |
+
+All two hundred booking-stage calls eventually completed in the first failing benign cohort, but a late server completion does not turn a missed client deadline into success. Neither failure was excluded or selectively recovered. Fresh verification at the same input identity had passed 218 Java results, 18 React tests, fifteen security categories and eight browser journeys; those functional/security results do not override performance gates.
+
+## A second unnecessary serialization boundary
+
+The booking adapter also requested `FOR UPDATE` on both the slot row and its parent room. Consequently a paused transaction for one slot prevented another transaction from even locking a different slot in that room. Protecting the room's enabled state is necessary; making independent times mutually exclusive is not.
+
+An actual-PostgreSQL regression paused the first transaction after locking its slot and observed the second transaction waiting for a lock on an unrelated slot in the same room. It failed on that observed lock wait, rather than on a guessed performance limit. The correction uses **`FOR SHARE OF r` plus `FOR UPDATE OF s`**. A shared room lock still conflicts with ordinary non-key updates of `enabled`; a key-only lock would not provide that protection. See PostgreSQL's [row-lock conflict rules](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS).
+
+Three real database cases establish the intended behavior: different slots finish independently; a same-slot competitor still waits; and a room-disable update still waits, then causes a later hold to fail with no partial reservation or redemption. The full PostgreSQL booking class passed **23/23**, including the existing real concurrency, rollback and post-lock expiry cases. Its adapters now borrow one explicitly closed per-case clock, matching normal product ownership and avoiding idle pools surviving repeated test cases.
+
+This changes no approval rule, signature algorithm, SQL privilege, resource limit, lock timeout, post-lock time check or atomic replay/redemption boundary. Expiry and administration retain their existing locking behavior.
+
+## Measuring dispatch separately from one HTTP attempt
+
+Private diagnostic copies of the load and browser-actor classes added numeric timestamps around dispatch and HTTP attempts; the measured sources were not changed. The same three child processes were profiled with JFR, and a bounded observer sampled active PostgreSQL wait categories every 100 ms. Raw recordings remain private because they can include JVM environment data. The public [typed diagnostic pair and artifact inventories](../evidence/pqc-dispatch-diagnostic/README.md) contain no sessions, permits, credentials or process logs.
+
+In the before Ed25519/budget-on pressure diagnostic, all hundred quiet intents succeeded, but end-to-end p95 was **3469.44 ms**, dispatch-lateness p95 **3172.37 ms**, and individual-attempt p95 **210.40 ms**. Forty-eight quiet intents began over a second after their offered arrival. The slowest intent took 3851.97 ms, approximately 3326.95 ms before dispatch and 525.04 ms afterward. Separate percentile distributions must not be added; the per-intent records provide that example directly. These observations establish client-side queue amplification in this diagnostic.
+
+After the room-lock correction, the selected pressure diagnostic observed **100/100 successes**, **83.56 ms** end-to-end p95, **1.61 ms** dispatch-lateness p95 and **82.50 ms** individual-attempt p95. No room-lock wait was sampled afterward; a 100 ms sampler cannot prove that every shorter wait disappeared. Only the application JAR differed among one hundred child-classpath JARs, and all eleven diagnostic parent-class hashes matched. Both observers reported zero errors.
+
+The pair is sequential, instrumented and selected, so it is not acceptance evidence or a complete causal decomposition of the historical failures. Its benign p95 was 135.58 ms before and 151.95 ms afterward: there is no blanket claim that every cohort became faster. The historical failed cohorts lack these complete dispatch timelines, so their individual delays cannot be uniquely reconstructed. Client queueing, retries, service contention and shared-host scheduling are distinct contributors; cryptographic stage averages alone do not explain them.
+
+The frozen driver still has sixteen workers, a 512-position queue and identical offered arrivals, deadlines and retry rules. No queue lateness is subtracted, no separate privileged quiet-worker pool is added, and no performance outcome is retried in isolation. The final gate remains a new complete, unchanged fifteen-arm collection under the final exact input identity, with both earlier failed collections retained.
