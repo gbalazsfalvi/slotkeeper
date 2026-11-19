@@ -46,6 +46,9 @@ public final class PrerequisiteRecovery {
         || missing.getFirst().failure() != ArmRun.Failure.PREREQUISITE
         || !missing.getFirst().physical().isEmpty() || missing.getFirst().logical() != null)
       throw new IllegalArgumentException("Only the preregistered empty bootstrap failure is eligible.");
+    if (original.runs().size() != 15 || original.runs().stream()
+        .filter(run -> !(run.seed() == SEED && run.arm() == ARM)).anyMatch(run -> !run.complete()))
+      throw new IllegalArgumentException("All fourteen other original arms must be complete.");
 
     Files.createDirectories(destination.resolve("runs"));
     source.write(destination.resolve("source-manifest.json"));
