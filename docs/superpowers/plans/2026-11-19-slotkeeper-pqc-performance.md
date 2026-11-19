@@ -69,8 +69,10 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - Consumes: Task 1's corrected product and the unchanged frozen harness interfaces.
 - Produces: exact source-identified full verification, browser results and all fifteen new arm/seed observations, including every failed/incomplete outcome.
 
-- [ ] Compare original per-cohort terminal results, attempts, latency, ledger/sign/verify/booking observations and original private process diagnostics. Record what is established and what remains unproven.
-- [ ] Use retained, clearly labeled diagnostic runs to compare the clock/backend effect; do not promote selected diagnostic runs to acceptance evidence.
+- [x] Compare original per-cohort terminal results, attempts, latency, ledger/sign/verify/booking observations and original private process diagnostics. Record what is established and what remains unproven.
+- [x] Use retained, clearly labeled diagnostic runs to compare the clock/backend effect; do not promote selected diagnostic runs to acceptance evidence.
+- [x] Reproduce the newly observed test-owner connection storm in `HttpSecurityTest.fixtureOwnerQueriesReuseAtMostTwoDatabaseBackends`: observed RED with 41 distinct backends.
+- [x] Add test-only `application/src/test/java/io/github/gbalazsfalvi/slotkeeper/support/FixtureOwners.java` with an owned, two-connection Hikari factory. Use it for the repeated owner setup in `HttpSecurityTest`, `PqcSecurityRehearsalTest`, `DatabaseTimeTest` and `PostgresBookingTest`; close owners before their containers. Observed GREEN with two owner backends, all 15 HTTP cases and Spotless passed. Unpooled runtime/URL-specific coverage and all assertions remain.
 - [ ] Run `./slotkeeper.ps1 pqc-rehearse`. Expected all native checks and 15 security categories PASS. Any new failure returns to root-cause investigation and a reproducing test.
 - [ ] Run `./slotkeeper.ps1 pqc-browser`. Expected eight actual desktop/mobile journeys PASS, retries disabled.
 - [ ] Run `./slotkeeper.ps1 pqc-measure` once from the committed verified correction, without other owned heavy work. Expected 15 complete arms, source drift false and all unchanged gates evaluated. A remaining FAIL is not completion: trace it, reproduce the cause and correct it without threshold/workload relaxation before another complete run. Preserve every attempt.

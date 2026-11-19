@@ -2,10 +2,12 @@ package io.github.gbalazsfalvi.slotkeeper.http;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.gbalazsfalvi.slotkeeper.core.admission.*;
 import io.github.gbalazsfalvi.slotkeeper.core.identity.Actor;
 import io.github.gbalazsfalvi.slotkeeper.permit.*;
 import io.github.gbalazsfalvi.slotkeeper.persistence.*;
+import io.github.gbalazsfalvi.slotkeeper.support.FixtureOwners;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
@@ -37,7 +39,7 @@ class PqcSecurityRehearsalTest {
                                   "127.0.0.1", 0),
                               new com.github.dockerjava.api.model.ExposedPort(5432))));
   static final JsonMapper JSON = JsonMapper.builder().build();
-  static DriverManagerDataSource owner;
+  static HikariDataSource owner;
 
   @TempDir(cleanup = CleanupMode.ON_SUCCESS)
   Path directory;
@@ -50,7 +52,7 @@ class PqcSecurityRehearsalTest {
   static void database() {
     DB.start();
     owner =
-        new DriverManagerDataSource(
+        FixtureOwners.open(
             DB.getJdbcUrl() + "&currentSchema=slotkeeper", DB.getUsername(), DB.getPassword());
     var admin = new JdbcTemplate(owner);
     admin.execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-http-test-only'");
@@ -65,6 +67,7 @@ class PqcSecurityRehearsalTest {
 
   @AfterAll
   static void stop() {
+    if (owner != null) owner.close();
     DB.stop();
   }
 
@@ -81,7 +84,7 @@ class PqcSecurityRehearsalTest {
             .atTime(10, 0)
             .atZone(ZoneId.of("Europe/Budapest"))
             .toInstant();
-    issuer = TestIssuer.start(directory.resolve("material"), owner.getUrl());
+    issuer = TestIssuer.start(directory.resolve("material"), owner.getJdbcUrl());
   }
 
   @AfterEach
@@ -118,7 +121,7 @@ class PqcSecurityRehearsalTest {
       for (int worker = 0; worker < 2; worker++)
         workers.add(
             PqcRehearsalProcess.startContention(
-                worker, directory, issuer, slot, owner.getUrl(), replay));
+                worker, directory, issuer, slot, owner.getJdbcUrl(), replay));
       PqcRehearsalProcess.awaitFiles(directory, List.of("warm-0.json", "warm-1.json"), workers, 40);
       // Warm the actual issuer's signing path with a different synthetic subject, outside counts.
       PqcRehearsalProcess.warmIssuer(issuer, slot);
@@ -218,7 +221,8 @@ class PqcSecurityRehearsalTest {
                   }
                 });
         var appSource =
-            new DriverManagerDataSource(owner.getUrl(), "slotkeeper_app", "local-http-test-only");
+            new DriverManagerDataSource(
+                owner.getJdbcUrl(), "slotkeeper_app", "local-http-test-only");
         var reservations =
             new io.github.gbalazsfalvi.slotkeeper.core.reservation.ReservationService(
                 new JdbcBookingUnitOfWork(appSource),
@@ -314,7 +318,7 @@ class PqcSecurityRehearsalTest {
       assertEquals(2, residual);
       for (var worker : oldWorkers) worker.close();
       assertTrue(oldWorkers.stream().noneMatch(PqcRehearsalProcess.TrustWorker::alive));
-      issuer = TestIssuer.start(newMaterial, owner.getUrl(), "local-ml65-v2");
+      issuer = TestIssuer.start(newMaterial, owner.getJdbcUrl(), "local-ml65-v2");
       var nextIntent =
           HoldIntent.of(
               new Actor(DemoSeed.id("alex")),

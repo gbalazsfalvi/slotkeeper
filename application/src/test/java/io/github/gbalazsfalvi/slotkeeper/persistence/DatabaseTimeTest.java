@@ -6,6 +6,7 @@ import com.zaxxer.hikari.*;
 import io.github.gbalazsfalvi.slotkeeper.core.*;
 import io.github.gbalazsfalvi.slotkeeper.core.identity.Actor;
 import io.github.gbalazsfalvi.slotkeeper.core.reservation.*;
+import io.github.gbalazsfalvi.slotkeeper.support.FixtureOwners;
 import java.time.*;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
@@ -36,7 +37,8 @@ class DatabaseTimeTest {
                               com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
                                   "127.0.0.1", 0),
                               new com.github.dockerjava.api.model.ExposedPort(5432))));
-  private static DriverManagerDataSource owner, runtime;
+  private static HikariDataSource owner;
+  private static DriverManagerDataSource runtime;
   private JdbcTemplate sql;
   private ReservationService service;
   private DatabaseTime sharedClock;
@@ -47,9 +49,8 @@ class DatabaseTimeTest {
   @BeforeAll
   static void database() {
     POSTGRES.start();
-    owner =
-        new DriverManagerDataSource(
-            POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+    String url = POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper";
+    owner = FixtureOwners.open(url, POSTGRES.getUsername(), POSTGRES.getPassword());
     new JdbcTemplate(owner)
         .execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-clock-test-only'");
     new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
@@ -59,13 +60,12 @@ class DatabaseTimeTest {
         .schemas("slotkeeper")
         .load()
         .migrate();
-    String url = POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper";
-    owner.setUrl(url);
     runtime = new DriverManagerDataSource(url, "slotkeeper_app", "local-clock-test-only");
   }
 
   @AfterAll
   static void stop() {
+    if (owner != null) owner.close();
     POSTGRES.stop();
   }
 

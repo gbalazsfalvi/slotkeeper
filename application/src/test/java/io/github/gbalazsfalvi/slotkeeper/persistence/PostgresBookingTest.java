@@ -2,10 +2,12 @@ package io.github.gbalazsfalvi.slotkeeper.persistence;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.gbalazsfalvi.slotkeeper.core.ProblemCode;
 import io.github.gbalazsfalvi.slotkeeper.core.RuleViolation;
 import io.github.gbalazsfalvi.slotkeeper.core.identity.Actor;
 import io.github.gbalazsfalvi.slotkeeper.core.reservation.*;
+import io.github.gbalazsfalvi.slotkeeper.support.FixtureOwners;
 import java.time.*;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
@@ -156,7 +158,7 @@ class PostgresBookingTest {
                                   "127.0.0.1", 0),
                               new com.github.dockerjava.api.model.ExposedPort(5432))))
           .withDatabaseName("slotkeeper_test");
-  private static DriverManagerDataSource owner;
+  private static HikariDataSource owner;
   private static DriverManagerDataSource runtime;
   private JdbcTemplate sql;
   private ReservationService service;
@@ -168,9 +170,11 @@ class PostgresBookingTest {
   @BeforeAll
   static void database() {
     POSTGRES.start();
-    owner =
-        new DriverManagerDataSource(
-            POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+    String jdbc =
+        POSTGRES.getJdbcUrl()
+            + (POSTGRES.getJdbcUrl().contains("?") ? "&" : "?")
+            + "currentSchema=slotkeeper";
+    owner = FixtureOwners.open(jdbc, POSTGRES.getUsername(), POSTGRES.getPassword());
     JdbcTemplate admin = new JdbcTemplate(owner);
     admin.execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-test-only'");
     new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
@@ -180,21 +184,12 @@ class PostgresBookingTest {
         .schemas("slotkeeper")
         .load()
         .migrate();
-    runtime =
-        new DriverManagerDataSource(
-            POSTGRES.getJdbcUrl()
-                + (POSTGRES.getJdbcUrl().contains("?") ? "&" : "?")
-                + "currentSchema=slotkeeper",
-            "slotkeeper_app",
-            "local-test-only");
-    owner.setUrl(
-        POSTGRES.getJdbcUrl()
-            + (POSTGRES.getJdbcUrl().contains("?") ? "&" : "?")
-            + "currentSchema=slotkeeper");
+    runtime = new DriverManagerDataSource(jdbc, "slotkeeper_app", "local-test-only");
   }
 
   @AfterAll
   static void stop() {
+    if (owner != null) owner.close();
     POSTGRES.stop();
   }
 

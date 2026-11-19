@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.gbalazsfalvi.slotkeeper.SlotkeeperApplication;
 import io.github.gbalazsfalvi.slotkeeper.persistence.DemoSeed;
 import io.github.gbalazsfalvi.slotkeeper.security.ApiProblems;
+import io.github.gbalazsfalvi.slotkeeper.support.FixtureOwners;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +22,6 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
@@ -45,7 +46,7 @@ class HttpSecurityTest {
                                   "127.0.0.1", 0),
                               new com.github.dockerjava.api.model.ExposedPort(5432))));
   private static final JsonMapper JSON = JsonMapper.builder().build();
-  private static DriverManagerDataSource owner;
+  private static HikariDataSource owner;
   private static JdbcTemplate sql;
   private static ConfigurableApplicationContext first, second;
   private static String origin, otherOrigin;
@@ -54,6 +55,27 @@ class HttpSecurityTest {
       STUDIO = DemoSeed.id("studio"),
       OAK = DemoSeed.id("harbor-oak");
   private Browser browser;
+
+  @Test
+  @Order(-1000)
+  void fixtureOwnerQueriesReuseAtMostTwoDatabaseBackends() throws Exception {
+    Set<Integer> backends = new HashSet<>();
+    // Calendar seeding holds one outer query connection while it inserts slots through another.
+    try (var held = owner.getConnection();
+        var statement = held.createStatement();
+        var rows = statement.executeQuery("SELECT pg_backend_pid()")) {
+      assertTrue(rows.next());
+      backends.add(rows.getInt(1));
+      for (int index = 0; index < 40; index++)
+        backends.add(sql.queryForObject("SELECT pg_backend_pid()", Integer.class));
+    }
+    System.out.printf("Fixture owner reuse: queries=41, physicalBackends=%d%n", backends.size());
+    assertTrue(
+        backends.size() <= 2,
+        "Forty fixture queries plus one held connection used "
+            + backends.size()
+            + " physical backends.");
+  }
 
   @Test
   void aHistoricalV1ReceiptDoesNotRequireANewPermitOrAnotherEffect() throws Exception {
@@ -193,9 +215,8 @@ class HttpSecurityTest {
   @BeforeAll
   static void start() throws Exception {
     POSTGRES.start();
-    owner =
-        new DriverManagerDataSource(
-            POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+    String jdbc = POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper";
+    owner = FixtureOwners.open(jdbc, POSTGRES.getUsername(), POSTGRES.getPassword());
     new JdbcTemplate(owner)
         .execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-http-test-only'");
     new JdbcTemplate(owner)
@@ -206,8 +227,6 @@ class HttpSecurityTest {
         .schemas("slotkeeper")
         .load()
         .migrate();
-    String jdbc = POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper";
-    owner.setUrl(jdbc);
     sql = new JdbcTemplate(owner);
     DemoSeed.populate(owner);
     issuer = TestIssuer.start(material, jdbc);
@@ -258,6 +277,7 @@ class HttpSecurityTest {
     if (first != null) first.close();
     if (second != null) second.close();
     if (issuer != null) issuer.close();
+    if (owner != null) owner.close();
     POSTGRES.stop();
   }
 

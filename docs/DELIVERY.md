@@ -6,6 +6,10 @@ The owner requested a correction of the five recorded performance failures witho
 
 The clock/native lifecycle class passed all 17 results, including nine new reuse/ownership/closure cases. The occupied-primary-pool, rollback, monotonicity, permission and blocked-clock regressions remained green; Javadoc passed. These targeted checks do not yet establish that all five load gates are corrected. Selected diagnostic comparisons and a complete unchanged three-seed/five-arm repetition follow. Original failed evidence remains unchanged.
 
+The selected preserved-binary diagnostic reproduced 830.37 ms benign p95 and 83/100 quiet successes before reuse; the corrected distribution observed 90.60 ms and 100/100. Only the application JAR differed among 100 loaded artifacts. [Typed diagnostic exports](evidence/pqc-clock-reuse-diagnostic/README.md) and [cause investigation](research/2026-11-19-pqc-performance-correction.md) preserve the substantial residual quiet latency and limits of causal attribution.
+
+The first full correction verification retained a formatting ERROR; the next retained a setup ERROR in `HttpSecurityTest.scopedRoleNeverBecomesAGlobalAdmin`, with a client `BindException` and contemporaneous Windows TCP endpoint-reuse event. A new held-owner/nested-query regression reproduced 41 physical backends and passed with two after the native fixtures adopted a test-only bounded owner pool. All 15 HTTP cases then passed, with unchanged authorization assertions. Full verification is repeated under the new exact source identity; neither earlier attempt is a successful release gate.
+
 ## Signed-admission extension — 19 November 2026
 
 This extension is local only. It adds an independent issuer, fixed-profile ML-DSA-65 hold permits, mutually authenticated and pinned service identities, nonrefundable approval accounting, atomic one-use redemption and receipt-first recovery. Neither normal executable exposes comparison-only algorithms or disabled budgets. No new GitHub release or portfolio deployment is part of this delivery.
