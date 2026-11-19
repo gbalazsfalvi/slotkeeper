@@ -46,6 +46,8 @@ Linux uses the corresponding `./slotkeeper.sh <action>`. `rehearse` aliases `pqc
 
 The normal URL is **http://127.0.0.1:4190**. Synthetic accounts are `alex`, `morgan`, `riley` and `jordan`; the intentionally public local password is `Slotkeeper-Local-Only!`. They are demonstration accounts, not a real-user identity system. Explicit alternate ports are supported on first configuration. Existing owned credentials, reservations and historical receipts survive the additive upgrade.
 
+The canonical local `main` launch was observed against the existing database, including preserved history and a signed hold recovered through the second receiver. [Adoption evidence](docs/evidence/pqc-admission-local-adoption/README.md) records the role/mount checks and qualifies the five line-ending-only differences between measured working bytes and a normal LF Git checkout.
+
 The evidence commands use fresh, loopback-only disposable fixtures and preserve failures under ignored local paths. They do not reset the persistent product database, stop unrelated workloads, publish a repository or deploy a website. The Windows evidence launcher avoids CMD's generated-classpath length limit.
 
 ## Inspect results

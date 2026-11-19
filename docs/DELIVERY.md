@@ -32,6 +32,16 @@ The approval budget reduced paired logical single-actor occupancy from 18–20 t
 
 Current desktop/mobile and security/comparison images are actual captures from the corrected source. [The method](PQC_MEASUREMENTS.md) and [median/range analysis](evidence/pqc-admission-fenced/comparison/analysis.md) give the full denominators and boundaries. Original v0.1.0 and pre-fence evidence remain unchanged below and in their own snapshots.
 
+### Canonical local main adoption
+
+The completed branch was integrated into local `main`, then the normal `up` command built and started the product at http://127.0.0.1:4190 against its existing database volume. V003/V004 were applied additively after issuer-role provisioning. All 22 earlier reservation IDs, 29 complete receipt rows, 48 complete event rows and the eight original private configuration values survived. No history reset or credential rotation was used.
+
+A new signed hold returned 201 on the first receiver. The independent second Docker receiver returned 200 for the exact authorized receipt; cancellation followed. SQL scoped to that booking counted one grant, redemption, reservation and receipt, plus two events. Read-only receiver mounts excluded the issuer private key. The issuer role could not read/write bookings or directly update the clock; its bounded clock function remained executable. The temporary secondary receiver was stopped after the proof, leaving the normal product, issuer and database running.
+
+[Exact adoption observations and inventory](evidence/pqc-admission-local-adoption/README.md) distinguish this verification from the timed comparison. Git's LF checkout changed only CRLF bytes in five non-Java execution inputs: 256 inputs remain byte-identical and all 261 have identical Git-normalized contents. The measured input hash remains `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`; the canonical exact-byte hash is `31ada5cdcee03d1bf1ccaa07e8d5b6c6e9698bb32115e993518e9597e32a221e`. No timed result was rerun or reassigned to that new byte identity. Both actual manifests and the five differences remain inspectable.
+
+All 159 current evidence inventory entries and 261 canonical execution inputs matched their exact hashes. Public-file inspection found no occurrence of the ten actual generated runtime password values. Original pre-fence exports and the frozen workload bytes remained unchanged. No GitHub push, release or portfolio deployment occurred in this milestone.
+
 ### Earlier pre-fence security and browser verification
 
 The final security command at code revision `a5484f5` reran all 70 Gradle tasks in 11 minutes 33 seconds, with build-cache reuse disabled for the verification run. All 38 JUnit XML files were freshly written: **201 Java results, zero failures, errors or skips**, plus **18 passing React tests**. Formatting, strict dependency verification, Javadoc, dependency/architecture checks and the core coverage gate passed.

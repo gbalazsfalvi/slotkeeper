@@ -12,6 +12,8 @@
 
 **Verified result:** All seven tasks are implemented. The one fresh final review's Important server-completion finding was corrected with failing regressions followed by 207 passing Java results, 18 React tests, 15 security categories and eight browser journeys. The [final evidence](../../evidence/pqc-admission-fenced/README.md) explicitly assembles fourteen completed arms and one preregistered, time-separated prerequisite-only recovery. All fifteen observations are available; 49 comparison gates pass and five fail. Original errors and pre-fence observations remain preserved. [Review and deferred minor](../../PQC_REVIEW.md) and [all execution decisions/costs](../../DELIVERY.md#execution-decisions-and-their-costs) form the durable completion record.
 
+**Local integration:** Local `main` and the normal 4190 runtime include the milestone. The [canonical adoption proof](../../evidence/pqc-admission-local-adoption/README.md) observed the existing-volume upgrade, preserved history/credentials, isolated issuer rights/key mounts and an actual cross-receiver signed receipt. Exact LF-checkout input bytes are recorded separately from the historical measured working bytes. No remote publication occurred.
+
 ## Global constraints
 
 - Normal fresh holds require `ML-DSA-65`; the browser retains its current session, CSRF, body and idempotency contract. No browser token field or algorithm switch.

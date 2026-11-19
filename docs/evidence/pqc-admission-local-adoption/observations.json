@@ -1,0 +1,109 @@
+{
+  "schema": "slotkeeper.local-adoption.v1",
+  "observedAt": "2026-11-19T13:31:39.520059+00:00",
+  "gitRevisionAtAdoption": "46143b5a67988b1d3f087e3cd17a5089f72f6f97",
+  "measuredExecutionInputSha256": "895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d",
+  "canonicalExecutionInputSha256": "31ada5cdcee03d1bf1ccaa07e8d5b6c6e9698bb32115e993518e9597e32a221e",
+  "executionInputs": 261,
+  "byteIdenticalInputs": 256,
+  "lineEndingOnlyDifferences": [
+    {
+      "path": "application/src/main/resources/application.properties",
+      "measuredSha256": "3d48ce326b45361ce5c5a0dbbbea7f94ff6360f5f65e8a716d8fcebbb6263f35",
+      "canonicalSha256": "80e172e9412846559a74478bf038e288e7dc678e5baf8e377bb5760a94d0c70d",
+      "measuredCrlfCount": 50,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "c6215d17dd9e37287a200f630bd07c0f86c19ed7",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "application/src/main/resources/db/migration/V004__bounded_admission_retention.sql",
+      "measuredSha256": "291ce3f7b6a1144f7187e622685d70aae3d600d6821fe6d2ef26ca8fc8b1f5db",
+      "canonicalSha256": "f8bce63c8c18db95bb753a0dc723be16ed12b6c13cbe3669ec54efa660aa6edc",
+      "measuredCrlfCount": 1,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "a370b2f59600a5edf5cdb9979400e39d8dd7fba0",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "compose.yaml",
+      "measuredSha256": "81a20ea7a22ed0e59c8dc863dd984765f138869e960ccd39f58e59b37c556e20",
+      "canonicalSha256": "a7d4f7df80ac1f258cde0fe2cea4bf712f321fc79caa3a7fa4e6cf8502c8bde8",
+      "measuredCrlfCount": 250,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "418585fbc3b9cb7fffe91e1421562ed3472cf85f",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "gradle/verification-metadata.xml",
+      "measuredSha256": "9268eb6b5b4de545134e77282110f7da37c71bd722c811b76f37d83b09359a3c",
+      "canonicalSha256": "3e53d400fe93113a648e573bc51f135390117039019f4885462b7ea750d8fd80",
+      "measuredCrlfCount": 2259,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "fb9254d88e058ff5e19f8280fef7f291d7b51acc",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "settings-gradle.lockfile",
+      "measuredSha256": "6656e3aed66762d2f39666de089080c66a3224078aabdf27764b041da508df84",
+      "canonicalSha256": "e58bb2ed80db9f829601a658d7c33b9802eb7d2191c31e79c28e01f14c225926",
+      "measuredCrlfCount": 4,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "709a43f74f807462af96e6fa3dee48a1b4f9d7cb",
+      "equalAfterCrLfToLfOnly": true
+    }
+  ],
+  "qualification": "The normal Git checkout follows LF attributes. Five measured working files contained CRLF bytes. All execution inputs have identical Git-normalized contents; exact byte hashes differ. Historical measurement identities and outcomes are unchanged. Normal build and signed two-receiver HTTP/SQL adoption were observed independently; the timed comparison was not rerun on this byte-normalized checkout.",
+  "normalLaunch": {
+    "outcome": "PASS",
+    "url": "http://127.0.0.1:4190",
+    "scope": "local only"
+  },
+  "historicalPreservation": {
+    "eventRowsUnchanged": 48,
+    "originalPrivateValuesPreserved": 8,
+    "migrations": [
+      "001",
+      "002",
+      "003",
+      "004"
+    ],
+    "reservationsPreserved": 22,
+    "outcome": "PASS",
+    "receiptRowsUnchanged": 29
+  },
+  "signedFlow": {
+    "httpAttempts": [
+      201
+    ],
+    "counts": {
+      "grants": 1,
+      "redemptions": 1,
+      "holds": 1,
+      "receipts": 1,
+      "events": 2
+    },
+    "receiverHasIssuerPrivateKey": false,
+    "roleBoundary": {
+      "migrations": [
+        "001",
+        "002",
+        "003",
+        "004"
+      ],
+      "issuerCanReadBookings": false,
+      "issuerCanWriteBookings": false,
+      "issuerCanUpdateClock": false,
+      "issuerCanObserveClock": true
+    },
+    "outcome": "PASS",
+    "upgrade": "canonical existing V001/V002 volume upgraded to V003/V004",
+    "ports": [
+      4190,
+      4192,
+      55419
+    ],
+    "topology": "two separate Docker receiver JVMs, separate mTLS issuer, PostgreSQL",
+    "replayStatus": 200
+  }
+}
