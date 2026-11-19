@@ -23,10 +23,18 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  outputDir: "../.local/browser/test-results",
+  outputDir:
+    process.env.SLOTKEEPER_BROWSER_OUTPUT ?? "../.local/browser/test-results",
   reporter: [
     ["list"],
-    ["html", { outputFolder: "../.local/browser/report", open: "never" }],
+    [
+      "html",
+      {
+        outputFolder:
+          process.env.SLOTKEEPER_BROWSER_REPORT ?? "../.local/browser/report",
+        open: "never",
+      },
+    ],
   ],
   use: {
     baseURL,

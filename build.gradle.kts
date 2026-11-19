@@ -32,5 +32,5 @@ val webTest by tasks.registering(Exec::class) { dependsOn(webInstall); workingDi
 tasks.named("check") { dependsOn(subprojects.map { "${it.path}:check" }, webTest) }
 tasks.named("assemble") { dependsOn(subprojects.map { "${it.path}:assemble" }) }
 tasks.register("resolveDependencies") { dependsOn(subprojects.map { "${it.path}:resolveDependencies" }) }
-tasks.register("verify") { group = "verification"; dependsOn("check", ":application:integrationTest") }
+tasks.register("verify") { group = "verification"; dependsOn("check", ":application:integrationTest", ":measurement:integrationTest") }
 

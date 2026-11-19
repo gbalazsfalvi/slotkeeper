@@ -9,7 +9,7 @@ public publication or volume deletion is performed. Failed verification is never
 #>
 param(
     [Parameter(Position=0)]
-    [ValidateSet('up','verify','rehearse','pqc-rehearse','down','status')]
+    [ValidateSet('up','verify','rehearse','pqc-rehearse','pqc-measure','pqc-browser','down','status')]
     [string]$Action = 'up',
     [ValidateRange(1024,65530)][int]$Port = 4190,
     [ValidateRange(1024,65535)][int]$DatabasePort = 55419
@@ -253,9 +253,10 @@ function Build-Product {
 }
 
 function Invoke-PqcRehearsal {
+    param([ValidateSet('security','measure','browser')][string]$Mode='security')
     Invoke-Checked (Join-Path $projectRoot 'gradlew.bat') @('--console=plain','--no-parallel','--max-workers=1','--dependency-verification=strict',':measurement:installDist')
     # A wildcard classpath avoids CMD's 8 KiB generated-start-script limit on deep Windows paths.
-    Invoke-Checked (Join-Path $env:JAVA_HOME 'bin/java') @('-cp',(Join-Path $projectRoot 'measurement/build/install/measurement/lib/*'),'io.github.gbalazsfalvi.slotkeeper.measurement.MeasurementCli','security',$projectRoot)
+    Invoke-Checked (Join-Path $env:JAVA_HOME 'bin/java') @('-cp',(Join-Path $projectRoot 'measurement/build/install/measurement/lib/*'),'io.github.gbalazsfalvi.slotkeeper.measurement.MeasurementCli',$Mode,$projectRoot)
 }
 
 function Verify-Product {
@@ -297,7 +298,12 @@ try {
         Write-Host 'This checkout has no private local runtime configuration. Existing resources are preserved.'
         return
     }
-    if ($Action -in @('rehearse','pqc-rehearse')) { Assert-Toolchains; Invoke-PqcRehearsal; return }
+    if ($Action -in @('rehearse','pqc-rehearse','pqc-measure','pqc-browser')) {
+        Assert-Toolchains
+        $mode = switch ($Action) { 'pqc-measure' { 'measure' }; 'pqc-browser' { 'browser' }; default { 'security' } }
+        Invoke-PqcRehearsal $mode
+        return
+    }
     if ($Action -eq 'verify') { Assert-Toolchains; Verify-Product; Write-Host 'Locked local verification passed.'; return }
     $configuration = Read-LocalConfiguration
     Assert-OwnedResources $configuration

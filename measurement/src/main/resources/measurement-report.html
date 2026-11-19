@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slotkeeper · Admission benchmark</title>
+<style>
+:root{--ink:#142f3b;--muted:#526a72;--accent:#236f66;--line:#ccd8d9}
+*{box-sizing:border-box}body{margin:0;background:#f0f5f4;color:var(--ink);font:15px/1.6 'Trebuchet MS',sans-serif}
+main{max-width:1360px;margin:auto;padding:64px 30px}header{display:grid;grid-template-columns:1fr 250px;gap:50px;padding-bottom:48px;border-bottom:2px solid var(--ink)}
+.eyebrow{font:12px/1.6 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+h1{font:clamp(2.8rem,5vw,5.4rem)/1.03 Georgia,serif;letter-spacing:-.04em;margin:25px 0}h2{font:2rem/1.15 Georgia,serif;margin:60px 0 16px}
+p{max-width:900px;color:var(--muted)}aside{border-left:1px solid var(--line);padding-left:25px;align-self:end}aside strong{display:block;font:2.8rem/1.2 Georgia,serif}
+code{font:12px/1.6 Consolas,monospace;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}caption{text-align:left;color:var(--muted);margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:14px 12px;border-bottom:1px solid var(--line)}th{font-weight:normal;background:#e5eeec}tbody tr:hover{background:#f5f8f7}.table{overflow:auto}
+.fail,.error{color:#983d48}.incomplete{color:#87652b}.pass{color:var(--accent)}.identity{border-bottom:1px solid var(--line);padding:25px 0;color:var(--muted)}
+footer{margin-top:50px;border-top:2px solid var(--ink);padding-top:24px;color:var(--muted)}details{margin:35px 0}summary{cursor:pointer;font-size:18px}a{color:var(--accent)}
+@media(max-width:760px){main{padding:32px 18px}header{grid-template-columns:1fr;gap:20px}aside{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}th,td{padding:10px}h2{margin-top:42px}}
+@media print{main{padding:15px}header{grid-template-columns:1fr}.table{overflow:visible}table{font-size:9px}th,td{padding:5px}}
+</style>
+</head><body><main>
+<header><div><span class="eyebrow">Slotkeeper / Engineering evidence</span><h1>Trust has a cost.<br>Measure the trade-off.</h1><p>A separate issuer, signed booking permits and durable one-use redemption. A frozen local comparison separates cryptographic cost from abuse policy and records the usability price.</p></div><aside><span class="eyebrow">Observed outcome</span><strong class="{{outcomeClass}}">{{outcome}}</strong><p>{{complete}} / 15 complete arms<br>3 fixed repetitions<br>English, portable evidence</p></aside></header>
+<div class="identity"><code>Source SHA-256: {{source}}<br>Workload SHA-256: {{workload}}</code><p>{{scope}}</p></div>
+<h2>Physical arrivals</h2><p>Every eligible intent keeps its original five-second deadline. Latency includes bounded retries and lateness against the offered arrival. Quiet workspace success is shown against its own unstressed control. Each seed remains visible.</p>
+<div class="table"><table><caption>Benign: 200 offered intents. Quiet: 100 legitimate intents, with or without 300 offered requests in the other workspace.</caption><thead><tr><th>Seed</th><th>Arm</th><th>Execution</th><th>Success / eligible</th><th>FPR</th><th>p95 ms</th><th>p99 ms</th><th>Quiet / control</th><th>TLS bytes</th></tr></thead><tbody>{{physicalRows}}</tbody></table></div>
+<h2>Logical decision time</h2><p>A separate 600-decision-second expiry study. The fixture clock advances only after requests drain; these slot-minutes are not elapsed physical time. Competing-slot false positives and many-account inventory pressure expose the policy's limits.</p>
+<div class="table"><table><thead><tr><th>Seed</th><th>Arm</th><th>Slot-minutes</th><th>Cancelled</th><th>Free-intent FPR after conflicts</th><th>Valid-actor peak holds</th></tr></thead><tbody>{{logicalRows}}</tbody></table></div>
+<details><summary>Signing, verification and encoded size</summary><p>Mean calling-thread CPU and allocation per observed stage call, from the benign interval. Async work on other threads is excluded. Full ledger, issuer-call, booking and whole-process observations are in JSON. Missing baseline stage instrumentation is not represented as zero.</p><div class="table"><table><thead><tr><th>Seed</th><th>Arm</th><th>Sign CPU µs</th><th>Sign allocated bytes</th><th>Verify CPU µs</th><th>Verify allocated bytes</th><th>JWS bytes / envelope</th></tr></thead><tbody>{{cpuRows}}</tbody></table></div></details>
+<details open><summary>Every frozen gate</summary><p>Units: effects &le; 0; benign FPR &lt; 0.01; quiet/control &ge; 0.95; occupancy reduction &ge; 0.50; ML-DSA minus same-topology Ed25519 p95 &le; 150 ms. All seeds are evaluated. Failed and unavailable observations remain visible.</p><div class="table"><table><thead><tr><th>Seed</th><th>Arm</th><th>Gate</th><th>Outcome</th><th>Observed</th><th>Threshold</th></tr></thead><tbody>{{gateRows}}</tbody></table></div></details>
+<footer><p><a href="report.json">Raw typed observations</a> · <a href="report.md">Markdown report</a> · <a href="workload-plan.json">Frozen method</a> · <a href="sha256sums.txt">Exact-byte inventory</a></p><p>The opaque bridge measures actual encrypted TLS stream bytes in both directions; TCP/IP headers and retransmissions are excluded. Browser entities, compact JWS lengths and TLS bytes are separate. Classical TLS still authenticates the service channel. This local reference is not a certification or a production capacity claim.</p></footer>
+</main></body></html>

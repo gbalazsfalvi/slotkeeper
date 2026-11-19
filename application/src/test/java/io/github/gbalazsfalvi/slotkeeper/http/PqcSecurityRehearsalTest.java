@@ -24,9 +24,18 @@ import tools.jackson.databind.json.JsonMapper;
 class PqcSecurityRehearsalTest {
   static final PostgreSQLContainer DB =
       new PostgreSQLContainer(
-          DockerImageName.parse(
-                  "postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc")
-              .asCompatibleSubstituteFor("postgres"));
+              DockerImageName.parse(
+                      "postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc")
+                  .asCompatibleSubstituteFor("postgres"))
+          .withCreateContainerCmdModifier(
+              command ->
+                  command
+                      .getHostConfig()
+                      .withPortBindings(
+                          new com.github.dockerjava.api.model.PortBinding(
+                              com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
+                                  "127.0.0.1", 0),
+                              new com.github.dockerjava.api.model.ExposedPort(5432))));
   static final JsonMapper JSON = JsonMapper.builder().build();
   static DriverManagerDataSource owner;
 

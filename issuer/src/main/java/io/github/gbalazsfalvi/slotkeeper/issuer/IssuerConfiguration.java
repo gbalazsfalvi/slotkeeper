@@ -20,6 +20,17 @@ public class IssuerConfiguration {
   public IssuerConfiguration() {}
 
   /**
+   * Keeps normal product observations inert unless an explicit composition supplies a collector.
+   *
+   * @return no-op work observation
+   */
+  @Bean
+  @ConditionalOnMissingBean(AdmissionTelemetry.class)
+  public AdmissionTelemetry telemetry() {
+    return AdmissionTelemetry.none();
+  }
+
+  /**
    * Installs the only production signature algorithm.
    *
    * @return fixed ML-DSA-65 implementation
@@ -48,13 +59,18 @@ public class IssuerConfiguration {
    * @param env fixed process configuration
    * @param signatures fixed primitive
    * @param budget composition-time approval policy
+   * @param telemetry bounded numeric observations
    * @return issuer use case
    * @throws IOException for unavailable private material
    * @throws GeneralSecurityException for invalid fixed-level key material
    */
   @Bean
   public GrantIssuer issuer(
-      DataSource source, Environment env, PermitSignatures signatures, ApprovalBudget budget)
+      DataSource source,
+      Environment env,
+      PermitSignatures signatures,
+      ApprovalBudget budget,
+      AdmissionTelemetry telemetry)
       throws IOException, GeneralSecurityException {
     String issuer = env.getRequiredProperty("slotkeeper.admission.issuer");
     String audience = env.getRequiredProperty("slotkeeper.admission.audience");
@@ -74,7 +90,8 @@ public class IssuerConfiguration {
         new PermitCodec(signatures, issuer, audience),
         env.getRequiredProperty("slotkeeper.admission.key-id"),
         key,
-        new WorkspaceCapacity(scopes));
+        new WorkspaceCapacity(scopes),
+        telemetry);
   }
 
   /**

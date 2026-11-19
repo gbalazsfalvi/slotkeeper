@@ -11,6 +11,7 @@ public final class PermitAdmission {
   private final PermitCodec codec;
   private final Map<String, PublicKey> keys;
   private final WorkspaceCapacity capacity;
+  private final AdmissionTelemetry telemetry;
 
   /**
    * Pins authority and nonborrowable workspace headroom for this process's lifetime.
@@ -25,6 +26,25 @@ public final class PermitAdmission {
       PermitCodec codec,
       Map<String, PublicKey> keys,
       WorkspaceCapacity capacity) {
+    this(issuer, codec, keys, capacity, AdmissionTelemetry.none());
+  }
+
+  /**
+   * Pins the same verifier with optional bounded work observations.
+   *
+   * @param issuer authenticated transport
+   * @param codec fixed profile
+   * @param keys configured public authority
+   * @param capacity nonborrowable positions
+   * @param telemetry numeric work observations
+   */
+  public PermitAdmission(
+      IssuerGateway issuer,
+      PermitCodec codec,
+      Map<String, PublicKey> keys,
+      WorkspaceCapacity capacity,
+      AdmissionTelemetry telemetry) {
+    this.telemetry = java.util.Objects.requireNonNull(telemetry);
     this.issuer = issuer;
     this.codec = codec;
     this.keys = Map.copyOf(keys);
@@ -40,7 +60,10 @@ public final class PermitAdmission {
   @SuppressWarnings("try")
   public HoldPermit admit(HoldIntent intent) {
     try (var lease = capacity.tryEnter(intent.workspaceId())) {
-      return codec.verify(issuer.issue(intent), intent, keys);
+      String encoded =
+          telemetry.measure(AdmissionTelemetry.Stage.ISSUER_CALL, () -> issuer.issue(intent));
+      return telemetry.measure(
+          AdmissionTelemetry.Stage.VERIFY, () -> codec.verify(encoded, intent, keys));
     }
   }
 

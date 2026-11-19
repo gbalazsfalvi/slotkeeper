@@ -15,7 +15,7 @@ while (($#)); do
   esac
 done
 [[ "$REQUESTED_HTTP_PORT" =~ ^[0-9]{4,5}$ && "$REQUESTED_DATABASE_PORT" =~ ^[0-9]{4,5}$ ]] || { echo 'Invalid loopback port.' >&2; exit 2; }
-case "$ACTION" in up|verify|rehearse|pqc-rehearse|down|status) ;; *) echo 'Use up, verify, pqc-rehearse (or rehearse), down or status.' >&2; exit 2 ;; esac
+case "$ACTION" in up|verify|rehearse|pqc-rehearse|pqc-measure|pqc-browser|down|status) ;; *) echo 'Use up, verify, pqc-rehearse, pqc-measure, pqc-browser, down or status.' >&2; exit 2 ;; esac
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) exec pwsh -NoProfile -File "$ROOT/slotkeeper.ps1" "$ACTION" "${PS_PORT_ARGUMENTS[@]}" ;;
 esac
@@ -192,10 +192,12 @@ assert_local_docker
 if [[ ( "$ACTION" == status || "$ACTION" == down ) && ! -f "$ENVIRONMENT" ]]; then
   echo 'No private runtime configuration exists; existing resources are preserved.'; exit 0
 fi
-if [[ "$ACTION" == rehearse || "$ACTION" == pqc-rehearse ]]; then
+if [[ "$ACTION" == rehearse || "$ACTION" == pqc-rehearse || "$ACTION" == pqc-measure || "$ACTION" == pqc-browser ]]; then
   toolchains
   ./gradlew --console=plain --no-parallel --max-workers=1 --dependency-verification=strict :measurement:installDist
-  measurement/build/install/measurement/bin/measurement security "$ROOT"
+  MODE=security
+  if [[ "$ACTION" == pqc-measure ]]; then MODE=measure; elif [[ "$ACTION" == pqc-browser ]]; then MODE=browser; fi
+  measurement/build/install/measurement/bin/measurement "$MODE" "$ROOT"
   exit $?
 fi
 if [[ "$ACTION" == verify ]]; then toolchains; verify_product; echo 'Locked local verification passed.'; exit 0; fi

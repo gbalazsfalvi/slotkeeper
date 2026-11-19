@@ -19,6 +19,17 @@ public class AdmissionConfiguration {
   public AdmissionConfiguration() {}
 
   /**
+   * Keeps normal product observations inert unless an explicit composition supplies a collector.
+   *
+   * @return no-op work observation
+   */
+  @Bean
+  @ConditionalOnMissingBean(AdmissionTelemetry.class)
+  public AdmissionTelemetry telemetry() {
+    return AdmissionTelemetry.none();
+  }
+
+  /**
    * Bounds JSSE/HTTP tasks independently from the two workspace admission positions.
    *
    * @return four transport threads with a fixed sixteen-task queue
@@ -70,13 +81,14 @@ public class AdmissionConfiguration {
    *
    * @param env trusted configuration
    * @param issuerTransport isolated transport
+   * @param telemetry numeric observations
    * @return required fixed-profile admission
    * @throws Exception if key or scope configuration is invalid
    */
   @Bean
   @ConditionalOnMissingBean(PermitAdmission.class)
-  public PermitAdmission permitAdmission(Environment env, HttpClient issuerTransport)
-      throws Exception {
+  public PermitAdmission permitAdmission(
+      Environment env, HttpClient issuerTransport, AdmissionTelemetry telemetry) throws Exception {
     var primitive = new MlDsa65Signatures();
     var key =
         primitive.readPublicKey(
@@ -93,7 +105,8 @@ public class AdmissionConfiguration {
             env.getRequiredProperty("slotkeeper.admission.issuer"),
             env.getRequiredProperty("slotkeeper.admission.audience")),
         Map.of(env.getRequiredProperty("slotkeeper.admission.key-id"), key),
-        new WorkspaceCapacity(scopes));
+        new WorkspaceCapacity(scopes),
+        telemetry);
   }
 
   /**
@@ -101,10 +114,12 @@ public class AdmissionConfiguration {
    *
    * @param reservations transactional core
    * @param admission fixed issuer/verifier
+   * @param telemetry numeric observations
    * @return receipt-first signed orchestration
    */
   @Bean
-  public HoldCreation holds(ReservationService reservations, PermitAdmission admission) {
-    return new SignedHoldCreation(reservations, admission);
+  public HoldCreation holds(
+      ReservationService reservations, PermitAdmission admission, AdmissionTelemetry telemetry) {
+    return new SignedHoldCreation(reservations, admission, telemetry);
   }
 }

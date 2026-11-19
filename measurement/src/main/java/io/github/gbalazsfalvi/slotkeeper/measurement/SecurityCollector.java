@@ -20,7 +20,7 @@ final class SecurityCollector {
         new CaseObservation(
             SecurityCase.VERIFICATION_RUN,
             exitCode == 0 ? Outcome.PASS : Outcome.ERROR,
-            Map.of(Observation.COMMANDS, 1L)));
+            Map.of(Observation.COMMANDS, exitCode == -1 ? 0L : 1L)));
     cases.add(
         tests.observe(
             SecurityCase.STRICT_PROFILE,

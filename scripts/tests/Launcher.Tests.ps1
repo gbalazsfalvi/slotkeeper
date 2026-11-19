@@ -49,6 +49,8 @@ function New-FixtureLauncher {
         $replacements = @{
             'Invoke-PqcRehearsal' = @'
 function Invoke-PqcRehearsal {
+    param([string]$Mode='security')
+    $global:LauncherPqcMode = $Mode
     $global:LauncherPqcCalled = $true
     if ($global:LauncherProbeCase -like '*failure*') { throw 'Synthetic PQC evidence failure (exit 73).' }
 }
@@ -92,6 +94,7 @@ function Invoke-FixtureProbe {
     $global:LauncherUnexpectedDockerCalls = [Collections.Generic.List[string]]::new()
     $global:LauncherProbeCase = $Case
     $global:LauncherPqcCalled = $false
+    $global:LauncherPqcMode = 'unobserved'
     $global:LASTEXITCODE = 0
 
     # No installed executable can be found if the command mock stops resolving.
@@ -206,7 +209,7 @@ function Invoke-FixtureProbe {
         throw 'Unexpected mocked Docker command; no real command was invoked.'
     }
 
-    $action = if ($Case -eq 'pqc-alias') { 'rehearse' } elseif ($Case -like 'pqc-*') { 'pqc-rehearse' } elseif ($Case -eq 'issuer-startup') { 'up' } elseif ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
+    $action = if ($Case -eq 'pqc-measure') { 'pqc-measure' } elseif ($Case -eq 'pqc-browser') { 'pqc-browser' } elseif ($Case -eq 'pqc-alias') { 'rehearse' } elseif ($Case -like 'pqc-*') { 'pqc-rehearse' } elseif ($Case -eq 'issuer-startup') { 'up' } elseif ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
         elseif ($Case -eq 'inherited-status') { 'status' } else { 'down' }
     $threw = $false
     $failureMessage = ''
@@ -223,6 +226,7 @@ function Invoke-FixtureProbe {
     $mutationCalls = @($composeCalls | Where-Object { $_.Operation -notin @('config', 'ps') })
     $result = [ordered]@{
         PqcCalled = $global:LauncherPqcCalled
+        PqcMode = $global:LauncherPqcMode
         Case = $Case
         Threw = $threw
         FailureMessage = $failureMessage
@@ -260,7 +264,7 @@ $cases = @(
     'inherited-status', 'inherited-down',
     'unlabeled-volume', 'unlabeled-private-network', 'unlabeled-teaching-network',
     'foreign-container', 'remote-context', 'remote-host', 'remote-npipe-unc', 'remote-tcp-userinfo',
-    'pqc-success', 'pqc-failure', 'pqc-alias', 'issuer-startup'
+    'pqc-success', 'pqc-failure', 'pqc-alias', 'pqc-measure', 'pqc-browser', 'issuer-startup'
 )
 $results = [Collections.Generic.List[object]]::new()
 foreach ($case in $cases) {
@@ -309,6 +313,8 @@ networks:
             }
         } elseif ($case -like 'pqc-*') {
             Assert-Test $observed.PqcCalled 'The PQC command did not reach the evidence pipeline.'
+            $expectedMode = switch ($case) { 'pqc-measure' { 'measure' }; 'pqc-browser' { 'browser' }; default { 'security' } }
+            Assert-Test ($observed.PqcMode -eq $expectedMode) 'The command selected the wrong evidence pipeline.'
             Assert-Test ($observed.MutationCount -eq 0) 'The isolated pipeline mutated the existing Compose runtime.'
             if ($case -eq 'pqc-failure') {
                 Assert-Test $observed.Threw 'Failed evidence was silently accepted.'

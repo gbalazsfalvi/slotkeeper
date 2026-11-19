@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Exercises actual signatures and strict parsing; no caller controls trust or the algorithm. */
 class PermitCodecTest {
-  @ParameterizedTest
+  @ParameterizedTest(name = "{displayName} [{index}]")
   @ValueSource(
       strings = {
         "iss",
@@ -122,7 +122,7 @@ class PermitCodecTest {
     }
   }
 
-  @ParameterizedTest
+  @ParameterizedTest(name = "{displayName} [{index}]")
   @ValueSource(
       strings = {
         "{\"alg\":\"none\",\"typ\":\"slotkeeper-hold-permit+jwt\",\"kid\":\"ml65-test-key\"}",
@@ -151,7 +151,7 @@ class PermitCodecTest {
             .code());
   }
 
-  @ParameterizedTest
+  @ParameterizedTest(name = "{displayName} [{index}]")
   @ValueSource(strings = {"", "a.b", "a.b.c.d", "a=.b.c", "a.b.c\n"})
   void rejectsMalformedAndNoncanonicalSerialization(String value) {
     assertRejected(value, INTENT);

@@ -22,9 +22,18 @@ import org.testcontainers.utility.DockerImageName;
 class DatabaseTimeTest {
   private static final PostgreSQLContainer POSTGRES =
       new PostgreSQLContainer(
-          DockerImageName.parse(
-                  "postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc")
-              .asCompatibleSubstituteFor("postgres"));
+              DockerImageName.parse(
+                      "postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc")
+                  .asCompatibleSubstituteFor("postgres"))
+          .withCreateContainerCmdModifier(
+              command ->
+                  command
+                      .getHostConfig()
+                      .withPortBindings(
+                          new com.github.dockerjava.api.model.PortBinding(
+                              com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
+                                  "127.0.0.1", 0),
+                              new com.github.dockerjava.api.model.ExposedPort(5432))));
   private static DriverManagerDataSource owner, runtime;
   private JdbcTemplate sql;
   private ReservationService service;
