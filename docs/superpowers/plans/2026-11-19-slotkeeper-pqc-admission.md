@@ -44,7 +44,7 @@ The production `ReservationService.createHold` gains a required `HoldPermit` arg
 
 ### Task 1: Permit contract and independently checked cryptography
 
-**Interfaces:** `HoldIntent.of(Actor, UUID workspace, UUID room, Instant start, String key)`; `HoldPermit.requireMatches(HoldIntent)` and `requireLiveAt(Instant)`; `PermitSignatures` supplies a fixed algorithm/length and sign/verify operations; `PermitCodec.sign(HoldPermit)` and `verify(String, HoldIntent)` return only validated authority. `WorkspaceCapacity.tryEnter(UUID)` returns an AutoCloseable lease or a bounded rejection.
+**Interfaces:** `HoldIntent.of(Actor, UUID workspace, UUID room, Instant start, String key)`; `HoldPermit.requireMatches(HoldIntent)` and `requireLiveAt(Instant)`; `PermitSignatures` supplies a fixed algorithm/length and sign/verify operations; `PermitCodec.sign(HoldPermit, PrivateKey)` and `verify(String, HoldIntent, Map<String, PublicKey>)` return only validated authority. `WorkspaceCapacity.tryEnter(UUID)` returns an AutoCloseable lease or a bounded rejection.
 
 **Files:** core admission values; new protocol module/build/locks; protocol tests and public conformance fixture; root settings and exact verification metadata.
 

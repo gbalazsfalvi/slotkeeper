@@ -30,6 +30,12 @@ public enum ProblemCode {
   UNSUPPORTED_MEDIA_TYPE,
   /** The request budget for the current window was reached. */
   RATE_LIMITED,
+  /** A signed admission grant has the wrong authority, binding or redemption identity. */
+  ADMISSION_REJECTED,
+  /** The permit expired before the locked booking decision. */
+  ADMISSION_EXPIRED,
+  /** The issuer's nonrefundable rolling approval budget was reached. */
+  ADMISSION_LIMITED,
   /** A bounded contention wait could not complete. */
   RESOURCE_BUSY,
   /** A required service failed; protection does not fail open. */
