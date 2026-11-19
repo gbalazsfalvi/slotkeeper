@@ -54,6 +54,7 @@ class HttpSecurityTest {
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     new JdbcTemplate(owner)
         .execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-http-test-only'");
+    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(owner)
         .defaultSchema("slotkeeper")

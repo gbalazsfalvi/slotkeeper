@@ -40,6 +40,7 @@ class DatabaseTimeTest {
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     new JdbcTemplate(owner)
         .execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-clock-test-only'");
+    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(owner)
         .defaultSchema("slotkeeper")
@@ -211,6 +212,7 @@ class DatabaseTimeTest {
     assertTrue(url.contains("/slotkeeper_bootstrap?"));
     DriverManagerDataSource source =
         new DriverManagerDataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword());
+    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(source)
         .defaultSchema("slotkeeper")
@@ -273,6 +275,7 @@ class DatabaseTimeTest {
           person,
           roomId,
           created.plusSeconds(offset++).atOffset(ZoneOffset.UTC));
+    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(source)
         .defaultSchema("slotkeeper")

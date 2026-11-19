@@ -152,6 +152,10 @@ public final class ApiProblems {
           case HOLD_EXPIRED -> "This hold has expired. Choose an available time.";
           case QUOTA_EXCEEDED -> "Your workspace booking allowance has been reached.";
           case RATE_LIMITED -> "Please wait before trying again.";
+          case ADMISSION_REJECTED -> "The booking authority could not be verified.";
+          case ADMISSION_EXPIRED -> "The booking authority expired. Retry the same request.";
+          case ADMISSION_LIMITED ->
+              "The new-hold approval allowance has been reached. Retry later.";
           case IDEMPOTENCY_CONFLICT -> "This retry key was already used for a different request.";
           case INVALID_CREDENTIALS -> "The username or password is incorrect.";
           case AUTHENTICATION_REQUIRED -> "Sign in to continue.";

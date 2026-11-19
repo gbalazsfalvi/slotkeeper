@@ -40,6 +40,7 @@ class PostgresBookingTest {
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     JdbcTemplate admin = new JdbcTemplate(owner);
     admin.execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-test-only'");
+    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(owner)
         .defaultSchema("slotkeeper")
