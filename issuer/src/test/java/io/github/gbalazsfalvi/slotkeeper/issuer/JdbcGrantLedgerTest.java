@@ -17,6 +17,25 @@ import org.testcontainers.utility.DockerImageName;
 
 /** Actual PostgreSQL serializes issuance and persists debits before any signer can fail. */
 class JdbcGrantLedgerTest {
+  @Test
+  void retentionPreservesTheRenewalWindowAndPurgesOldChargesThroughABoundedCapability() {
+    grant("retention-intent");
+    advance(599);
+    var restricted = new JdbcTemplate(issuer);
+    assertEquals(
+        0, restricted.queryForObject("SELECT slotkeeper.purge_admission_grants()", Integer.class));
+    var renewed = grant("retention-intent");
+    assertTrue(renewed.expiresAt() - renewed.issuedAt() <= 1);
+    advance(86400);
+    restricted.queryForObject(
+        "SELECT slotkeeper.observe_admission_time()", java.sql.Timestamp.class);
+    assertEquals(
+        1, restricted.queryForObject("SELECT slotkeeper.purge_admission_grants()", Integer.class));
+    assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () -> restricted.update("DELETE FROM admission_grants"));
+  }
+
   static final PostgreSQLContainer DB =
       new PostgreSQLContainer(
           DockerImageName.parse(

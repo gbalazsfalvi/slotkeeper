@@ -57,4 +57,16 @@ public final class DatabaseMaintenance {
       LOG.warn("Calendar/retention maintenance deferred: database temporarily unavailable.");
     }
   }
+
+  /** Removes at most 200 spent nonces after their protected decision-time replay horizon. */
+  @Scheduled(fixedDelay = 60000, initialDelay = 60000)
+  public void admissionRetention() {
+    try {
+      clock.now();
+      sql.queryForObject("SELECT slotkeeper.purge_admission_redemptions()", Integer.class);
+    } catch (org.springframework.dao.DataAccessException
+        | io.github.gbalazsfalvi.slotkeeper.core.RuleViolation unavailable) {
+      LOG.warn("Admission retention deferred: database temporarily unavailable.");
+    }
+  }
 }

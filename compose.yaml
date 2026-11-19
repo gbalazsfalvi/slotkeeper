@@ -22,9 +22,16 @@ x-product: &product
     SLOTKEEPER_DB_URL: jdbc:postgresql://database:5432/slotkeeper?currentSchema=slotkeeper&connectTimeout=3&socketTimeout=15
     SLOTKEEPER_DB_PASSWORD: ${SLOTKEEPER_APP_PASSWORD:?Missing runtime password}
     SLOTKEEPER_SECURE_COOKIE: "false"
+    SLOTKEEPER_ISSUER_ENDPOINT: https://issuer:4194/v1/hold-permits
+    SLOTKEEPER_TLS_PASSWORD: ${SLOTKEEPER_TLS_PASSWORD:?Missing private store password}
+    SLOTKEEPER_TLS_IDENTITY: /run/slotkeeper/identity.p12
+    SLOTKEEPER_TLS_TRUST: /run/slotkeeper/trust.p12
+    SLOTKEEPER_SIGNING_PUBLIC_KEY: /run/slotkeeper/signing.pub
+    SLOTKEEPER_ADMISSION_WORKSPACES: cdd527ad-73c4-3b63-b700-0f62d6c883fa,0e575fe7-03b6-330f-bb47-8120e3bb254d
   depends_on:
     database: {condition: service_healthy}
     migrate: {condition: service_completed_successfully}
+    issuer: {condition: service_healthy}
   healthcheck:
     test: [CMD, java, -jar, /opt/slotkeeper/slotkeeper.jar, health]
     interval: 10s
@@ -45,7 +52,7 @@ services:
       POSTGRES_PASSWORD: ${SLOTKEEPER_OWNER_PASSWORD:?Missing database owner password}
       SLOTKEEPER_MIGRATION_PASSWORD: ${SLOTKEEPER_MIGRATION_PASSWORD:?Missing migration password}
       SLOTKEEPER_APP_PASSWORD: ${SLOTKEEPER_APP_PASSWORD}
-    ports: ["127.0.0.1:55419:5432"]
+    ports: ["127.0.0.1:${SLOTKEEPER_DATABASE_PORT:-55419}:5432"]
     volumes:
       - database:/var/lib/postgresql
       - ./docker/001-local-roles.sh:/docker-entrypoint-initdb.d/001-local-roles.sh:ro
@@ -63,6 +70,87 @@ services:
       io.slotkeeper.kind: database
     networks: [private]
 
+  provision-admission:
+    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    entrypoint: [bash, /opt/slotkeeper/002-issuer-role.sh]
+    environment:
+      PGHOST: database
+      POSTGRES_USER: slotkeeper_owner
+      POSTGRES_DB: slotkeeper
+      PGPASSWORD: ${SLOTKEEPER_OWNER_PASSWORD}
+      SLOTKEEPER_ISSUER_PASSWORD: ${SLOTKEEPER_ISSUER_PASSWORD:?Missing issuer role password}
+    volumes:
+      - ./docker/002-issuer-role.sh:/opt/slotkeeper/002-issuer-role.sh:ro
+    depends_on:
+      database: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 32
+    labels:
+      io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
+      io.slotkeeper.kind: owner-only-role-provisioning
+    networks: [private]
+
+  issuer:
+    <<: *product
+    build: {context: ., dockerfile: Dockerfile.issuer}
+    image: slotkeeper-issuer-local:${SLOTKEEPER_OWNER_ID}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError
+      SERVER_ADDRESS: 0.0.0.0
+      PORT: 4194
+      SLOTKEEPER_DB_URL: jdbc:postgresql://database:5432/slotkeeper?currentSchema=slotkeeper&connectTimeout=1&socketTimeout=3
+      SLOTKEEPER_ISSUER_PASSWORD: ${SLOTKEEPER_ISSUER_PASSWORD}
+      SLOTKEEPER_TLS_PASSWORD: ${SLOTKEEPER_TLS_PASSWORD}
+      SLOTKEEPER_TLS_IDENTITY: /run/slotkeeper/identity.p12
+      SLOTKEEPER_TLS_TRUST: /run/slotkeeper/trust.p12
+      SLOTKEEPER_SIGNING_KEY: /run/slotkeeper/signing.key
+      SLOTKEEPER_HEALTH_IDENTITY: /run/slotkeeper/health-identity.p12
+      SLOTKEEPER_HEALTH_TRUST: /run/slotkeeper/health-trust.p12
+      SLOTKEEPER_RECEIVER_PINS: ${SLOTKEEPER_RECEIVER1_PIN:-not-initialized},${SLOTKEEPER_RECEIVER2_PIN:-not-initialized}
+      SLOTKEEPER_HEALTH_PIN: ${SLOTKEEPER_HEALTH_PIN:-not-initialized}
+      SLOTKEEPER_ADMISSION_WORKSPACES: cdd527ad-73c4-3b63-b700-0f62d6c883fa,0e575fe7-03b6-330f-bb47-8120e3bb254d
+    depends_on:
+      database: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, java, -Xmx64m, -jar, /opt/slotkeeper/issuer.jar, health]
+      interval: 15s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+    labels:
+      io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
+      io.slotkeeper.kind: permit-issuer
+    volumes:
+      - type: bind
+        source: ./.local/runtime/pqc-material/issuer/identity.p12
+        target: /run/slotkeeper/identity.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/issuer/trust.p12
+        target: /run/slotkeeper/trust.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/issuer/signing.key
+        target: /run/slotkeeper/signing.key
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/health/identity.p12
+        target: /run/slotkeeper/health-identity.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/health/trust.p12
+        target: /run/slotkeeper/health-trust.p12
+        read_only: true
+        bind: {create_host_path: false}
+
   migrate:
     <<: *product
     command: [migrate]
@@ -73,6 +161,7 @@ services:
       SLOTKEEPER_MIGRATION_PASSWORD: ${SLOTKEEPER_MIGRATION_PASSWORD}
     depends_on:
       database: {condition: service_healthy}
+      provision-admission: {condition: service_completed_successfully}
     healthcheck: {disable: true}
     labels:
       io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
@@ -80,15 +169,47 @@ services:
 
   app:
     <<: *product
-    ports: ["127.0.0.1:4190:4190"]
+    volumes:
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver1/identity.p12
+        target: /run/slotkeeper/identity.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver1/trust.p12
+        target: /run/slotkeeper/trust.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver1/signing.pub
+        target: /run/slotkeeper/signing.pub
+        read_only: true
+        bind: {create_host_path: false}
+    ports: ["127.0.0.1:${SLOTKEEPER_HTTP_PORT:-4190}:4190"]
     environment:
       <<: *product-env
       SLOTKEEPER_INSTANCE_ID: ${SLOTKEEPER_APP_INSTANCE_ID:?Missing owned instance identity}
 
   app2:
     <<: *product
+    volumes:
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver2/identity.p12
+        target: /run/slotkeeper/identity.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver2/trust.p12
+        target: /run/slotkeeper/trust.p12
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/runtime/pqc-material/receiver2/signing.pub
+        target: /run/slotkeeper/signing.pub
+        read_only: true
+        bind: {create_host_path: false}
     profiles: [rehearsal]
-    ports: ["127.0.0.1:4192:4190"]
+    ports: ["127.0.0.1:${SLOTKEEPER_APP2_PORT:-4192}:4190"]
     environment:
       <<: *product-env
       SLOTKEEPER_INSTANCE_ID: ${SLOTKEEPER_APP2_INSTANCE_ID:?Missing second instance identity}
@@ -100,7 +221,7 @@ services:
       dockerfile: Dockerfile.training
     image: slotkeeper-training-local:${SLOTKEEPER_OWNER_ID}
     command: [--instance-id, "${SLOTKEEPER_TRAINING_INSTANCE_ID}", --bind-address, 0.0.0.0, --port, "4193"]
-    ports: ["127.0.0.1:4193:4193"]
+    ports: ["127.0.0.1:${SLOTKEEPER_TRAINING_PORT:-4193}:4193"]
     user: "10001:10001"
     read_only: true
     tmpfs: ["/tmp:size=32m,mode=1777"]

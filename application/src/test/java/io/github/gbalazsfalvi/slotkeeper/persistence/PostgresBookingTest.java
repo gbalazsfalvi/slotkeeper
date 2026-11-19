@@ -18,6 +18,32 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Tag("docker")
 class PostgresBookingTest {
   @Test
+  void redemptionRetentionCannotShortenItsTenMinuteProtection() {
+    var permit = TestPermits.issue(owner, alex, workspace, room, start, "retention-booking");
+    service.createHold(alex, workspace, room, start, "retention-booking", permit);
+    var deadline =
+        sql.queryForObject("SELECT retained_until FROM admission_redemptions", OffsetDateTime.class)
+            .toInstant();
+    var app = new JdbcTemplate(runtime);
+    sql.update(
+        "UPDATE decision_clock SET last_observed=?",
+        deadline.minusNanos(1000).atOffset(ZoneOffset.UTC));
+    assertEquals(
+        0, app.queryForObject("SELECT slotkeeper.purge_admission_redemptions()", Integer.class));
+    sql.update("UPDATE decision_clock SET last_observed=?", deadline.atOffset(ZoneOffset.UTC));
+    assertEquals(
+        1, app.queryForObject("SELECT slotkeeper.purge_admission_redemptions()", Integer.class));
+    assertFalse(
+        app.queryForObject(
+            "SELECT has_table_privilege(current_user,'admission_redemptions','DELETE')",
+            Boolean.class));
+    assertEquals(1, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+    assertEquals(
+        ProblemCode.ADMISSION_EXPIRED,
+        assertThrows(RuleViolation.class, () -> permit.requireLiveAt(deadline)).code());
+  }
+
+  @Test
   void aSpentNonceCannotCreateADifferentEffectAndTheWholeWriteRollsBack() {
     var firstPermit = TestPermits.issue(owner, alex, workspace, room, start, "nonce-first-intent");
     var first = service.createHold(alex, workspace, room, start, "nonce-first-intent", firstPermit);

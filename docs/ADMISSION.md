@@ -83,9 +83,14 @@ an ambiguous response. A changed key is a new intent. There is no automatic
 unbounded retry loop. Policy rejection is HTTP 429 with a bounded `Retry-After`
 hint; expired authority is HTTP 409; unavailable dependencies fail closed as 503.
 
-Redemption rows are retained for at least ten minutes after redemption. This
-version performs no automatic admission-ledger deletion, conservatively retaining
-more history. Production retention and archival need a separately designed policy.
+Redemption rows are protected for at least ten decision minutes after redemption.
+A fixed, argument-free capability removes at most 200 eligible rows per minute,
+with locked rows skipped. Issuer grants have a 24-decision-hour retention target,
+well beyond their rolling/renewal window, and the same bounded batch cadence.
+Cleanup lag can extend retention; it cannot shorten a live authority window. Neither
+runtime role receives arbitrary deletion privileges on these tables. Guard rows
+remain one per authorized actor/workspace. Large-scale archival, account lifecycle
+and admission storage capacity need a separate deployment policy.
 
 ## Database and clock boundary
 

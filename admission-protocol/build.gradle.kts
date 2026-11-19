@@ -1,4 +1,6 @@
-plugins { `java-library` }
+plugins { `java-library`; application }
+
+application { mainClass.set("io.github.gbalazsfalvi.slotkeeper.permit.LocalMaterial") }
 
 description = "Strict signed hold permits, fixed cryptography and bounded service primitives."
 

@@ -49,6 +49,7 @@ function New-FixtureLauncher {
         $replacements = @{
             'Assert-Toolchains' = 'function Assert-Toolchains {}'
             'Build-Product' = 'function Build-Product {}'
+            'Ensure-PqcMaterial' = 'function Ensure-PqcMaterial { param([hashtable]$Configuration) }'
             'Verify-Product' = @'
 function Verify-Product {
     $env:SLOTKEEPER_REVISION = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -187,9 +188,10 @@ function Invoke-FixtureProbe {
                 if ($operation -eq 'up' -and $global:LauncherProbeCase -like '*partial-up*') {
                     $global:LASTEXITCODE = 73
                 }
-                if ($operation -eq 'stop' -and $global:LauncherProbeCase -like '*cleanup-fails') {
+                if ($stopExtras -and $global:LauncherProbeCase -like '*cleanup-fails') {
                     $global:LASTEXITCODE = 88
                 }
+                if ($operation -eq 'up' -and $global:LauncherProbeCase -eq 'issuer-startup') { $global:LASTEXITCODE = 74 }
                 return
             }
         }
@@ -197,7 +199,7 @@ function Invoke-FixtureProbe {
         throw 'Unexpected mocked Docker command; no real command was invoked.'
     }
 
-    $action = if ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
+    $action = if ($Case -eq 'issuer-startup') { 'up' } elseif ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
         elseif ($Case -eq 'inherited-status') { 'status' } else { 'down' }
     $threw = $false
     $failureMessage = ''
@@ -250,14 +252,14 @@ $cases = @(
     'inherited-status', 'inherited-down',
     'unlabeled-volume', 'unlabeled-private-network', 'unlabeled-teaching-network',
     'foreign-container', 'remote-context', 'remote-host', 'remote-npipe-unc', 'remote-tcp-userinfo',
-    'partial-up', 'readiness', 'partial-up-cleanup-fails', 'readiness-cleanup-fails'
+    'partial-up', 'readiness', 'partial-up-cleanup-fails', 'readiness-cleanup-fails', 'issuer-startup'
 )
 $results = [Collections.Generic.List[object]]::new()
 foreach ($case in $cases) {
     $fixture = Join-Path $runRoot $case
     $fixtureRuntime = Join-Path $fixture '.local/runtime'
     [IO.Directory]::CreateDirectory($fixtureRuntime) | Out-Null
-    $rehearsal = $case -like '*partial-up*' -or $case -like '*readiness*'
+    $rehearsal = $case -like '*partial-up*' -or $case -like '*readiness*' -or $case -eq 'issuer-startup'
     New-FixtureLauncher $snapshot (Join-Path $fixture 'slotkeeper.ps1') $rehearsal
     $lines = $configuration.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }
     [IO.File]::WriteAllText((Join-Path $fixtureRuntime 'compose.env'), ($lines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
@@ -297,6 +299,10 @@ networks:
                 Assert-Test ($observed.FailureMessage -match 'local Docker endpoint') 'The remote target was not refused at the endpoint boundary.'
                 Assert-Test ($observed.ComposeCount -eq 0) 'A remote target reached Compose before rejection.'
             }
+        } elseif ($case -eq 'issuer-startup') {
+            Assert-Test $observed.UpAttempted 'Issuer startup was never attempted.'
+            Assert-Test $observed.Threw 'Issuer startup failure was silently accepted.'
+            Assert-Test ($observed.FailureMessage -like '*exit 74*') 'Issuer startup failure was not preserved.'
         } else {
             Assert-Test $observed.UpAttempted 'The rehearsal never reached the simulated startup failure boundary.'
             Assert-Test $observed.StopExtrasRequested 'Rehearsal startup/readiness failure did not stop app2 and training.'
