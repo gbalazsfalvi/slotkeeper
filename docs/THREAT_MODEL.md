@@ -1,6 +1,6 @@
 # Threat model
 
-Slotkeeper v1 demonstrates room-booking controls on an owned local environment with synthetic people and workspaces. This model identifies the boundaries those controls address and the evidence needed to assess them. **The local v0.1.0 gate passed at the revision recorded in [DELIVERY.md](DELIVERY.md).** A design statement or passing unit test is not proof that an end-to-end control passed; consult [DELIVERY.md](DELIVERY.md) and the actual rehearsal report.
+The original Slotkeeper v1 demonstrates room-booking controls on an owned local environment with synthetic people and workspaces. This model identifies the boundaries those controls address and the evidence needed to assess them. **The local v0.1.0 gate passed at the revision recorded in [DELIVERY.md](DELIVERY.md).** A design statement or passing unit test is not proof that an end-to-end control passed; consult [DELIVERY.md](DELIVERY.md) and the actual rehearsal report.
 
 ## Assets, actors and assumptions
 
@@ -76,4 +76,28 @@ Expected negative HTTP responses are product observations; a broken harness is n
 
 This v1 is not internet-facing service hardening, a security certification, a comprehensive penetration test or a production capacity benchmark. It uses local HTTP with `Secure=false`, public fixture identities and trusted local administration. Binding host ports to loopback reduces accidental exposure; it does not isolate hostile software on the same machine.
 
-Registration/recovery, external OIDC/passkeys/MFA, TLS deployment, external secrets management, real tenant onboarding, backups/HA/disaster recovery, notifications/payments, broad bot detection and flexible/multi-resource bookings are outside the release. PQC/signing integration is not present in v1. Moving to real users or external exposure requires a new deployment and threat review, different identity/credential provisioning and evidence for that environment.
+Registration/recovery, external OIDC/passkeys/MFA, TLS deployment, external secrets management, real tenant onboarding, backups/HA/disaster recovery, notifications/payments, broad bot detection and flexible/multi-resource bookings are outside the release. PQC/signing integration is not present in the historical v1; the local signed extension is described below. Moving to real users or external exposure requires a new deployment and threat review, different identity/credential provisioning and evidence for that environment.
+
+
+## Local signed-admission extension
+
+Fresh holds now depend on an independent ML-DSA-65 issuer. The browser remains an untrusted session/CSRF client and never supplies a permit, actor claim, algorithm or signing key. The trusted receiver derives typed intent and authenticates over pinned mutual TLS. The issuer's authority is a nonrefundable actor/workspace approval budget, not an independent browser identity provider.
+
+| Threat | Implemented control and bounded evidence |
+| --- | --- |
+| Forged or repurposed authority | Fixed typ/profile/issuer/audience/action/key; strict duplicate/unknown-field rejection; canonical base64url; exact actor/workspace/room/time/key-digest binding; official vector and provider checks |
+| Stolen permit reused for another effect | One random nonce, unique issuer/nonce redemption, matching intent and one-transaction hold/receipt/event |
+| Permit ages while waiting in SQL | Fresh post-lock decision time, strict expiry equality and current membership recheck; zero partial effects |
+| Issuer response is lost or dependency fails | Same live grant/one renewal after a committed charge; authorized committed receipt recovery; fresh writes fail closed |
+| Slot/cancellation churn | Three distinct approvals per actor/workspace/ten decision minutes; no refund after signing failure, cancellation or later booking conflict |
+| One workspace consumes compute | One reserved position per configured workspace per process, zero admission queue, bounded transport executor, closed bodies and full-call deadline |
+| Rotation leaves an old writer alive | Static trust and an explicit stopped/drained cutover; actual old-worker negative control shows why file replacement alone is insufficient |
+| Excess privilege or signing-key exposure | Separate issuer role, narrow decision-time capability and individual read-only key mounts; actual denied privilege and file-isolation observations |
+
+The internal TLS 1.3 channel is classical. Breaking that service authentication could let an attacker ask the real issuer to produce genuine ML-DSA permits. Signatures alone are not end-to-end post-quantum authentication of this complete system. A compromised trusted receiver can assert identities it is trusted to derive; a compromised signing key can forge authority; a compromised booking writer or host is outside application-signature protection.
+
+A valid signature does not mean the caller is human. Many valid accounts can still consume inventory within their individual limits. Three legitimate capacity conflicts may also consume the budget before a free-slot request; that cost is explicitly measured rather than omitted from the denominator. Decision-time validity may extend in physical time if the durable clock pauses after a wall-clock regression.
+
+Grant cleanup is bounded and preserves live/renewal/accounting decisions; spent nonces remain protected for at least ten decision minutes after redemption. Backlogs can extend retention. The reference does not claim a hard global tenant/cardinality cap, online instant revocation, a bot classifier or internet-facing deployment hardening.
+
+See [ADMISSION.md](ADMISSION.md) for protocol/trust details, [PQC_MEASUREMENTS.md](PQC_MEASUREMENTS.md) for frozen workloads and [DELIVERY.md](DELIVERY.md) for actual observations. Missing, failed and interrupted evidence cannot become PASS.

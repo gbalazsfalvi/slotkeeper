@@ -34,13 +34,16 @@ final class BenchmarkRun {
         LogicalStudies.LogicalResult logical = null;
         Outcome execution = Outcome.ERROR;
         ArmRun.Failure failure = ArmRun.Failure.PREREQUISITE;
+        String phase = "BOOTSTRAP";
         System.out.println(
             "Measuring " + arm + " / seed " + seed + "; fixed arrivals and gates are unchanged.");
         try (var fixture =
             new MeasurementFixture(root, privateRoot.resolve(seed + "-" + arm), arm)) {
           failure = ArmRun.Failure.EXECUTION;
+          phase = "WARMUP";
           fixture.warm();
           for (String workload : List.of("benign", "quiet-control", "quiet-stressed")) {
+            phase = "PHYSICAL_" + workload.toUpperCase(Locale.ROOT).replace('-', '_');
             var observed = LoadDriver.run(fixture, workload, seed);
             physical.put(workload, observed);
             System.out.println(
@@ -52,10 +55,37 @@ final class BenchmarkRun {
                     + observed.summaries().get("legitimate").eligible()
                     + " eligible intents by deadline.");
           }
+          phase = "LOGICAL";
           logical = LogicalStudies.run(fixture, seed);
           execution = Outcome.PASS;
           failure = ArmRun.Failure.NONE;
         } catch (Exception failed) {
+          var diagnostic = new TreeMap<String, Object>();
+          diagnostic.put("phase", phase);
+          diagnostic.put("exceptionType", failed.getClass().getSimpleName());
+          diagnostic.put(
+              "measurementFrames",
+              Arrays.stream(failed.getStackTrace())
+                  .filter(
+                      frame ->
+                          frame
+                              .getClassName()
+                              .startsWith("io.github.gbalazsfalvi.slotkeeper.measurement."))
+                  .map(
+                      frame ->
+                          frame.getClassName()
+                              + "."
+                              + frame.getMethodName()
+                              + ":"
+                              + frame.getLineNumber())
+                  .toList());
+          for (Throwable cause = failed; cause != null; cause = cause.getCause())
+            if (cause instanceof java.sql.SQLException sql
+                && sql.getSQLState() != null
+                && sql.getSQLState().matches("[A-Z0-9]{5}"))
+              diagnostic.put("sqlState", sql.getSQLState());
+          Path diagnosticFile = privateRoot.resolve(seed + "-" + arm + "-diagnostic.json");
+          ComparisonExporter.writeJson(diagnostic, diagnosticFile);
           if (failed instanceof InterruptedException) {
             Thread.currentThread().interrupt();
             failure = ArmRun.Failure.INTERRUPTED;

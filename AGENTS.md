@@ -12,7 +12,7 @@ Slotkeeper is an independent local reference project. All source, comments, UI, 
 - Preserve exact observed results. FAIL, ERROR and INCOMPLETE are real outcomes; missing observations cannot become PASS. Concurrency, functional correctness and latency observations have different scopes.
 - Use local Docker Desktop only, project-scoped Compose resources and loopback host ports. No prune, unrelated stop/down, remote Docker context or volume-wide cleanup.
 - Keep Gradle/npm dependencies pinned and locked; keep strict Gradle verification. Do not relax a check to make a deadline.
-- Keep authentic Git commits on main and preserve published release tags and frozen evidence. Remote publication is a separate authorized workflow; local launch scripts must never publish. The proposed PQC admission design remains unimplemented pending detailed approval.
+- Keep authentic Git commits on main and preserve published release tags and frozen evidence. Remote publication is a separate authorized workflow; local launch scripts must never publish. The signed-admission milestone is implemented locally; this turn authorizes no GitHub or website publication. Keep Ed25519 and budget-off alternatives exclusively in the measurement artifact.
 - NVM is available only from CMD/PowerShell; do not run NVM scripts.
 
 Read GOAL.md, the design and implementation plan before implementation. Record actual milestone checks in docs/DELIVERY.md as work progresses.

@@ -11,6 +11,37 @@ import org.junit.jupiter.api.*;
 @Tag("docker")
 class FixtureSmokeTest {
   @Test
+  void independentWorkloadsCanResetAfterLogicalAdvanceWithoutWeakeningTheLiveClock()
+      throws Exception {
+    Path root = Path.of(System.getProperty("slotkeeper.checkout"));
+    try (var fixture =
+        new MeasurementFixture(
+            root,
+            root.resolve(".local/measurement-smoke/" + java.util.UUID.randomUUID()),
+            ComparisonArm.ML_DSA_65_BUDGET_ON)) {
+      fixture.prepare(1);
+      fixture.database().advanceTo(fixture.database().time().plusSeconds(600));
+      assertThrows(
+          org.springframework.dao.DataIntegrityViolationException.class,
+          () ->
+              fixture
+                  .database()
+                  .owner()
+                  .update("UPDATE decision_clock SET last_observed=clock_timestamp() WHERE id=1"));
+      fixture.prepare(1);
+      var request = fixture.intent(0, 0, "after-owned-fixture-reset");
+      assertEquals(
+          201,
+          fixture
+              .actors()
+              .getFirst()
+              .hold(request, System.nanoTime(), 5000, new java.util.Random(1))
+              .status());
+      assertEquals(0, fixture.database().invariantViolations(fixture.arm()));
+    }
+  }
+
+  @Test
   void bothAlgorithmsUseSeparateProcessesRealMutualTlsAndAtomicBooking() throws Exception {
     Path root = Path.of(System.getProperty("slotkeeper.checkout"));
     for (var arm :

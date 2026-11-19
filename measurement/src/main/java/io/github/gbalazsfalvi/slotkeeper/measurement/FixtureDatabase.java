@@ -91,7 +91,10 @@ final class FixtureDatabase implements AutoCloseable {
         "TRUNCATE booking_events,idempotency_records,actor_booking_guards,reservations,slots,rate_buckets,spring_session"
             + admission
             + " CASCADE");
-    owner.update("UPDATE decision_clock SET last_observed=clock_timestamp() WHERE id=1");
+    // A disposable dataset has no retained decisions. Recreate its clock only after requests
+    // drain; a backward UPDATE of the live clock would correctly violate V002's trigger.
+    owner.execute("TRUNCATE decision_clock");
+    owner.update("INSERT INTO decision_clock(id,last_observed) VALUES(1,clock_timestamp())");
     for (int i = 0; i < actorCount; i++) {
       owner.update(
           "INSERT INTO users(id,username,display_name,password_hash) SELECT ?,?,?,password_hash FROM users WHERE username='alex' ON CONFLICT(id) DO NOTHING",
