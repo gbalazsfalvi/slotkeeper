@@ -39,6 +39,18 @@ The owner advances only a drained disposable dataset. Logical seconds and slot-m
 
 The live database clock's monotonicity trigger stays enforced. Discarding a fully drained fixture dataset recreates its singleton clock row; it does not issue a backward update against a live clock, weaken a committed migration or affect persistent local history.
 
+## Server-completion boundaries
+
+The corrected collector freezes both receivers' synchronous mutation handlers, then the independent issuer, and requires zero active handlers from each before a final snapshot, invariant query, dataset reset or owner clock advance. The acknowledgement is bounded; a missing, failed or timed-out acknowledgement makes the execution INCOMPLETE. Client deadlines remain unchanged, and waiting for server completion cannot turn a late client outcome into a successful intent.
+
+Each resumed boundary receives a fresh fixture epoch. The private browser load client tags submitted requests; a receiver's outbound issuer call retains its originating request's epoch. Late queued or detached deliveries from an earlier epoch are rejected before business processing, including after the next dataset resumes. This instrumentation is present only in the measurement artifact. Normal product binaries have no epoch gate, filesystem control plane or additional browser authority field. The actual UI tests attach the fixture header through Playwright configuration, including their second browser context.
+
+The historical SHA-pinned executable has synchronous booking handlers, no external issuer, and disabled maintenance workers in this fixture. A fully consumed response acknowledges its business operation. Any exchange without a complete acknowledgement poisons the historical fixture, even if a subsequent retry succeeds. Its owned processes are stopped, its dataset is not reused, and the result is INCOMPLETE. No completion or final-state counter is invented for that case.
+
+Calling-thread stage counters are sampled after accepted service work drains. Whole-process CPU includes the fixture's observation/filter overhead. Encrypted-byte values remain observations of their declared interval; traffic after the final cutoff is not retroactively assigned to that interval. These distinctions preserve the difference between observed client outcomes, completed server effects and transport activity.
+
+The original frozen workload already required drained boundaries. The correction implements that requirement without changing request counts, warmup, offered arrival schedules, seeds, resources, intent deadlines, algorithms, approval policies, exclusions or gates. The new source identity and per-workload boundary metadata distinguish the corrected collection from the original pre-fence evidence.
+
 ## Gates fixed before evaluation
 
 | Gate | Requirement |
@@ -51,9 +63,43 @@ The live database clock's monotonicity trigger stays enforced. Discarding a full
 
 Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or interrupted observations remain ERROR/INCOMPLETE. Business gate failures differ from a broken measurement fixture. The security rehearsal separately exercises forged authority, expiry, replay, outage and trust replacement; a zero invariant count in a benign workload is not a universal attack-resistance claim.
 
+## Fenced collection — final local observations
+
+The [final snapshot](evidence/pqc-admission-fenced/README.md) uses verified code `5674da5`, execution-input SHA-256 `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`, and the unchanged frozen plan. The fresh security run passed 207 Java results, 18 React tests and all 15 categories; independent signed browser fixtures passed all eight journeys. The 100-admitted-actor, two-JVM race observed one reservation/redemption/receipt/event, 99 slot conflicts, zero database timeouts and zero queried invariant violations. Its 64 early rejections are separate from the 100 counted admissions.
+
+The corrected primary attempt completed 14 arms and retained one empty ERROR/PREREQUISITE: PostgreSQL logged readiness, but its startup acknowledgement timed out before any workload for Ed25519/budget-off seed `2026111903`. The [recovery rule](reproduction/2026-11-19-prerequisite-recovery.md) was committed before exactly one supplemental attempt. That arm used the same source, plan, measured implementations and resource/workload settings. Its public [orchestration source](reproduction/PrerequisiteRecovery.java), loaded class, distribution artifacts and original report are separately hashed in [provenance](evidence/pqc-admission-fenced/comparison/recovery-provenance.json).
+
+The resulting dataset is an explicit assembly of fourteen unchanged original arms and one time-separated supplemental arm, not one uninterrupted collection. The original attempt, prerequisite ERROR and all supplemental results remain in the snapshot. No performance FAIL was retried, no missing metric was invented, and no gate was tuned. The primary attempt has 47 PASS / 3 FAIL / 4 INCOMPLETE gates; the completed assembly has **49 PASS / 5 FAIL**, with 15 completed executions and no source drift. Time separation adds host/order variability to the shared-host limitation.
+
+All 3,000 benign intents completed by their offered deadlines, with no eligible conflict excluded. The 15-arm physical study offered 10,500 intents across its cohorts; retries are additional HTTP attempts. Every table row has three observations. p95 cells give median [min–max]; quiet cells give successful intents out of 100 under cross-workspace stress.
+
+| Arm | Benign p95 ms | Quiet successes | Logical expiry slot-minutes |
+| --- | --- | --- | --- |
+| Historical v1 | 101.39 [65.86–104.44] | 100 [100–100] | 18 [18–20] |
+| Ed25519, budget off | 115.95 [109.88–159.11] | 100 [94–100] | 18 [18–20] |
+| Ed25519, budget on | 119.70 [112.03–135.23] | 100 [100–100] | 4 [4–4] |
+| ML-DSA-65, budget off | 117.22 [103.13–605.27] | 100 [98–100] | 18 [18–18] |
+| ML-DSA-65, budget on | 209.74 [127.50–1061.10] | 93 [50–100] | 4 [4–4] |
+
+The five failed gates remain:
+
+| Seed | Treatment | Gate | Observed | Frozen threshold |
+| --- | --- | --- | --- | --- |
+| 2026111902 | ML-DSA, budget on | Quiet headroom | 93% | At least 95% |
+| 2026111903 | Ed25519, budget off, supplemental | Quiet headroom | 94% | At least 95% |
+| 2026111903 | ML-DSA, budget on | Quiet headroom | 50% | At least 95% |
+| 2026111903 | ML-DSA, budget off | Paired benign p95 overhead | 495.39 ms | At most 150 ms |
+| 2026111903 | ML-DSA, budget on | Paired benign p95 overhead | 941.41 ms | At most 150 ms |
+
+The default ML-DSA/budget-on path therefore **does not meet every performance gate**. The overhead figures are paired end-to-end observations, not isolated cryptographic costs. The reports retain terminal outcomes, all eligible latency samples, calling-thread stage observations, process CPU and encrypted-stream counters. Three local repetitions cannot establish population confidence or a production SLA.
+
+The policy reduced single-actor expiry occupancy by 80%, 77.78% and 77.78% against the paired baseline. That is a decision-time policy effect, not a claim that post-quantum cryptography prevents bots. Every arm still reached 200 holds with 100 valid actors. Every budget-on repetition denied the free intent after three occupied-target approvals: a 100% false-positive rate for that deliberately difficult logical case. Cancellation and conflict charges expose the policy's legitimate-user cost.
+
+[All repetitions, explicit availability and ranges](evidence/pqc-admission-fenced/comparison/analysis.md) sit beside the original typed exports. Server boundary metadata records two receiver acknowledgements and one issuer acknowledgement for each signed physical workload, or the two synchronous-response acknowledgements for the historical binary.
+
 ## Pre-fence collection — qualified after review
 
-The values in this section are retained original observations. Final review found that client completion did not prove server completion before snapshots, resets and clock changes. Their complete server-state attribution and independent-dataset claims are not established. See [the review and correction](PQC_REVIEW.md). A new source-identified repetition with server acknowledgements is required; the original numerical gates remain unchanged below.
+The values in this section are retained original observations. Final review found that client completion did not prove server completion before snapshots, resets and clock changes. Their complete server-state attribution and independent-dataset claims are not established. See [the review and correction](PQC_REVIEW.md). The source-identified collection above uses server acknowledgements; the original numerical gates remain unchanged below.
 
 The [complete snapshot](evidence/pqc-admission/README.md) retains the security rehearsal, browser result, original collection pilot and final repeated comparison. The final comparison ran from `2026-11-19T11:26:15.165503500Z` to `2026-11-19T11:57:08.884496500Z`, at code revision `a5484f5`, with execution-input SHA-256 `4d64462bd3db7110408c46b36ba7e06bceb6e8f44eaba17c6a90b26e2ec1ae4c`. All 15 arm executions completed, source drift was false, and no prerequisite/collection error was reported. Its overall outcome is **FAIL: 50 passed gates and four failed gates**.
 

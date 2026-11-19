@@ -8,7 +8,31 @@ The [admission contract](ADMISSION.md), [runtime and upgrade procedure](LOCAL_PQ
 
 The extension keeps physical offered-arrival latency separate from logical decision-time occupancy. Its security assertions and performance gates are independently reported. Shared-host performance observations can fail even when no duplicate or unauthorized write is observed. A failed gate is a result to inspect, not a reason to change the frozen threshold.
 
-### Fresh signed-path verification
+### Final corrected verification and comparison
+
+Final executable-code revision: `5674da5`; execution-input SHA-256: `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`. Later commits add documentation and recovery orchestration outside the measured execution-input set. The orchestration and loaded artifacts have their own provenance.
+
+| Final observed check | Result |
+| --- | --- |
+| Fresh strict verification | 207 Java results; zero failures, errors or skips; 18 React tests; all 70 Gradle tasks executed in 10 minutes 35 seconds |
+| Security rehearsal | 15 PASS; zero FAIL, ERROR or INCOMPLETE |
+| Two-JVM admitted SQL race | 100 verified admissions; one committed reservation/redemption/receipt/event; 99 slot conflicts; zero database timeouts or invariant violations |
+| Separate early rejections | 64; excluded from the 100 admitted actors |
+| Same-grant replica race | Two admissions; one charge, one effect and one exact replay |
+| Actual signed UI | 8/8 journeys, retries disabled; four desktop cases in 12.8 seconds and four mobile cases in 12.4 seconds |
+| Corrected comparison assembly | All 15 arm/seed executions available; 49 PASS / 5 FAIL gates; no source drift |
+
+Final review found one Important collection-boundary issue: client cancellation did not acknowledge completed server work. Measurement-only fences now drain both receiver handlers and the issuer, and reject stale fixture epochs before resets or clock changes. Real canceled-client/blocked-SQL and detached-mTLS-issuer regressions failed before the correction and passed afterward. The fresh whole suite above verifies that fix. [The review record](PQC_REVIEW.md) retains the finding, its scope and the deferred minor; there was no second reviewer or threshold tuning.
+
+The primary corrected attempt preserved 14 completed arms and one empty PostgreSQL bootstrap ERROR. One prerequisite-only recovery was preregistered and then executed with unchanged measured code, plan and settings. The recovered arm's 94% quiet-headroom result remains FAIL. [The final evidence snapshot](evidence/pqc-admission-fenced/README.md) contains the original error, fourteen unchanged run records, the supplemental arm, public orchestration provenance and the explicit assembled result. This is not one uninterrupted run, and no performance outcome was retried.
+
+The normal ML-DSA/budget-on treatment completed 200/200 benign intents per seed. Quiet-workspace success was 100%, 93% and 50%; benign p95 was 209.74 ms median [127.50–1061.10]. Two quiet gates failed, and its seed-three paired overhead was 941.41 ms against a 150 ms gate. The other failures were supplemental Ed25519/budget-off quiet success at 94% and ML-DSA/budget-off paired overhead at 495.39 ms. All five failures remain visible. These are shared-host end-to-end observations, not isolated algorithm costs or production capacity.
+
+The approval budget reduced paired logical single-actor occupancy from 18–20 to four slot-minutes: 77.78–80%. All arms still allowed 200 holds from 100 valid actors. Three approvals for occupied slots also exhausted the budget before a free legitimate request in every budget-on repetition. Authority, abuse policy, legitimate-user cost and performance are separate conclusions.
+
+Current desktop/mobile and security/comparison images are actual captures from the corrected source. [The method](PQC_MEASUREMENTS.md) and [median/range analysis](evidence/pqc-admission-fenced/comparison/analysis.md) give the full denominators and boundaries. Original v0.1.0 and pre-fence evidence remain unchanged below and in their own snapshots.
+
+### Earlier pre-fence security and browser verification
 
 The final security command at code revision `a5484f5` reran all 70 Gradle tasks in 11 minutes 33 seconds, with build-cache reuse disabled for the verification run. All 38 JUnit XML files were freshly written: **201 Java results, zero failures, errors or skips**, plus **18 passing React tests**. Formatting, strict dependency verification, Javadoc, dependency/architecture checks and the core coverage gate passed.
 
@@ -39,6 +63,11 @@ The normal ML-DSA/budget-on treatment met every applicable gate in all three see
 3. An unchanged successful full-suite run was consumed directly for an intermediate task ledger entry rather than repeated solely for bookkeeping. Its cost would be invalid evidence if executable inputs changed before that commit; they did not. The final security command independently reruns verification.
 4. A rolled-back PostgreSQL `55P03` lock timeout is counted as a technical rejection, separately from a slot conflict. Its cost is that security correctness does not imply all 100 admitted callers received a business response. Availability remains separately gated.
 5. The setup owner received a bounded two-connection pool after actual backend-reuse and source-identity regressions failed. The complete unchanged comparison is repeated while preserving its earlier pilot. The cost is extra runtime and a continuing shared-host limitation; selectively replacing failed arms would give weaker evidence. No machine TCP setting or product policy was changed.
+6. Production capacity and algorithm-only causation remain outside this shared-host comparison. The cost is that the results cannot establish isolated cryptographic/server capacity or a production SLA.
+7. The trust-cutover proof is bounded to independent cryptographic verifier processes. Complete HTTP writer-drain orchestration remains operational work. The cost is the absence of automated evidence that every in-flight HTTP writer was revoked.
+8. FIPS validation, post-quantum transport and universal bot detection are outside application-permit scope. The cost is residual classical-channel compromise and many-account inventory abuse.
+9. The exact historical executable is an external, SHA-pinned local prerequisite. The cost is that a new clone cannot reproduce the identical five-arm experiment without obtaining those binary bytes.
+10. One supplemental recovery was allowed only for an empty prerequisite failure, under a [rule committed before evaluation](reproduction/2026-11-19-prerequisite-recovery.md), with unchanged measured source and frozen workload. The original ERROR and every supplemental outcome remain visible. The cost is extra time/order/host variability; the assembly must not be described as one uninterrupted collection.
 
 The original v0.1.0 delivery record below is retained as history; its publication statements describe that earlier local delivery point.
 

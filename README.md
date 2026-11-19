@@ -50,13 +50,15 @@ The evidence commands use fresh, loopback-only disposable fixtures and preserve 
 
 ## Inspect results
 
-**Collection qualification:** the completed comparison below predates the server-work fence correction found during final review. Its original observations remain intact; complete server-state attribution and dataset independence were not established. [Review and correction](docs/PQC_REVIEW.md) describe the issue and the fresh verification in progress.
+The final security rehearsal passed all 15 categories after a fresh **207 Java results and 18 React tests**; all eight actual desktop/mobile browser journeys also passed. In the two-JVM SQL race, all 100 counted actors had verified permits: one reservation, one redemption, 99 slot conflicts, zero database timeouts and zero observed invariant violations. These functional results are separate from physical-load acceptance gates.
 
-The fresh security rehearsal passed all 15 categories. It reran 201 Java results and 18 React tests; eight actual desktop/mobile browser journeys also passed. In the two-JVM SQL race, all 100 counted actors had verified permits: one reservation, one redemption, 99 slot conflicts and zero observed invariant violations. These functional results are separate from the frozen physical-load gates.
+The corrected comparison has all 15 arm/seed observations and **49 PASS / 5 FAIL** gates. Its normal ML-DSA/budget-on arm completed 200/200 benign intents in every seed, but quiet-workspace success was **100%, 93% and 50%** against a 95% gate. Its benign p95 median was 209.74 ms [127.50–1061.10], and one paired overhead was 941.41 ms against the 150 ms gate. The security milestone is implemented; the declared shared-host performance targets are **not all met**.
 
-The five-arm comparison completed all 15 runs and retains **50 PASS / 4 FAIL** gates. The normal ML-DSA/budget-on arm met its applicable gates in all three seeds; its benign p95 was 128–241 ms and quiet-workspace success was 100/100 each time. The single-actor logical occupancy study fell from 18 to four slot-minutes. Many valid actors still held 200 slots, and competing-slot attempts exposed a legitimate-user cost. These are bounded local observations.
+The nonrefundable approval policy reduced single-actor logical occupancy from 18–20 to four slot-minutes: 77.78–80%. Signatures establish permit authority; that reduction comes from policy. Many valid actors still held 200 slots, and three occupied-slot approvals exhausted a legitimate user's budget before a free request.
 
-[Complete evidence and download](docs/evidence/pqc-admission/README.md) · [Median/range analysis](docs/evidence/pqc-admission/comparison/analysis.md) · [Comparison capture](docs/images/slotkeeper-pqc-comparison.png) · [Security capture](docs/images/slotkeeper-pqc-security.png) · [Mobile booking](docs/images/slotkeeper-pqc-mobile.png)
+**Collection boundary:** fourteen completed original arms are combined with one time-separated, preregistered recovery of an empty prerequisite failure. The original ERROR and every outcome remain available; no failed performance outcome was retried. This is an explicitly assembled dataset, not one uninterrupted run. The [review record](docs/PQC_REVIEW.md) explains the server-completion correction and qualifies the preserved earlier collection.
+
+[Final evidence and download](docs/evidence/pqc-admission-fenced/README.md) · [All repetitions and ranges](docs/evidence/pqc-admission-fenced/comparison/analysis.md) · [Comparison capture](docs/images/slotkeeper-pqc-comparison.png) · [Security capture](docs/images/slotkeeper-pqc-security.png) · [Mobile booking](docs/images/slotkeeper-pqc-mobile.png)
 
 - [Signed authority, expiry, renewal and trust contract](docs/ADMISSION.md)
 - [Measurement method, frozen gates and interpretation](docs/PQC_MEASUREMENTS.md)
@@ -66,7 +68,7 @@ The five-arm comparison completed all 15 runs and retains **50 PASS / 4 FAIL** g
 
 Security runs write fresh directories under `artifacts/pqc-security/`. Measurements use `artifacts/pqc-measurements/`. Each includes typed observations, standalone HTML, Markdown, source/workload identities and exact-byte SHA-256 inventories. FAIL, ERROR and INCOMPLETE remain visible. An interrupted directory without a completed report is incomplete.
 
-Evidence commands return a nonzero exit code for a failed gate as well as for incomplete execution. The completed report identifies which occurred. The recorded comparison above completed all arms and returned a failed-gate status.
+Evidence commands return a nonzero exit code for a failed gate as well as for incomplete execution. The completed report identifies which occurred. The original corrected attempt retained a prerequisite ERROR; its separately recorded recovery completed that missing arm, and the assembled comparison still fails five acceptance gates.
 
 The exact five-arm comparison also needs the preserved pre-change binary at `.local/v1-baseline/application-v1-baseline.jar`, SHA-256 `78b286c6c4526fc0c5f2a576a39feb20fe5dd500052b3c2173dc3f9d959e9542`. It is present in the author's local environment and excluded from Git. A missing or different baseline remains ERROR; the harness cannot silently substitute an unsigned mode in the new product. The method document explains this reproducibility boundary.
 

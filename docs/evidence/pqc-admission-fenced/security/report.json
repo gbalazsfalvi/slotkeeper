@@ -1,0 +1,157 @@
+{
+  "cases" : [ {
+    "id" : "VERIFICATION_RUN",
+    "observations" : {
+      "COMMANDS" : 1
+    },
+    "outcome" : "PASS",
+    "title" : "Verification execution"
+  }, {
+    "id" : "STRICT_PROFILE",
+    "observations" : {
+      "TESTS" : 23,
+      "DURATION_MILLIS" : 345
+    },
+    "outcome" : "PASS",
+    "title" : "Strict signed profile"
+  }, {
+    "id" : "PROVIDER_VECTOR",
+    "observations" : {
+      "TESTS" : 2,
+      "DURATION_MILLIS" : 1012
+    },
+    "outcome" : "PASS",
+    "title" : "Official ML-DSA-65 vector"
+  }, {
+    "id" : "ISSUANCE_POLICY",
+    "observations" : {
+      "TESTS" : 5,
+      "DURATION_MILLIS" : 1330
+    },
+    "outcome" : "PASS",
+    "title" : "Durable approval policy"
+  }, {
+    "id" : "SERVICE_IDENTITY",
+    "observations" : {
+      "TESTS" : 3,
+      "DURATION_MILLIS" : 5650
+    },
+    "outcome" : "PASS",
+    "title" : "Pinned service identities"
+  }, {
+    "id" : "POST_LOCK_EXPIRY",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 547
+    },
+    "outcome" : "PASS",
+    "title" : "Expiry after business locks"
+  }, {
+    "id" : "ATOMIC_REDEMPTION",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 487
+    },
+    "outcome" : "PASS",
+    "title" : "Single redemption and atomic rollback"
+  }, {
+    "id" : "OUTAGE_RECEIPT",
+    "observations" : {
+      "TESTS" : 2,
+      "DURATION_MILLIS" : 19217
+    },
+    "outcome" : "PASS",
+    "title" : "Receipt recovery during issuer outage"
+  }, {
+    "id" : "NONREFUNDABLE_BUDGET",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 8753
+    },
+    "outcome" : "PASS",
+    "title" : "Nonrefundable HTTP policy"
+  }, {
+    "id" : "RENEWAL_RACE",
+    "observations" : {
+      "TESTS" : 2,
+      "DURATION_MILLIS" : 15040
+    },
+    "outcome" : "PASS",
+    "title" : "Concurrent renewal and signing failure"
+  }, {
+    "id" : "ADMITTED_CONTENTION",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 22453,
+      "ADMITTED" : 100,
+      "WORKERS" : 2,
+      "EARLY_REJECTIONS" : 64,
+      "SQL_PEAK_WAITERS" : 9,
+      "OVERLAPPING_WORKERS" : 2,
+      "RESERVATIONS" : 1,
+      "RECEIPTS" : 1,
+      "REDEMPTIONS" : 1,
+      "EVENTS" : 1,
+      "INVARIANT_VIOLATIONS" : 0,
+      "CHARGED_INTENTS" : 100,
+      "REPLAYED" : 0,
+      "DATABASE_TIMEOUTS" : 0,
+      "SLOT_CONFLICTS" : 99
+    },
+    "outcome" : "PASS",
+    "title" : "One hundred admitted intents across two JVMs"
+  }, {
+    "id" : "REPLICA_REPLAY",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 14849,
+      "ADMITTED" : 2,
+      "WORKERS" : 2,
+      "EARLY_REJECTIONS" : 1,
+      "SQL_PEAK_WAITERS" : 2,
+      "OVERLAPPING_WORKERS" : 2,
+      "RESERVATIONS" : 1,
+      "RECEIPTS" : 1,
+      "REDEMPTIONS" : 1,
+      "EVENTS" : 1,
+      "INVARIANT_VIOLATIONS" : 0,
+      "CHARGED_INTENTS" : 1,
+      "REPLAYED" : 1,
+      "DATABASE_TIMEOUTS" : 0,
+      "SLOT_CONFLICTS" : 0
+    },
+    "outcome" : "PASS",
+    "title" : "Same grant across receiver JVMs"
+  }, {
+    "id" : "TRUST_CUTOVER",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 27191,
+      "WORKERS" : 2,
+      "OLD_TRUST_ACCEPTED" : 2,
+      "REMOVED_TRUST_REJECTED" : 2,
+      "NEW_TRUST_ACCEPTED" : 2
+    },
+    "outcome" : "PASS",
+    "title" : "Stopped and drained trust replacement"
+  }, {
+    "id" : "RETENTION_WINDOW",
+    "observations" : {
+      "TESTS" : 2,
+      "DURATION_MILLIS" : 811
+    },
+    "outcome" : "PASS",
+    "title" : "Protected replay horizon"
+  }, {
+    "id" : "LEGACY_RECEIPT",
+    "observations" : {
+      "TESTS" : 1,
+      "DURATION_MILLIS" : 6632
+    },
+    "outcome" : "PASS",
+    "title" : "Historical receipt compatibility"
+  } ],
+  "outcome" : "PASS",
+  "schema" : "slotkeeper.security-evidence.v1",
+  "sourceSha256" : "895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d"
+}

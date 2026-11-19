@@ -8,13 +8,19 @@ A canceled HTTP future acknowledges the client outcome, not the completion of th
 
 The original [50 PASS / four FAIL collection](evidence/pqc-admission/README.md), its raw samples, original hashes and earlier setup-error pilot remain unchanged. Their client-observed outcomes are retained; complete server-state attribution and independence of reused datasets are not established for that collection. Those numbers must not be substituted for a collection with a verified server-work fence.
 
-## Correction under verification
+## Correction verified by regressions
 
 The measurement artifact adds a private completion control plane. It freezes and awaits both synchronous receiver mutation handlers, then the independent issuer, before final snapshots, invariant queries, dataset resets or decision-clock advances. Each boundary uses a fresh fixture epoch. Outbound issuer calls retain the epoch of their originating receiver request. A late old-epoch delivery cannot mutate a resumed dataset. The control files are unique, bounded and private; no control endpoint or comparison switch is added to either product executable.
 
 The historical executable has synchronous booking handlers and no detached issuer. Fully consumed responses acknowledge those business operations. Any unacknowledged exchange poisons that fixture, including one followed by a successful retry: the run becomes INCOMPLETE and the owned processes are stopped rather than reusing its dataset. Maintenance workers are disabled in all comparison arms.
 
-The frozen request counts, arrival spacing, seeds, resources, deadlines, budgets, algorithms and gates remain unchanged. The updated collector is identified by its new source hash and explicit boundary metadata. A complete fresh repetition follows successful regressions and verification; the original observations are not repaired retroactively.
+The frozen request counts, arrival spacing, seeds, resources, deadlines, budgets, algorithms and gates remain unchanged. The updated collector is identified by its new source hash and explicit boundary metadata. The original observations are not repaired retroactively.
+
+The fix was verified with failing regressions followed by passing tests: a real HTTP timeout while a receiver waits on a PostgreSQL row, prevention of premature clock advancement, rejection of a late old epoch, successful current-epoch use, and an independent mTLS issuer that completes its charged signing work after its caller cancels. A canceled historical exchange is explicitly rejected as an acknowledgement. The full fresh verification then passed **207 Java results, zero failures/errors/skips, 18 React tests and all 15 security categories**, in 10 minutes 35 seconds with all 70 Gradle tasks executed.
+
+Verified code revision: `5674da5`. Execution-input SHA-256: `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`. Independent browser verification passed all eight journeys under that identity. The corrected collection now has all 15 arm/seed observations and **49 PASS / 5 FAIL** gates. Its [snapshot](evidence/pqc-admission-fenced/README.md) retains the primary attempt's empty prerequisite ERROR and one preregistered, time-separated supplemental recovery. Fourteen original completed arms are byte-identical; no performance outcome was retried. No second reviewer or post-observation threshold tuning was used.
+
+The fix establishes the declared observation boundaries; it does not make the performance gates pass. Default ML-DSA/budget-on quiet success was 100%, 93% and 50%, and its largest paired benign p95 overhead was 941.41 ms against the 150 ms gate. [The measurement document](PQC_MEASUREMENTS.md) reports all five failures and the assembly limitation.
 
 ## Deferred minor
 
@@ -26,3 +32,5 @@ The pre-fence Ed25519/budget-off seed `2026111902` observed 19 logical slot-minu
 - The trust-cutover test exercises cryptographic verifier processes. Full HTTP writer-drain orchestration remains an operational requirement; its cost is the absence of automated proof that every in-flight HTTP writer was revoked.
 - FIPS validation, post-quantum service transport and universal bot detection remain outside the delivered scope. Its cost is residual classical-channel compromise and many-account inventory abuse.
 - Exact historical executable reproduction remains an external SHA-pinned prerequisite, present in the author's local environment. Its cost is that a new clone needs those bytes for the identical five-arm comparison.
+
+The later prerequisite-only recovery is the tenth execution decision. Its rule preceded the supplemental observation, excluded nonempty/performance failures, and preserved the original ERROR. Its cost is additional time/order/shared-host variability. [The complete ordered decision record](DELIVERY.md#execution-decisions-and-their-costs) includes the five earlier implementation decisions, these four scope rulings and that recovery decision.
