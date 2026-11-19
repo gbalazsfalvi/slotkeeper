@@ -1,6 +1,6 @@
 # Slotkeeper v0.2 signed hold admission
 
-**Status** · Approved for local implementation by the owner on 19 November 2026. Implementation and measurement evidence are tracked in the [execution plan](../plans/2026-11-19-slotkeeper-pqc-admission.md). No remote publication is authorized in this milestone.
+**Status** · Approved by the owner and implemented locally on 19 November 2026. The [execution plan](../plans/2026-11-19-slotkeeper-pqc-admission.md), [delivery record](../../DELIVERY.md) and [actual evidence](../../evidence/pqc-admission/README.md) distinguish the passing security assertions from the four failed comparison gates. Final branch review and local integration follow the plan; no remote publication is authorized in this milestone.
 
 ## Scope and selected approach
 

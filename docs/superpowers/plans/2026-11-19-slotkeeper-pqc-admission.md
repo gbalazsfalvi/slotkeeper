@@ -48,10 +48,10 @@ The production `ReservationService.createHold` gains a required `HoldPermit` arg
 
 **Files:** core admission values; new protocol module/build/locks; protocol tests and public conformance fixture; root settings and exact verification metadata.
 
-- [ ] Write tests for typed binding, exact expiry, numeric bounds, real ML-DSA round trip, altered signature/message, unknown key/profile/algorithm, duplicate fields, oversized/noncanonical envelopes and cross-workspace capacity.
-- [ ] Run `:admission-protocol:test :core:test`; observe missing behavior before implementation.
-- [ ] Implement fixed-provider signing, strict decoding and bounded admission. Add an official public ML-DSA verification vector and native-provider interoperability on the pinned supported runtime; document provenance and actual limitations.
-- [ ] Verify protocol/core tests, Spotless and Javadoc, review every newly resolved dependency hash against canonical bytes, then commit `feat: add strict signed hold permit protocol`.
+- [x] Write tests for typed binding, exact expiry, numeric bounds, real ML-DSA round trip, altered signature/message, unknown key/profile/algorithm, duplicate fields, oversized/noncanonical envelopes and cross-workspace capacity.
+- [x] Run `:admission-protocol:test :core:test`; observe missing behavior before implementation.
+- [x] Implement fixed-provider signing, strict decoding and bounded admission. Add an official public ML-DSA verification vector and native-provider interoperability on the pinned supported runtime; document provenance and actual limitations.
+- [x] Verify protocol/core tests, Spotless and Javadoc, review every newly resolved dependency hash against canonical bytes, then commit `feat: add strict signed hold permit protocol`.
 
 ### Task 2: Durable issuer and mutual service identity
 
@@ -59,10 +59,10 @@ The production `ReservationService.createHold` gains a required `HoldPermit` arg
 
 **Files:** issuer module; V003 admission schema/clock function; role bootstrap; issuer PostgreSQL/HTTPS tests; protocol TLS support and private-material generation CLI.
 
-- [ ] Write real PostgreSQL tests for three grants/fourth denial, rolling-boundary equality, concurrent same-key recovery, changed-body conflict, signing failure after debit, one renewal, retention and denied reservation/clock-table privileges.
-- [ ] Write HTTPS tests for unknown/wrong/missing client identity, wrong service audience/action, bounded bodies and failed ledger/clock/key availability.
-- [ ] Observe failures, implement ledger locks/indexes, static signing key and mTLS caller pins, then run issuer tests/Javadoc/formatting.
-- [ ] Commit `feat: add isolated durable permit issuer` after the issuer produces verifiable grants over actual mTLS.
+- [x] Write real PostgreSQL tests for three grants/fourth denial, rolling-boundary equality, concurrent same-key recovery, changed-body conflict, signing failure after debit, one renewal, retention and denied reservation/clock-table privileges.
+- [x] Write HTTPS tests for unknown/wrong/missing client identity, wrong service audience/action, bounded bodies and failed ledger/clock/key availability.
+- [x] Observe failures, implement ledger locks/indexes, static signing key and mTLS caller pins, then run issuer tests/Javadoc/formatting.
+- [x] Commit `feat: add isolated durable permit issuer` after the issuer produces verifiable grants over actual mTLS.
 
 ### Task 3: Gated booking and atomic one-use redemption
 
@@ -70,29 +70,29 @@ The production `ReservationService.createHold` gains a required `HoldPermit` arg
 
 **Files:** core reservation service/ports/tests; scoped JDBC adapter; app admission client/config; hold controller; API problems and real PostgreSQL/HTTP integration tests.
 
-- [ ] Write failing tests for post-lock expiry, duplicate nonce under different intents, same-key concurrent replay, receipt recovery after outage/expiry, changed fingerprint, membership revocation and zero partial writes on failure.
-- [ ] Write a slow/oversized issuer response test proving the full two-second deadline and bounded body, plus a quiet-workspace capacity test.
-- [ ] Implement preflight authority/receipt lookup, issue/verify outside locks and final transactional checks/redemption. Recheck matching receipts when issuance loses a race. Fresh paths fail closed.
-- [ ] Update existing domain/database fixtures to provide explicit valid authority and update HTTP fixtures to exercise actual issuance. Keep their original booking invariants; do not bypass production controls.
-- [ ] Run full `verify`, Spotless and Javadoc; commit `feat: redeem PQC hold permits atomically`.
+- [x] Write failing tests for post-lock expiry, duplicate nonce under different intents, same-key concurrent replay, receipt recovery after outage/expiry, changed fingerprint, membership revocation and zero partial writes on failure.
+- [x] Write a slow/oversized issuer response test proving the full two-second deadline and bounded body, plus a quiet-workspace capacity test.
+- [x] Implement preflight authority/receipt lookup, issue/verify outside locks and final transactional checks/redemption. Recheck matching receipts when issuance loses a race. Fresh paths fail closed.
+- [x] Update existing domain/database fixtures to provide explicit valid authority and update HTTP fixtures to exercise actual issuance. Keep their original booking invariants; do not bypass production controls.
+- [x] Run full `verify`, Spotless and Javadoc; commit `feat: redeem PQC hold permits atomically`.
 
 ### Task 4: Owned local runtime and safe upgrade
 
 **Files:** issuer image, Compose, native launchers, role/key provisioning, launcher safety tests and runtime documentation.
 
-- [ ] Add failing mocked launcher regressions for absent/mismatched issuer material, safe existing-volume role provisioning, issuer startup failure, private-key isolation, chosen loopback ports and foreign ownership refusal.
-- [ ] Add an owned owner-role provisioning service before migration; never give owner/migration credentials to a receiver or issuer. Generate transport and signing keys into ignored private paths, using no secret-bearing output.
-- [ ] Start the issuer by default and receiver two only for explicit rehearsal; preserve existing resource/volume ownership checks. Allow a separate local port base for this worktree's smoke runtime.
-- [ ] Verify both launchers' syntax/regressions and an actual separate-process Compose launch. Prove each receiver cannot read issuer private-key files and the issuer cannot write reservations. Commit `feat: run issuer-backed booking locally`.
+- [x] Add failing mocked launcher regressions for absent/mismatched issuer material, safe existing-volume role provisioning, issuer startup failure, private-key isolation, chosen loopback ports and foreign ownership refusal.
+- [x] Add an owned owner-role provisioning service before migration; never give owner/migration credentials to a receiver or issuer. Generate transport and signing keys into ignored private paths, using no secret-bearing output.
+- [x] Start the issuer by default and receiver two only for explicit rehearsal; preserve existing resource/volume ownership checks. Allow a separate local port base for this worktree's smoke runtime.
+- [x] Verify both launchers' syntax/regressions and an actual separate-process Compose launch. Prove each receiver cannot read issuer private-key files and the issuer cannot write reservations. Commit `feat: run issuer-backed booking locally`.
 
 ### Task 5: Security rehearsal and genuine admitted contention
 
 **Files:** measurement module's security driver, process worker/fixtures and independent state queries; native launcher PQC rehearsal verb; report exporter and tests.
 
-- [ ] Write failing scenario/export tests: every required case must have observed assertions; missing prerequisites remain ERROR/INCOMPLETE; synthetic allowlists exclude credentials, cookies, complete tokens and raw runtime dumps.
-- [ ] Exercise forged bindings/signatures/profiles/keys, expiry during a held SQL lock, same-grant replay across receivers, renewal/signing/receipt races, issuer outage and stopped/drained trust replacement.
-- [ ] Pre-admit 100 distinct synthetic actors through real issuance and verification, release the business contention barrier across two JVMs, and record actual overlap, admissions and final SQL invariants. Keep early HTTP rejections out of the admitted count.
-- [ ] Export JSON, Markdown, standalone HTML and SHA-256 inventories; assert redemption/hold/receipt/event consistency independently. Commit `test: add PQC admission security evidence` after actual rehearsal passes.
+- [x] Write failing scenario/export tests: every required case must have observed assertions; missing prerequisites remain ERROR/INCOMPLETE; synthetic allowlists exclude credentials, cookies, complete tokens and raw runtime dumps.
+- [x] Exercise forged bindings/signatures/profiles/keys, expiry during a held SQL lock, same-grant replay across receivers, renewal/signing/receipt races, issuer outage and stopped/drained trust replacement.
+- [x] Pre-admit 100 distinct synthetic actors through real issuance and verification, release the business contention barrier across two JVMs, and record actual overlap, admissions and final SQL invariants. Keep early HTTP rejections out of the admitted count.
+- [x] Export JSON, Markdown, standalone HTML and SHA-256 inventories; assert redemption/hold/receipt/event consistency independently. Commit `test: add PQC admission security evidence` after actual rehearsal passes.
 
 ### Task 6: Frozen comparison, measurements and local delivery
 
@@ -100,12 +100,12 @@ The production `ReservationService.createHold` gains a required `HoldPermit` arg
 
 **Files:** `docs/measurement/pqc-v0.2-plan.json`; measurement target/runner/byte-meter/export tests; README, admission/API/threat/architecture/delivery documents and approved spec status.
 
-- [ ] Commit the workload definition before evaluating: baseline plus the 2×2, three fixed seeds, identical resource limits, warmup and offered arrivals; latency/CPU/allocation/body/encrypted-byte methods and explicit missing-data handling.
-- [ ] Pin reproducibility/export tests and absence of comparison dependencies/flags in normal product artifacts before implementation.
-- [ ] Run physical benign bursts and cross-workspace stress using pre-authenticated synthetic sessions, with login/setup outside timing. Measure eligible intent success by deadline, false positives, p50/p95/p99, stage CPU/allocation and actual TLS bytes through a bounded opaque fixture bridge.
-- [ ] Run separate logical-decision-time cancellation, hold-expiry/reacquisition and many-valid-actor studies. Explicitly label logical occupancy; do not call compressed logical minutes physical elapsed time or production capacity.
-- [ ] Gates fixed in advance: zero unauthorized/duplicate effects, benign false positives below 1%, quiet-workspace success at least 95% of its unstressed baseline, at least 50% less unconfirmed occupancy in the declared single-actor expiry study, and ML-DSA benign p95 overhead no more than 150 ms above same-topology Ed25519. Preserve failed gates and residual many-account abuse.
-- [ ] Run actual repetitions, produce inspectable reports, refresh English docs with observed results and preserve all v0.1 evidence. Run full native checks and browser booking flows against the owned PQC runtime. Commit `docs: record local PQC admission measurements`.
+- [x] Commit the workload definition before evaluating: baseline plus the 2×2, three fixed seeds, identical resource limits, warmup and offered arrivals; latency/CPU/allocation/body/encrypted-byte methods and explicit missing-data handling.
+- [x] Pin reproducibility/export tests and absence of comparison dependencies/flags in normal product artifacts before implementation.
+- [x] Run physical benign bursts and cross-workspace stress using pre-authenticated synthetic sessions, with login/setup outside timing. Measure eligible intent success by deadline, false positives, p50/p95/p99, stage CPU/allocation and actual TLS bytes through a bounded opaque fixture bridge.
+- [x] Run separate logical-decision-time cancellation, hold-expiry/reacquisition and many-valid-actor studies. Explicitly label logical occupancy; do not call compressed logical minutes physical elapsed time or production capacity.
+- [x] Gates fixed in advance: zero unauthorized/duplicate effects, benign false positives below 1%, quiet-workspace success at least 95% of its unstressed baseline, at least 50% less unconfirmed occupancy in the declared single-actor expiry study, and ML-DSA benign p95 overhead no more than 150 ms above same-topology Ed25519. Preserve failed gates and residual many-account abuse.
+- [x] Run actual repetitions, produce inspectable reports, refresh English docs with observed results and preserve all v0.1 evidence. Run full native checks and browser booking flows against the owned PQC runtime. Commit `docs: record local PQC admission measurements`.
 
 ## Completion
 

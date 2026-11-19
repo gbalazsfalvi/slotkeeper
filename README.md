@@ -4,7 +4,7 @@ A room-reservation product where ownership, retries and abuse controls can be in
 
 **This checkout includes the local signed-admission milestone.** Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redemption. It has not been published in this milestone. The [published v0.1.0 release](https://github.com/gbalazsfalvi/slotkeeper/releases/tag/v0.1.0), [original evidence](docs/evidence/v0.1.0/README.md) and existing [English](https://balazsfalvi.hu/work/slotkeeper/) / [Hungarian](https://balazsfalvi.hu/hu/munkak/slotkeeper/) portfolio pages remain historical records of the earlier product.
 
-![Actual Slotkeeper booking interface](docs/images/slotkeeper-desktop.png)
+![Actual signed-path Slotkeeper booking interface](docs/images/slotkeeper-pqc-desktop.png)
 
 ## What the signed path demonstrates
 
@@ -19,6 +19,15 @@ A room-reservation product where ownership, retries and abuse controls can be in
 | Inspectable evidence | Actual PostgreSQL/mTLS/HTTP/process tests, 100 pre-admitted actors across two JVMs, frozen comparisons and portable reports |
 
 The normal product always uses ML-DSA-65 and the approval budget. Ed25519 and budget-off comparisons live exclusively in `measurement`; neither product executable depends on it. The browser never receives or submits a permit.
+
+```mermaid
+flowchart LR
+  B[Browser: session and CSRF] --> R[Booking receivers A and B]
+  R -->|Pinned mutual TLS| I[Issuer: private ML-DSA-65 key]
+  I -->|Bound, short-lived permit| R
+  I -->|Approval ledger role| D[(PostgreSQL)]
+  R -->|Atomic redemption, hold and receipt| D
+```
 
 ## Run locally
 
@@ -41,6 +50,12 @@ The evidence commands use fresh, loopback-only disposable fixtures and preserve 
 
 ## Inspect results
 
+The fresh security rehearsal passed all 15 categories. It reran 201 Java results and 18 React tests; eight actual desktop/mobile browser journeys also passed. In the two-JVM SQL race, all 100 counted actors had verified permits: one reservation, one redemption, 99 slot conflicts and zero observed invariant violations. These functional results are separate from the frozen physical-load gates.
+
+The five-arm comparison completed all 15 runs and retains **50 PASS / 4 FAIL** gates. The normal ML-DSA/budget-on arm met its applicable gates in all three seeds; its benign p95 was 128–241 ms and quiet-workspace success was 100/100 each time. The single-actor logical occupancy study fell from 18 to four slot-minutes. Many valid actors still held 200 slots, and competing-slot attempts exposed a legitimate-user cost. These are bounded local observations.
+
+[Complete evidence and download](docs/evidence/pqc-admission/README.md) · [Median/range analysis](docs/evidence/pqc-admission/comparison/analysis.md) · [Comparison capture](docs/images/slotkeeper-pqc-comparison.png) · [Security capture](docs/images/slotkeeper-pqc-security.png) · [Mobile booking](docs/images/slotkeeper-pqc-mobile.png)
+
 - [Signed authority, expiry, renewal and trust contract](docs/ADMISSION.md)
 - [Measurement method, frozen gates and interpretation](docs/PQC_MEASUREMENTS.md)
 - [Frozen workload committed before evaluation](docs/measurement/pqc-v0.2-plan.json)
@@ -48,6 +63,8 @@ The evidence commands use fresh, loopback-only disposable fixtures and preserve 
 - [Architecture](docs/ARCHITECTURE.md), [HTTP contract](docs/API.md), [threat model](docs/THREAT_MODEL.md)
 
 Security runs write fresh directories under `artifacts/pqc-security/`. Measurements use `artifacts/pqc-measurements/`. Each includes typed observations, standalone HTML, Markdown, source/workload identities and exact-byte SHA-256 inventories. FAIL, ERROR and INCOMPLETE remain visible. An interrupted directory without a completed report is incomplete.
+
+Evidence commands return a nonzero exit code for a failed gate as well as for incomplete execution. The completed report identifies which occurred. The recorded comparison above completed all arms and returned a failed-gate status.
 
 The exact five-arm comparison also needs the preserved pre-change binary at `.local/v1-baseline/application-v1-baseline.jar`, SHA-256 `78b286c6c4526fc0c5f2a576a39feb20fe5dd500052b3c2173dc3f9d959e9542`. It is present in the author's local environment and excluded from Git. A missing or different baseline remains ERROR; the harness cannot silently substitute an unsigned mode in the new product. The method document explains this reproducibility boundary.
 

@@ -8,6 +8,8 @@ The historical v1 executable is a two-receiver baseline. The four signed arms ha
 
 Each native child has a 256 MiB maximum heap and `ActiveProcessorCount=2`. That setting is a JVM sizing hint, not a physical CPU quota. The PostgreSQL fixture has an actual two-CPU/512 MiB Docker quota and IPv4 loopback publication. Native JVMs share the contended Windows host. The runner uses 16 intent workers and a fixed 512-position harness queue; queue lateness counts against the offered deadline. Product admission itself has no waiting queue.
 
+Untimed fixture-owner SQL uses a reusable pool of at most two connections. This avoids a new local TCP connection for every seed/reset query. It does not change either receiver's or the issuer's product pool, approval policy or measured arrivals. An actual PostgreSQL regression checks backend reuse rather than mocking it.
+
 Three seeds, `2026111901`, `2026111902` and `2026111903`, determine arm order, benign intent order and retry jitter. Every seed remains visible. Medians and min/max over three repetitions describe these runs; they do not establish population confidence or production capacity.
 
 ## Physical workloads
@@ -49,6 +51,37 @@ The live database clock's monotonicity trigger stays enforced. Discarding a full
 
 Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or interrupted observations remain ERROR/INCOMPLETE. Business gate failures differ from a broken measurement fixture. The security rehearsal separately exercises forged authority, expiry, replay, outage and trust replacement; a zero invariant count in a benign workload is not a universal attack-resistance claim.
 
+## Observed complete repetition
+
+The [complete snapshot](evidence/pqc-admission/README.md) retains the security rehearsal, browser result, original collection pilot and final repeated comparison. The final comparison ran from `2026-11-19T11:26:15.165503500Z` to `2026-11-19T11:57:08.884496500Z`, at code revision `a5484f5`, with execution-input SHA-256 `4d64462bd3db7110408c46b36ba7e06bceb6e8f44eaba17c6a90b26e2ec1ae4c`. All 15 arm executions completed, source drift was false, and no prerequisite/collection error was reported. Its overall outcome is **FAIL: 50 passed gates and four failed gates**.
+
+All 3,000 benign offered intents succeeded by deadline. All physical legitimate offered intents remained in the eligible denominator; no slot-conflict response was excluded from these uncontended cohorts. The full physical study offered 10,500 intents across all cohorts; retries are additional HTTP attempts.
+
+Every row below has three observations. p95 cells give median [min–max] in milliseconds; quiet cells give successful legitimate intents out of 100 under cross-workspace stress. [The derived analysis](evidence/pqc-admission/comparison/analysis.md) keeps metric-specific availability explicit, with original JSON beside it.
+
+| Arm | Benign p95 ms | Quiet successes | Logical expiry slot-minutes |
+| --- | --- | --- | --- |
+| Historical v1 | 233.95 [192.18–477.92] | 100–100 | 18–18 |
+| Ed25519, budget off | 189.98 [123.13–296.39] | 98–100 | 18–19 |
+| Ed25519, budget on | 355.38 [129.32–508.26] | 63–100 | 4–4 |
+| ML-DSA-65, budget off | 295.38 [132.34–1539.34] | 69–99 | 18–18 |
+| ML-DSA-65, budget on | 150.06 [128.21–240.94] | 100–100 | 4–4 |
+
+The normal ML-DSA/budget-on treatment met every applicable gate in each seed, including its paired 150 ms overhead gate. Its single-actor logical occupancy fell from the paired historical 18 slot-minutes to four in every seed: 77.78%. That is the measured effect of the approval policy under this workload. The signature establishes permit authority; these observations do not establish population confidence or isolated algorithm/server capacity.
+
+The four failures remain:
+
+| Seed | Treatment | Gate | Observed | Frozen threshold |
+| --- | --- | --- | --- | --- |
+| 2026111902 | ML-DSA, budget off | Quiet headroom | 92% | At least 95% |
+| 2026111903 | Ed25519, budget on | Quiet headroom | 63% | At least 95% |
+| 2026111903 | ML-DSA, budget off | Quiet headroom | 69% | At least 95% |
+| 2026111903 | ML-DSA, budget off | Paired benign p95 overhead | 1242.95 ms | At most 150 ms |
+
+The failed quiet cohorts retain transport failures and safe 503 terminal outcomes. The fixed common load-generator queue, retries and offered-arrival lateness are included. These outcomes identify an end-to-end usability loss; they do not isolate its cause to cryptography or PostgreSQL. No threshold, seed or product limit was changed after observing it.
+
+All arms retained a peak of 200 holds in the 100-valid-actor study. Every budget-on arm also denied the genuinely free intent after three known occupied-target attempts: a 100% false-positive rate for that deliberately difficult logical case. Both residual inventory abuse and legitimate-user cost remain part of the result. The security rehearsal separately reports 15 passing categories and zero observed duplicate effects in the admitted races.
+
 ## Reproduction and evidence boundaries
 
 ```powershell
@@ -60,6 +93,8 @@ Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or inte
 Use the corresponding Bash action on native Linux. Current Windows execution is observed; a native Linux run is not implied by syntax/shared-code checks.
 
 Public exports contain typed synthetic outcomes, counters and hashes. Private keys, session state, complete permits, request bodies, credentials, raw process output and runtime folders are excluded. The original v0.1.0 tag and evidence are unchanged. Interrupted folders lacking a completed report are incomplete.
+
+The first complete comparison at source `ebf5c38` retained all 15 arm records: 13 completed and two setup errors with SQLSTATE `08001`. Windows TCP endpoint-reuse events aligned with those failures; the owner fixture opened one connection per setup statement. That pilot remains evidence of the failed collection, including its failed availability gates. After a real-PostgreSQL regression reproduced 40 distinct backends for 40 owner queries, the fixture was repaired with the bounded pool above. The complete experiment is repeated, rather than replacing selected failed arms. The frozen plan, seeds, workloads, gates, deadlines, product limits and machine TCP settings are unchanged. A completed arm and a passed acceptance gate are separate concepts.
 
 The exact historical baseline binary is deliberately outside Git at `.local/v1-baseline/application-v1-baseline.jar`, SHA-256 `78b286c6c4526fc0c5f2a576a39feb20fe5dd500052b3c2173dc3f9d959e9542`. Its pre-change production source was `f939a731820f276d107e58e3767bf7fcef8ea12a`; the baseline fixture correction changed tests only. Reproducing the identical five-arm dataset requires those exact binary bytes. A missing/different artifact is reported as ERROR, not silently replaced. The source and isolated four signed treatments remain inspectable independently; the repository does not distribute this 40 MiB historical binary.
 

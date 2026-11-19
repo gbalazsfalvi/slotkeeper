@@ -28,6 +28,6 @@ A focused local regression reproduced the500 with that JDBC transaction-completi
 
 Transaction completion can fail after an indeterminate write outcome. The [HTTP contract](API.md) therefore requires retaining the original idempotency key when retrying booking writes. A503 is not a claim that no business effect committed. [Spring's transaction exception contract](https://docs.spring.io/spring-framework/docs/7.0.10/javadoc-api/org/springframework/transaction/TransactionSystemException.html) describes the commit/rollback wrapper observed here.
 
-## PQC direction
+## Local PQC extension
 
-The owner selected issuer-backed signed hold permits for a future milestone. The [research note](research/2026-11-18-pqc-admission-options.md) and [detailed proposed contract](superpowers/specs/2026-11-18-slotkeeper-pqc-admission-design.md) cover a separate issuer, replay-safe redemption, admission limits and comparative measurements. A fresh builder review identified no important unanswered planning question. The detailed design remains pending owner approval and is not a v0.1.0 feature or a claim of measured abuse reduction.
+The owner approved issuer-backed signed hold permits on 19 November 2026. The separate issuer, ML-DSA-65 permits, atomic redemption and frozen comparisons are implemented locally. [The delivery record](DELIVERY.md) and [measurement method](PQC_MEASUREMENTS.md) record their actual validation and limits. No new release, GitHub push or portfolio deployment belongs to this implementation turn; the public links and v0.1.0 observations above remain historical evidence.

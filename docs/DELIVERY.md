@@ -1,5 +1,49 @@
 # Local delivery record
 
+## Signed-admission extension — 19 November 2026
+
+This extension is local only. It adds an independent issuer, fixed-profile ML-DSA-65 hold permits, mutually authenticated and pinned service identities, nonrefundable approval accounting, atomic one-use redemption and receipt-first recovery. Neither normal executable exposes comparison-only algorithms or disabled budgets. No new GitHub release or portfolio deployment is part of this delivery.
+
+The [admission contract](ADMISSION.md), [runtime and upgrade procedure](LOCAL_PQC_RUNTIME.md), [measurement method](PQC_MEASUREMENTS.md) and [precommitted workload](measurement/pqc-v0.2-plan.json) describe the boundaries. Existing-volume verification preserved V001/V002 and historical receipts, provisioned the isolated issuer role before V003/V004, and exercised a signed hold, cross-replica receipt recovery and cancellation.
+
+The extension keeps physical offered-arrival latency separate from logical decision-time occupancy. Its security assertions and performance gates are independently reported. Shared-host performance observations can fail even when no duplicate or unauthorized write is observed. A failed gate is a result to inspect, not a reason to change the frozen threshold.
+
+### Fresh signed-path verification
+
+The final security command at code revision `a5484f5` reran all 70 Gradle tasks in 11 minutes 33 seconds, with build-cache reuse disabled for the verification run. All 38 JUnit XML files were freshly written: **201 Java results, zero failures, errors or skips**, plus **18 passing React tests**. Formatting, strict dependency verification, Javadoc, dependency/architecture checks and the core coverage gate passed.
+
+The complete security catalog reports **15 PASS, zero FAIL, ERROR or INCOMPLETE**. The strict-profile category includes 23 actual cases. Its execution-input SHA-256 is `4d64462bd3db7110408c46b36ba7e06bceb6e8f44eaba17c6a90b26e2ec1ae4c`.
+
+In the admitted same-slot race, 100 verified grants reached the booking decision across two overlapping native workers, with six peak observed SQL waiters. There was one reservation, receipt, redemption and event, 99 slot conflicts, zero SQL timeouts and zero queried invariant violations. The separate 46 early rejections are not counted among those 100 admissions. The same-grant replica race recorded two admitted attempts, one charge, one replay and one committed effect.
+
+Trust replacement uses actual independent cryptographic verifier workers. It shows old in-memory trust surviving file replacement, then rejection of the removed key and acceptance of the new key after those workers restart. It does not exercise a complete HTTP writer-drain orchestration or prove instantaneous revocation of in-flight writes.
+
+The subsequent `pqc-browser` command passed all eight actual Chromium journeys against independent signed fixtures: four desktop cases in 14.5 seconds and four mobile cases in 13.1 seconds, with retries disabled. Member booking/cancellation, room administration, stale-slot conflict and per-workspace roles all used the normal UI and actual session/CSRF login. Each viewport received a fresh disposable dataset so one viewport's nonrefundable approvals did not contaminate the other. Persistent local history was not reset.
+
+The extension's desktop/mobile booking images and security-report image in `docs/images/slotkeeper-pqc-*.png` are actual captures from these runs. No permit, signing key, cookie or private credential is shown.
+
+### Frozen comparison and evidence delivery
+
+The full repeated comparison completed all 15 arm executions at the same execution-input hash, with source drift false and no collection errors. It retained **50 PASS / 4 FAIL** acceptance gates, so the comparison's overall result remains FAIL. The three failed quiet-headroom observations were ML-DSA/budget-off at 92% and 69%, and Ed25519/budget-on at 63%. The fourth failure was a 1242.95 ms ML-DSA/budget-off paired benign p95 overhead against the fixed 150 ms gate.
+
+The normal ML-DSA/budget-on treatment met every applicable gate in all three seeds: 200/200 benign and 100/100 quiet-stressed successes each time, benign p95 median 150.06 ms [128.21–240.94], and four logical unconfirmed slot-minutes against the paired historical 18. The 77.78% occupancy reduction is a policy observation under the declared decision-time workload. Every arm still reached 200 simultaneous valid-actor holds. Three occupied-slot approvals exhausted the budget before a genuinely free request in all budget-on repetitions.
+
+[Original typed exports and portable snapshot](evidence/pqc-admission/README.md), [all repetitions and ranges](evidence/pqc-admission/comparison/analysis.md), and [the method](PQC_MEASUREMENTS.md) preserve these costs and failed gates. The earlier pilot, with two setup errors, is included separately. No selective replacement of pilot arms or post-observation threshold adjustment was used. The comparison screenshot is an actual capture of its FAIL-marked HTML.
+
+### Execution decisions and their costs
+
+1. The post-lock expiry regression uses an observed SQL wait barrier followed by an owner-only decision-clock advance. This makes the invariant deterministic under host/VM timing faults. Its cost is scope: it proves a decision-time boundary, not physical elapsed-time expiry.
+2. The functional raw-rate test establishes a pinned TLS health connection before its stress phase. Its cost is that this case does not establish cold-start availability; physical workload timing remains separate.
+3. An unchanged successful full-suite run was consumed directly for an intermediate task ledger entry rather than repeated solely for bookkeeping. Its cost would be invalid evidence if executable inputs changed before that commit; they did not. The final security command independently reruns verification.
+4. A rolled-back PostgreSQL `55P03` lock timeout is counted as a technical rejection, separately from a slot conflict. Its cost is that security correctness does not imply all 100 admitted callers received a business response. Availability remains separately gated.
+5. The setup owner received a bounded two-connection pool after actual backend-reuse and source-identity regressions failed. The complete unchanged comparison is repeated while preserving its earlier pilot. The cost is extra runtime and a continuing shared-host limitation; selectively replacing failed arms would give weaker evidence. No machine TCP setting or product policy was changed.
+
+The original v0.1.0 delivery record below is retained as history; its publication statements describe that earlier local delivery point.
+
+---
+
+## Original v0.1.0 delivery
+
 **Target release:** v0.1.0, 18 November 2026.
 **Status:** local v0.1.0 complete. The clean-checkout rehearsal, normal launch and browser verification passed.
 

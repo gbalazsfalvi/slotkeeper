@@ -1,6 +1,6 @@
 # Post-quantum booking admission options
 
-**Status** · The owner selected issuer-backed signed hold permits for v0.2. The [detailed design](../superpowers/specs/2026-11-18-slotkeeper-pqc-admission-design.md) is proposed, pending approval, and unimplemented.
+**Status** · Historical options analysis. The owner approved the [detailed design](../superpowers/specs/2026-11-18-slotkeeper-pqc-admission-design.md) on 19 November 2026. The signed path is implemented locally; the [current contract](../ADMISSION.md), [measurement method](../PQC_MEASUREMENTS.md) and [delivery record](../DELIVERY.md) distinguish implementation and observed evidence from the original proposals below. It is not part of the published v0.1.0 release.
 
 Slotkeeper v0.1.0 has 15 passing local rehearsal cases. It uses scoped sessions, CSRF checks, PostgreSQL-backed admission limits, two active holds per actor and workspace, and a nonrefundable daily confirmation quota. The published release has no post-quantum cryptography. This note explores a future change for bursts of abusive hold requests and repeated capture of scarce slots. OWASP calls this booking abuse denial of inventory. [Slotkeeper v0.1.0 evidence](../evidence/v0.1.0/README.md), [OWASP API6](https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/), [OWASP Automated Threats](https://owasp.org/projects/automated-threats-to-web-applications?tab=ontology)
 
@@ -42,7 +42,7 @@ ML-DSA protects issuer approval authenticity under the algorithm's assumptions. 
 
 The [recorded feasibility observation](evidence/ml-dsa-provider-smoke-2026-11-18.json) used Eclipse Adoptium `21.0.13+9-LTS`, native `SUN`, and Bouncy Castle `1.83`. Each provider verified the other's ML-DSA-65 signature. The check rejected an altered message and recorded a 3,309-byte signature. Generated keys stayed in memory. This is a provider interoperability smoke test. Benchmarks, a known-answer test, FIPS validation, and application integration remain outside that observation. OpenJDK registered ML-DSA-65 on the `jdk-21.0.13-ga` line after the original JDK 24 delivery. Pin and test the actual runtime. A 3,309-byte signature occupies 4,412 base64url characters before the JWS headers, payload, and separators. [OpenJDK 21 GA provider source](https://github.com/openjdk/jdk21u/blob/jdk-21.0.13-ga/src/java.base/share/classes/sun/security/provider/SunEntries.java), [Oracle JDK 24 changes](https://docs.oracle.com/en/java/javase/24/migrate/significant-changes-jdk-24.html), [RFC 9964 §5](https://www.rfc-editor.org/rfc/rfc9964.html#section-5)
 
-## Evidence and next decisions
+## Original evaluation plan
 
 Compare published v0.1 behavior with a local 2×2 experiment varying issuance budget on/off and Ed25519/ML-DSA-65 on the same issuer and verifier topology. Keep experimental modes in the comparison harness. Freeze offered rates, seeds, replica and database limits, duration, repetitions, and acceptance criteria before evaluation. Include a benign burst, mixed churn and legitimate requests, cross-tenant saturation on uncontended slots, and a separate same-slot concurrency check.
 
