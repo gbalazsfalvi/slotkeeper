@@ -11,18 +11,19 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Safe bounded cleanup; concurrent app processes skip busy slots instead of stealing assignments.
  */
-public final class ExpiryWorker {
+public final class ExpiryWorker implements AutoCloseable {
   private final JdbcTemplate sql;
   private final DatabaseTime clock;
+  private final boolean ownsClock;
   private final TransactionTemplate transactions;
 
   /**
-   * Creates a database-coordinated maintenance worker.
+   * Creates a standalone worker with an owned clock; close it after use.
    *
    * @param source runtime-role connection source
    */
   public ExpiryWorker(DataSource source) {
-    this(source, new DatabaseTime(source));
+    this(source, new DatabaseTime(source), true);
   }
 
   /**
@@ -32,7 +33,12 @@ public final class ExpiryWorker {
    * @param clock authoritative nondecreasing decision time
    */
   public ExpiryWorker(DataSource source, DatabaseTime clock) {
-    this.clock = clock;
+    this(source, clock, false);
+  }
+
+  private ExpiryWorker(DataSource source, DatabaseTime clock, boolean ownsClock) {
+    this.clock = Objects.requireNonNull(clock);
+    this.ownsClock = ownsClock;
     sql = new JdbcTemplate(source);
     transactions = new TransactionTemplate(new JdbcTransactionManager(source));
     transactions.setTimeout(15);
@@ -113,5 +119,11 @@ public final class ExpiryWorker {
       if (Boolean.TRUE.equals(changed)) expired++;
     }
     return expired;
+  }
+
+  /** Releases an owned clock without closing a caller-supplied shared clock or primary source. */
+  @Override
+  public void close() {
+    if (ownsClock) clock.close();
   }
 }

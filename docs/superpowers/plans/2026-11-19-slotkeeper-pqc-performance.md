@@ -50,13 +50,13 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - Consumes: existing `DatabaseTime(DataSource)` and `Instant now()`; existing supplied-clock adapter constructors.
 - Produces: `DatabaseTime implements AutoCloseable` with `void close()`; the three standalone adapters also close only clocks created by their one-argument/convenience constructors. Supplied clocks remain owned by their caller. Spring owns the shared product clock bean.
 
-- [ ] Add `repeatedClockObservationsReuseAtMostTwoDatabaseBackends`: a test-only PostgreSQL trigger records `pg_backend_pid()` for 40 real clock updates. Assert 40 observations, nondecreasing returned instants and at most two distinct backends.
-- [ ] Run `./gradlew.bat :application:integrationTest --tests '*DatabaseTimeTest.repeatedClockObservationsReuseAtMostTwoDatabaseBackends' --no-parallel --max-workers=1 --console=plain`. Expected RED: 40 physical backends exceed two, not a permissions/setup failure.
-- [ ] Add actual lifecycle regressions: closed clock rejects with SERVICE_UNAVAILABLE; owned adapter closure releases its clock connection; closing adapters with a supplied clock leaves that clock usable.
-- [ ] Replace the clock's unpooled factory with a separate lazy Hikari source: maximum two, minimum idle zero, three-second connection budget, existing JDBC/query bounds and independent autocommit completion. Keep the existing two-position semaphore and safe error mapping.
-- [ ] Implement explicit clock/adapter ownership and close temporary seed/test clocks. Make the shared Spring clock destruction explicit.
-- [ ] Run the full `*DatabaseTimeTest` native class. Expected GREEN, including occupied-primary, rollback, monotonicity, permission failure and bounded blocked-clock cases.
-- [ ] Commit the correction and record the original failing backend count and passing ownership/clock results.
+- [x] Add `repeatedClockObservationsReuseAtMostTwoDatabaseBackends`: a test-only PostgreSQL trigger records `pg_backend_pid()` for 40 real clock updates. Assert 40 observations, nondecreasing returned instants and at most two distinct backends.
+- [x] Run `./gradlew.bat :application:integrationTest --tests '*DatabaseTimeTest.repeatedClockObservationsReuseAtMostTwoDatabaseBackends' --no-parallel --max-workers=1 --console=plain`. Observed RED: 40 physical backends exceed two.
+- [x] Add actual lifecycle regressions: closed clock rejects with SERVICE_UNAVAILABLE; owned adapter closure releases its clock connection; closing adapters with a supplied clock leaves that clock usable.
+- [x] Replace the clock's unpooled factory with a separate lazy Hikari source: maximum two, minimum idle zero, three-second connection budget, existing JDBC/query bounds and independent autocommit completion. Keep the existing two-position semaphore and safe error mapping.
+- [x] Implement explicit clock/adapter ownership and close temporary seed/test clocks. Make the shared Spring clock destruction explicit.
+- [x] Run the full `*DatabaseTimeTest` native class. Observed GREEN: 17 results, no failures/errors/skips; Javadoc passed.
+- [x] Commit the correction and record the original failing backend count and passing ownership/clock results.
 
 ## Task 2: Verify causal improvement and repeat the frozen comparison
 

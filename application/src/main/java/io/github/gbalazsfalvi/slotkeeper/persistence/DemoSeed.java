@@ -86,7 +86,9 @@ public final class DemoSeed {
    * @param sql runtime connection; inserts only absent slots and never changes assignments
    */
   public static void provisionSlots(JdbcTemplate sql) {
-    provisionSlots(sql, new DatabaseTime(sql.getDataSource()));
+    try (var clock = new DatabaseTime(sql.getDataSource())) {
+      provisionSlots(sql, clock);
+    }
   }
 
   /**

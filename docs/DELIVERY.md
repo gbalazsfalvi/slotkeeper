@@ -1,5 +1,11 @@
 # Local delivery record
 
+## Performance correction — local investigation
+
+The owner requested a correction of the five recorded performance failures without relaxing the frozen gates. The first concrete cost was the product decision clock's per-observation physical PostgreSQL connection and authentication. A new actual-PostgreSQL trigger regression reproduced **40 distinct backends for 40 observations**. The bounded independent pool now reuses **one backend for those same 40 observations**, while preserving independent commits and the existing two-position limit.
+
+The clock/native lifecycle class passed all 17 results, including nine new reuse/ownership/closure cases. The occupied-primary-pool, rollback, monotonicity, permission and blocked-clock regressions remained green; Javadoc passed. These targeted checks do not yet establish that all five load gates are corrected. Selected diagnostic comparisons and a complete unchanged three-seed/five-arm repetition follow. Original failed evidence remains unchanged.
+
 ## Signed-admission extension — 19 November 2026
 
 This extension is local only. It adds an independent issuer, fixed-profile ML-DSA-65 hold permits, mutually authenticated and pinned service identities, nonrefundable approval accounting, atomic one-use redemption and receipt-first recovery. Neither normal executable exposes comparison-only algorithms or disabled budgets. No new GitHub release or portfolio deployment is part of this delivery.

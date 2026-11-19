@@ -41,12 +41,12 @@ public class ProductConfiguration {
   }
 
   /**
-   * Shares a bounded independent clock connection factory across product capabilities.
+   * Shares an owned independent clock pool across product capabilities; Spring closes it on stop.
    *
    * @param source primary runtime connections
    * @return durable decision time with its own two-connection budget
    */
-  @Bean
+  @Bean(destroyMethod = "close")
   public DatabaseTime databaseTime(DataSource source) {
     return new DatabaseTime(source);
   }

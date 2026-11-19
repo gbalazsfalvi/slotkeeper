@@ -10,17 +10,18 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Bounded, freshly authorized read models. Other users' reservation identities stay private. */
-public final class JdbcBookingQueries implements BookingQueries {
+public final class JdbcBookingQueries implements BookingQueries, AutoCloseable {
   private final JdbcTemplate sql;
   private final DatabaseTime clock;
+  private final boolean ownsClock;
 
   /**
-   * Creates the read adapter with runtime-role connections.
+   * Creates a standalone read adapter with an owned clock; close it after use.
    *
    * @param source shared runtime data source
    */
   public JdbcBookingQueries(DataSource source) {
-    this(source, new DatabaseTime(source));
+    this(source, new DatabaseTime(source), true);
   }
 
   /**
@@ -30,7 +31,12 @@ public final class JdbcBookingQueries implements BookingQueries {
    * @param clock nondecreasing booking observations
    */
   public JdbcBookingQueries(DataSource source, DatabaseTime clock) {
-    this.clock = clock;
+    this(source, clock, false);
+  }
+
+  private JdbcBookingQueries(DataSource source, DatabaseTime clock, boolean ownsClock) {
+    this.clock = Objects.requireNonNull(clock);
+    this.ownsClock = ownsClock;
     sql = new JdbcTemplate(source);
   }
 
@@ -166,5 +172,11 @@ public final class JdbcBookingQueries implements BookingQueries {
   private static void pageBounds(int page, int size) {
     if (page < 0 || page > 1000 || size < 1 || size > 50)
       throw new RuleViolation(ProblemCode.VALIDATION_ERROR);
+  }
+
+  /** Closes only an owned clock; a supplied shared clock is never closed by this adapter. */
+  @Override
+  public void close() {
+    if (ownsClock) clock.close();
   }
 }

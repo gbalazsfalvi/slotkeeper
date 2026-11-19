@@ -13,7 +13,10 @@ final class TestPermits {
   static HoldPermit issue(
       DataSource owner, Actor actor, UUID workspace, UUID room, Instant start, String key) {
     var intent = HoldIntent.of(actor, workspace, room, start, key);
-    long now = new DatabaseTime(owner).now().getEpochSecond();
+    long now;
+    try (var clock = new DatabaseTime(owner)) {
+      now = clock.now().getEpochSecond();
+    }
     // Stable test metadata makes retries reproducible; production nonces use SecureRandom.
     byte[] bytes =
         UUID.nameUUIDFromBytes(intent.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8))

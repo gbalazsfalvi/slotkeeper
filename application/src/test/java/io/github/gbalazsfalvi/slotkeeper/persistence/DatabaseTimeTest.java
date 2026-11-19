@@ -10,6 +10,8 @@ import java.time.*;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -37,6 +39,7 @@ class DatabaseTimeTest {
   private static DriverManagerDataSource owner, runtime;
   private JdbcTemplate sql;
   private ReservationService service;
+  private DatabaseTime sharedClock;
   private final UUID workspace = DemoSeed.id("harbor"), room = DemoSeed.id("harbor-oak");
   private final Actor actor = new Actor(DemoSeed.id("alex"));
   private Instant slot;
@@ -73,13 +76,19 @@ class DatabaseTimeTest {
         "TRUNCATE booking_events,idempotency_records,actor_booking_guards,reservations,slots,rooms,workspace_memberships,users,workspaces,decision_clock CASCADE");
     sql.update("INSERT INTO decision_clock(id,last_observed) VALUES(1,clock_timestamp())");
     DemoSeed.populate(owner);
-    service = new ReservationService(new JdbcBookingUnitOfWork(runtime), BookingPolicy.defaults());
+    sharedClock = new DatabaseTime(runtime);
+    service = new ReservationService(new JdbcBookingUnitOfWork(runtime, sharedClock), BookingPolicy.defaults());
     slot =
         LocalDate.now(ZoneId.of("Europe/Budapest"))
             .plusDays(1)
             .atTime(10, 0)
             .atZone(ZoneId.of("Europe/Budapest"))
             .toInstant();
+  }
+
+  @AfterEach
+  void releaseClock() {
+    if (sharedClock != null) sharedClock.close();
   }
 
   @Test
@@ -98,7 +107,7 @@ class DatabaseTimeTest {
     assertEquals(ReservationStatus.CONFIRMED, confirmed.status());
     assertFalse(confirmed.confirmedAt().isBefore(held.createdAt()));
     assertEquals(ReservationStatus.CANCELLED, service.cancel(actor, workspace, held.id()).status());
-    assertFalse(new DatabaseTime(runtime).now().isBefore(confirmed.confirmedAt()));
+    assertFalse(sharedClock.now().isBefore(confirmed.confirmedAt()));
     assertEquals(120, Duration.between(held.createdAt(), held.expiresAt()).toSeconds());
   }
 
@@ -127,7 +136,7 @@ class DatabaseTimeTest {
                 () -> service.confirm(actor, workspace, held.id(), "expired-fence-confirm"))
             .code());
     var availability =
-        new JdbcBookingQueries(runtime)
+        new JdbcBookingQueries(runtime, sharedClock)
             .availability(
                 actor, workspace, room, slot.atZone(ZoneId.of("Europe/Budapest")).toLocalDate());
     assertEquals(
@@ -147,7 +156,7 @@ class DatabaseTimeTest {
     assertThrows(
         IllegalStateException.class,
         () ->
-            new JdbcBookingUnitOfWork(runtime)
+            new JdbcBookingUnitOfWork(runtime, sharedClock)
                 .execute(
                     tx -> {
                       tx.now();
@@ -182,9 +191,10 @@ class DatabaseTimeTest {
     config.setMaximumPoolSize(1);
     config.setMinimumIdle(0);
     config.setConnectionTimeout(1000);
-    try (HikariDataSource pool = new HikariDataSource(config)) {
+    try (HikariDataSource pool = new HikariDataSource(config);
+        var unit = new JdbcBookingUnitOfWork(pool)) {
       var pooledService =
-          new ReservationService(new JdbcBookingUnitOfWork(pool), BookingPolicy.defaults());
+          new ReservationService(unit, BookingPolicy.defaults());
       assertTimeoutPreemptively(
           Duration.ofSeconds(5),
           () ->
@@ -209,10 +219,147 @@ class DatabaseTimeTest {
     try {
       assertEquals(
           ProblemCode.SERVICE_UNAVAILABLE,
-          assertThrows(RuleViolation.class, () -> new DatabaseTime(runtime).now()).code());
+          assertThrows(RuleViolation.class, sharedClock::now).code());
     } finally {
       sql.execute("GRANT UPDATE(last_observed) ON decision_clock TO slotkeeper_app");
     }
+  }
+
+  @Test
+  void repeatedClockObservationsReuseAtMostTwoDatabaseBackends() {
+    installClockBackendAudit();
+    try {
+      try (var observedClock = new DatabaseTime(runtime)) {
+      Instant previous = stored();
+      for (int index = 0; index < 40; index++) {
+        Instant next = observedClock.now();
+        assertFalse(next.isBefore(previous));
+        previous = next;
+      }
+      assertEquals(
+          40, sql.queryForObject("SELECT count(*) FROM clock_backend_observations", Integer.class));
+      int backends =
+          sql.queryForObject(
+              "SELECT count(DISTINCT backend_pid) FROM clock_backend_observations", Integer.class);
+      System.out.printf("Clock reuse: observations=40, physicalBackends=%d%n", backends);
+      assertTrue(backends <= 2, "Forty clock observations used " + backends + " physical backends.");
+      }
+    } finally {
+      removeClockBackendAudit();
+    }
+  }
+
+  @Test
+  void aClosedClockReleasesItsConnectionsAndNeverReturnsCachedTime() throws Exception {
+    installClockBackendAudit();
+    try {
+      var observedClock = new DatabaseTime(runtime);
+      observedClock.now();
+      observedClock.close();
+      observedClock.close();
+      assertAuditedBackendsClosed();
+      assertEquals(
+          ProblemCode.SERVICE_UNAVAILABLE,
+          assertThrows(RuleViolation.class, observedClock::now).code());
+      assertEquals(1, new JdbcTemplate(runtime).queryForObject("SELECT 1", Integer.class));
+    } finally {
+      removeClockBackendAudit();
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"unit", "queries", "expiry"})
+  void standaloneAdaptersReleaseOnlyTheClockTheyOwn(String kind) throws Exception {
+    installClockBackendAudit();
+    try {
+      try (AutoCloseable adapter =
+          switch (kind) {
+            case "unit" -> new JdbcBookingUnitOfWork(runtime);
+            case "queries" -> new JdbcBookingQueries(runtime);
+            case "expiry" -> new ExpiryWorker(runtime);
+            default -> throw new IllegalArgumentException("Unknown literal fixture.");
+          }) {
+        observeThrough(adapter);
+      }
+      assertTrue(
+          sql.queryForObject("SELECT count(*) FROM clock_backend_observations", Integer.class) > 0);
+      assertAuditedBackendsClosed();
+    } finally {
+      removeClockBackendAudit();
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"unit", "queries", "expiry"})
+  void closingAnAdapterDoesNotCloseItsSuppliedSharedClock(String kind) throws Exception {
+    try (var shared = new DatabaseTime(runtime)) {
+      Instant before = shared.now();
+      try (AutoCloseable adapter =
+          switch (kind) {
+            case "unit" -> new JdbcBookingUnitOfWork(runtime, shared);
+            case "queries" -> new JdbcBookingQueries(runtime, shared);
+            case "expiry" -> new ExpiryWorker(runtime, shared);
+            default -> throw new IllegalArgumentException("Unknown literal fixture.");
+          }) {
+        observeThrough(adapter);
+      }
+      assertFalse(shared.now().isBefore(before));
+    }
+  }
+
+  @Test
+  void theProductContextClosesItsSharedClockButLeavesTheExternalSourceUsable() {
+    DatabaseTime managed;
+    try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
+      context.registerBean(javax.sql.DataSource.class, () -> runtime);
+      context.register(io.github.gbalazsfalvi.slotkeeper.config.ProductConfiguration.class);
+      context.refresh();
+      managed = context.getBean(DatabaseTime.class);
+      managed.now();
+    }
+    assertEquals(
+        ProblemCode.SERVICE_UNAVAILABLE,
+        assertThrows(RuleViolation.class, managed::now).code());
+    assertEquals(1, new JdbcTemplate(runtime).queryForObject("SELECT 1", Integer.class));
+  }
+
+  private void observeThrough(AutoCloseable adapter) {
+    if (adapter instanceof JdbcBookingUnitOfWork unit) unit.execute(tx -> tx.now());
+    else if (adapter instanceof JdbcBookingQueries queries)
+      queries.availability(actor, workspace, room, slot.atZone(ZoneId.of("Europe/Budapest")).toLocalDate());
+    else if (adapter instanceof ExpiryWorker expiry) assertEquals(0, expiry.expireBatch());
+    else fail("Unknown concrete clock owner.");
+  }
+
+  private void assertAuditedBackendsClosed() throws Exception {
+    String count =
+        "SELECT count(*) FROM pg_stat_activity WHERE pid IN (SELECT backend_pid FROM clock_backend_observations)";
+    long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+    while (sql.queryForObject(count, Integer.class) != 0 && System.nanoTime() < deadline)
+      Thread.sleep(10);
+    assertEquals(0, sql.queryForObject(count, Integer.class));
+  }
+
+  private void installClockBackendAudit() {
+    sql.execute("CREATE TABLE clock_backend_observations(backend_pid integer NOT NULL)");
+    sql.execute(
+        """
+        CREATE FUNCTION record_clock_backend() RETURNS trigger
+        LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,slotkeeper AS $$
+        BEGIN
+          INSERT INTO slotkeeper.clock_backend_observations VALUES(pg_backend_pid());
+          RETURN NEW;
+        END
+        $$
+        """);
+    sql.execute(
+        "CREATE TRIGGER clock_backend_audit AFTER UPDATE ON decision_clock FOR EACH ROW EXECUTE FUNCTION record_clock_backend()");
+  }
+
+  private void removeClockBackendAudit() {
+    sql.execute("DROP TRIGGER clock_backend_audit ON decision_clock");
+    sql.execute("DROP FUNCTION record_clock_backend()");
+    sql.execute("DROP TABLE clock_backend_observations");
   }
 
   private Instant advance(Duration offset) {
@@ -310,7 +457,10 @@ class DatabaseTimeTest {
         .schemas("slotkeeper")
         .load()
         .migrate();
-    Instant observed = new DatabaseTime(source).now();
+    Instant observed;
+    try (var observedClock = new DatabaseTime(source)) {
+      observed = observedClock.now();
+    }
     assertFalse(observed.isBefore(created.plusSeconds(2)));
     assertTrue(
         observed.isBefore(created.plusSeconds(120)),
@@ -332,7 +482,7 @@ class DatabaseTimeTest {
       var observed =
           pool.submit(
               () ->
-                  assertThrows(RuleViolation.class, () -> new DatabaseTime(runtime).now()).code());
+                  assertThrows(RuleViolation.class, sharedClock::now).code());
       try {
         assertEquals(
             ProblemCode.RESOURCE_BUSY, observed.get(5, java.util.concurrent.TimeUnit.SECONDS));

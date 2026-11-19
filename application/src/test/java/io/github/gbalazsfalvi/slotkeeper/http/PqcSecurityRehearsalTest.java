@@ -136,11 +136,11 @@ class PqcSecurityRehearsalTest {
         minimumExpiry = Math.min(minimumExpiry, ready.get("minimumExpiry").asLong());
       }
       assertEquals(expectedAdmissions, admitted);
-      assertTrue(
-          new DatabaseTime(owner)
-              .now()
-              .isBefore(Instant.ofEpochSecond(minimumExpiry).minusSeconds(5)),
-          "All admitted permits must have physical decision-time headroom before the barrier.");
+      try (var observedClock = new DatabaseTime(owner)) {
+        assertTrue(
+            observedClock.now().isBefore(Instant.ofEpochSecond(minimumExpiry).minusSeconds(5)),
+            "All admitted permits must have physical decision-time headroom before the barrier.");
+      }
       int peak = 0, overlap = 0;
       try (var blocker = owner.getConnection()) {
         blocker.setAutoCommit(false);

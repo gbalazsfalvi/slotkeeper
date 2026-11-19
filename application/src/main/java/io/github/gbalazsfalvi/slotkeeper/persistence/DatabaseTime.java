@@ -15,7 +15,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
  * This is a logical timestamp fence, not a guarantee about physical elapsed time during clock
  * faults.
  */
-public final class DatabaseTime {
+public final class DatabaseTime implements AutoCloseable {
   private static final String OBSERVE =
       """
       UPDATE slotkeeper.decision_clock
@@ -23,12 +23,13 @@ public final class DatabaseTime {
       WHERE id=1
       RETURNING last_observed
       """;
-  private final DataSource independentConnections;
+  private final HikariDataSource independentConnections;
   private final Semaphore capacity = new Semaphore(2, true);
 
   /**
-   * Copies connection settings without reusing a primary Hikari pool or a Spring-bound connection.
-   * At most two additional clock connections exist per shared runtime instance.
+   * Owns a separate lazy pool without borrowing a primary or Spring-bound connection. At most two
+   * clock connections exist per instance; callers must close short-lived clocks. Reusing physical
+   * connections avoids authenticating to PostgreSQL while business row locks are held.
    *
    * @param primary the configured Hikari or unpooled DriverManager data source
    */
@@ -49,9 +50,18 @@ public final class DatabaseTime {
     } else
       throw new IllegalArgumentException(
           "An independent PostgreSQL clock connection source is required.");
-    DriverManagerDataSource source =
-        new DriverManagerDataSource(boundedUrl(Objects.requireNonNull(url)), user, password);
-    source.setConnectionProperties(properties);
+    HikariDataSource source = new HikariDataSource();
+    source.setJdbcUrl(boundedUrl(Objects.requireNonNull(url)));
+    source.setUsername(user);
+    source.setPassword(password);
+    source.setDataSourceProperties(properties);
+    source.setMaximumPoolSize(2);
+    source.setMinimumIdle(0);
+    source.setConnectionTimeout(3000);
+    source.setValidationTimeout(1000);
+    source.setInitializationFailTimeout(-1);
+    source.setIdleTimeout(10000);
+    source.setAutoCommit(true);
     independentConnections = source;
   }
 
@@ -93,6 +103,12 @@ public final class DatabaseTime {
     } finally {
       if (acquired) capacity.release();
     }
+  }
+
+  /** Releases only this clock's independent pool; the primary runtime source remains usable. */
+  @Override
+  public void close() {
+    independentConnections.close();
   }
 
   private static String boundedUrl(String url) {
