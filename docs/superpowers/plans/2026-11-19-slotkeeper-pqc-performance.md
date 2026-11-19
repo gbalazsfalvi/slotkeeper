@@ -1,0 +1,93 @@
+# Slotkeeper PQC Performance Correction Plan
+
+> **For agentic workers:** Use superpowers:executing-plans for continuous local implementation, with one fresh final review. Steps use checkbox syntax for tracking.
+
+**Goal:** Explain and correct the five recorded performance failures without relaxing any frozen gate, weakening a security control or publishing remotely.
+
+**Architecture:** Keep durable decision-time observations independent of booking transactions. Replace per-observation PostgreSQL handshakes with an owned, bounded two-connection clock pool, and make ownership/closure explicit. Preserve the isolated issuer, fixed signed-permit protocol, replay transactions and existing measurement completion fences.
+
+**Tech stack:** Existing Java 21, pinned HikariCP, Spring Boot, PostgreSQL, Gradle, native process harness and React.
+
+**Spec:** The owner's current correction request, [signed-admission design](../specs/2026-11-18-slotkeeper-pqc-admission-design.md), [frozen workload](../../measurement/pqc-v0.2-plan.json) and [recorded five failures](../../PQC_MEASUREMENTS.md#fenced-collection--final-local-observations).
+
+## Global constraints
+
+- Work and commits stay local. Keep the running canonical product and unrelated processes/containers intact during investigation.
+- Frozen workload SHA-256 remains `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`: identical three seeds, five arms, arrivals, warmup, 16 load workers, 512 queue positions, five-second offered deadline, two-second attempt/issuer bounds and resource settings.
+- Preserve all original observations, including the 49 PASS / 5 FAIL assembly, prerequisite error and qualified earlier exports. Diagnostic probes are not acceptance measurements.
+- Gates remain zero invariant violations, benign FPR strictly below 1%, quiet success at least 95% of control, occupancy reduction at least 50%, and paired ML-DSA p95 overhead at most 150 ms in both budget settings.
+- No unsigned product mode, weaker algorithm/budget, borrowed workspace capacity, extra crypto positions, longer request deadline, OS tuning, unrelated shutdown or volume cleanup.
+- Clock observations still commit independently, use a post-lock database observation, never fall back to stale/wall time, and admit at most two concurrent clock connections per clock instance.
+- Never edit committed Flyway migrations. Use meaningful English Javadoc, constructor injection and actual PostgreSQL regressions.
+
+## Investigation already observed
+
+The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its signing stage averaged 2.078 ms; receiver booking stages averaged approximately 141.5 ms, with further waiting/retries outside them. The three failed quiet cohorts had no zero-attempt samples, so the available samples alone do not prove that the generator queue caused every failure.
+
+`DatabaseTime.now()` currently opens and authenticates a new physical PostgreSQL connection on every observation. It is correctly independent of the business transaction, but the connection itself is not reused. This is a concrete avoidable cost on every successful booking, including work performed while room locks are held. Its causal effect must be checked with backend observations and unchanged before/after workloads, not inferred from algorithm names.
+
+## Review focus
+
+1. A primary pool with one occupied connection must not deadlock the independent clock; run the real existing occupied-primary regression.
+2. Reused clock connections must commit before returning, survive business rollback and keep post-lock expiry checks; run the existing clock/expiry native regressions.
+3. Closing an adapter must release its own clock but leave a supplied shared clock usable; pin both ownership cases with actual PostgreSQL tests.
+4. Closed or unavailable clocks must reject safely rather than return cached time; pin close and permission-failure behavior.
+5. Every old/new seed and failure must remain inspectable. New performance evidence must come from a complete unchanged five-arm run, with real server acknowledgements and no selective performance recovery.
+
+## Task 1: Reuse bounded clock connections and own their lifecycle
+
+**Files:**
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/persistence/DatabaseTime.java`
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/persistence/JdbcBookingUnitOfWork.java`
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/persistence/JdbcBookingQueries.java`
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/persistence/ExpiryWorker.java`
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/persistence/DemoSeed.java`
+- Modify: `application/src/main/java/io/github/gbalazsfalvi/slotkeeper/config/ProductConfiguration.java`
+- Test: `application/src/test/java/io/github/gbalazsfalvi/slotkeeper/persistence/DatabaseTimeTest.java`
+- Modify test ownership where necessary: `application/src/test/java/io/github/gbalazsfalvi/slotkeeper/persistence/TestPermits.java` and existing fixtures that construct short-lived clocks.
+
+**Interfaces:**
+- Consumes: existing `DatabaseTime(DataSource)` and `Instant now()`; existing supplied-clock adapter constructors.
+- Produces: `DatabaseTime implements AutoCloseable` with `void close()`; the three standalone adapters also close only clocks created by their one-argument/convenience constructors. Supplied clocks remain owned by their caller. Spring owns the shared product clock bean.
+
+- [ ] Add `repeatedClockObservationsReuseAtMostTwoDatabaseBackends`: a test-only PostgreSQL trigger records `pg_backend_pid()` for 40 real clock updates. Assert 40 observations, nondecreasing returned instants and at most two distinct backends.
+- [ ] Run `./gradlew.bat :application:integrationTest --tests '*DatabaseTimeTest.repeatedClockObservationsReuseAtMostTwoDatabaseBackends' --no-parallel --max-workers=1 --console=plain`. Expected RED: 40 physical backends exceed two, not a permissions/setup failure.
+- [ ] Add actual lifecycle regressions: closed clock rejects with SERVICE_UNAVAILABLE; owned adapter closure releases its clock connection; closing adapters with a supplied clock leaves that clock usable.
+- [ ] Replace the clock's unpooled factory with a separate lazy Hikari source: maximum two, minimum idle zero, three-second connection budget, existing JDBC/query bounds and independent autocommit completion. Keep the existing two-position semaphore and safe error mapping.
+- [ ] Implement explicit clock/adapter ownership and close temporary seed/test clocks. Make the shared Spring clock destruction explicit.
+- [ ] Run the full `*DatabaseTimeTest` native class. Expected GREEN, including occupied-primary, rollback, monotonicity, permission failure and bounded blocked-clock cases.
+- [ ] Commit the correction and record the original failing backend count and passing ownership/clock results.
+
+## Task 2: Verify causal improvement and repeat the frozen comparison
+
+**Files:**
+- Diagnostic outputs: ignored `.local/` only.
+- Original/current harness: `measurement/src/main/java/io/github/gbalazsfalvi/slotkeeper/measurement/` remains subject to its existing contracts; no speculative queue or policy changes.
+- New evidence: fresh `artifacts/pqc-security/`, `artifacts/pqc-browser/` and `artifacts/pqc-measurements/` directories.
+
+**Interfaces:**
+- Consumes: Task 1's corrected product and the unchanged frozen harness interfaces.
+- Produces: exact source-identified full verification, browser results and all fifteen new arm/seed observations, including every failed/incomplete outcome.
+
+- [ ] Compare original per-cohort terminal results, attempts, latency, ledger/sign/verify/booking observations and original private process diagnostics. Record what is established and what remains unproven.
+- [ ] Use retained, clearly labeled diagnostic runs to compare the clock/backend effect; do not promote selected diagnostic runs to acceptance evidence.
+- [ ] Run `./slotkeeper.ps1 pqc-rehearse`. Expected all native checks and 15 security categories PASS. Any new failure returns to root-cause investigation and a reproducing test.
+- [ ] Run `./slotkeeper.ps1 pqc-browser`. Expected eight actual desktop/mobile journeys PASS, retries disabled.
+- [ ] Run `./slotkeeper.ps1 pqc-measure` once from the committed verified correction, without other owned heavy work. Expected 15 complete arms, source drift false and all unchanged gates evaluated. A remaining FAIL is not completion: trace it, reproduce the cause and correct it without threshold/workload relaxation before another complete run. Preserve every attempt.
+
+## Task 3: Document, review and adopt locally
+
+**Files:**
+- Modify: `README.md`, `docs/PQC_MEASUREMENTS.md`, `docs/DELIVERY.md`, `docs/PQC_REVIEW.md`, `docs/evidence/README.md`.
+- Create: a separately named evidence snapshot under `docs/evidence/` with original exporter bytes, analysis and byte inventories.
+- Refresh actual report captures under `docs/images/` when the final collection is known.
+
+**Interfaces:**
+- Consumes: Task 2's source-identified observed results.
+- Produces: truthful English cause/fix/before-after documentation and a verified normal local runtime on `main`.
+
+- [ ] Explain each original failed gate using supported evidence; distinguish connection churn, service contention, client queueing and shared-host variability without inventing causal traces.
+- [ ] Curate all final observations and retain original failed collections separately. Verify exact inventories, links, source identities and generated-private-value exclusion.
+- [ ] Request one fresh whole-change review with the five review-focus items. Fix Critical/Important findings through failing regressions and passing full verification; defer Minor findings explicitly. Do not request a second review.
+- [ ] Integrate locally into canonical `main`, verify the normal launch and an actual signed hold/cross-receiver receipt/cancellation, and preserve existing database history, keys and configuration. Record any checkout line-ending qualification explicitly.
+- [ ] Commit final local documentation and report actual outcomes, limits and any deferred minor. No GitHub push/release or website publication.
