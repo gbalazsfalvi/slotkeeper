@@ -76,7 +76,14 @@ class DatabaseTimeTest {
   @Test
   void aPastObservationAheadOfWallTimeDoesNotBreakHoldConfirmOrCancel() {
     Instant known = advance(Duration.ofSeconds(5));
-    ReservationView held = service.createHold(actor, workspace, room, slot, "clock-fault-hold");
+    ReservationView held =
+        service.createHold(
+            actor,
+            workspace,
+            room,
+            slot,
+            "clock-fault-hold",
+            TestPermits.issue(owner, actor, workspace, room, slot, "clock-fault-hold"));
     assertFalse(held.createdAt().isBefore(known));
     ReservationView confirmed = service.confirm(actor, workspace, held.id(), "clock-fault-confirm");
     assertEquals(ReservationStatus.CONFIRMED, confirmed.status());
@@ -88,7 +95,14 @@ class DatabaseTimeTest {
 
   @Test
   void anObservedExpiredHoldCannotReviveWhenWallTimeTrailsTheFence() {
-    ReservationView held = service.createHold(actor, workspace, room, slot, "expiry-fence-hold");
+    ReservationView held =
+        service.createHold(
+            actor,
+            workspace,
+            room,
+            slot,
+            "expiry-fence-hold",
+            TestPermits.issue(owner, actor, workspace, room, slot, "expiry-fence-hold"));
     sql.update(
         "UPDATE decision_clock SET last_observed=? WHERE id=1",
         held.expiresAt().plusSeconds(1).atOffset(ZoneOffset.UTC));
@@ -168,7 +182,14 @@ class DatabaseTimeTest {
               assertEquals(
                   ReservationStatus.HELD,
                   pooledService
-                      .createHold(actor, workspace, room, slot, "one-connection-pool")
+                      .createHold(
+                          actor,
+                          workspace,
+                          room,
+                          slot,
+                          "one-connection-pool",
+                          TestPermits.issue(
+                              owner, actor, workspace, room, slot, "one-connection-pool"))
                       .status()));
     }
   }
@@ -212,7 +233,6 @@ class DatabaseTimeTest {
     assertTrue(url.contains("/slotkeeper_bootstrap?"));
     DriverManagerDataSource source =
         new DriverManagerDataSource(url, POSTGRES.getUsername(), POSTGRES.getPassword());
-    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(source)
         .defaultSchema("slotkeeper")
@@ -275,7 +295,6 @@ class DatabaseTimeTest {
           person,
           roomId,
           created.plusSeconds(offset++).atOffset(ZoneOffset.UTC));
-    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
     Flyway.configure()
         .dataSource(source)
         .defaultSchema("slotkeeper")

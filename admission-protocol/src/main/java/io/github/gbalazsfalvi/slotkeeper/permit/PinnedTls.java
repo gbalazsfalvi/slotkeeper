@@ -4,7 +4,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.security.*;
 import java.security.cert.X509Certificate;
-import java.util.HexFormat;
+import java.util.*;
 import javax.net.ssl.*;
 
 /** Exact local leaf trust stores plus normal JSSE chain and hostname verification. */
@@ -26,9 +26,23 @@ public final class PinnedTls {
     var keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
     keys.init(store(identity, password), password);
     var peers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-    peers.init(store(trust, password));
+    KeyStore trusted = store(trust, password);
+    peers.init(trusted);
+    Set<String> pins = new HashSet<>();
+    for (String alias : Collections.list(trusted.aliases()))
+      pins.add(fingerprint((X509Certificate) trusted.getCertificate(alias)));
+    var manager =
+        Arrays.stream(peers.getTrustManagers())
+            .filter(X509ExtendedTrustManager.class::isInstance)
+            .map(X509ExtendedTrustManager.class::cast)
+            .findFirst()
+            .orElseThrow(
+                () -> new KeyStoreException("An extended JSSE trust manager is required."));
     SSLContext context = SSLContext.getInstance("TLSv1.3");
-    context.init(keys.getKeyManagers(), peers.getTrustManagers(), new SecureRandom());
+    context.init(
+        keys.getKeyManagers(),
+        new TrustManager[] {new LeafPinnedTrustManager(manager, pins)},
+        new SecureRandom());
     return context;
   }
 

@@ -59,6 +59,11 @@ public final class ApiProblems {
    */
   @ExceptionHandler(Exception.class)
   public ResponseEntity<Map<String, Object>> handle(Exception failure, HttpServletRequest request) {
+    if (failure instanceof io.github.gbalazsfalvi.slotkeeper.admission.AdmissionBackoff limited)
+      return ResponseEntity.status(429)
+          .header("Retry-After", Integer.toString(limited.retryAfter()))
+          .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+          .body(body(request, ProblemCode.ADMISSION_LIMITED));
     ProblemCode code = classify(failure);
     if (code == ProblemCode.INVALID_STATE) {
       // Only fixed source metadata and the server-generated request ID enter diagnostics.
@@ -85,6 +90,8 @@ public final class ApiProblems {
    */
   public static ProblemCode classify(Exception failure) {
     if (failure instanceof RuleViolation rule) return rule.code();
+    if (failure instanceof io.github.gbalazsfalvi.slotkeeper.admission.AdmissionBackoff)
+      return ProblemCode.ADMISSION_LIMITED;
     if (failure instanceof HttpMediaTypeNotSupportedException)
       return ProblemCode.UNSUPPORTED_MEDIA_TYPE;
     if (failure instanceof NoResourceFoundException) return ProblemCode.NOT_FOUND;

@@ -17,6 +17,104 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 /** Real PostgreSQL integration checks; no in-memory substitute is used for locking claims. */
 @Tag("docker")
 class PostgresBookingTest {
+  @Test
+  void aSpentNonceCannotCreateADifferentEffectAndTheWholeWriteRollsBack() {
+    var firstPermit = TestPermits.issue(owner, alex, workspace, room, start, "nonce-first-intent");
+    var first = service.createHold(alex, workspace, room, start, "nonce-first-intent", firstPermit);
+    service.cancel(alex, workspace, first.id());
+    var secondIntent =
+        io.github.gbalazsfalvi.slotkeeper.core.admission.HoldIntent.of(
+            alex, workspace, room, start.plusSeconds(1800), "nonce-second-intent");
+    var forgedIssuerBug =
+        new io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit(
+            firstPermit.issuer(),
+            firstPermit.keyId(),
+            firstPermit.nonce(),
+            secondIntent,
+            firstPermit.issuedAt(),
+            firstPermit.expiresAt());
+    assertEquals(
+        ProblemCode.ADMISSION_REJECTED,
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        alex,
+                        workspace,
+                        room,
+                        start.plusSeconds(1800),
+                        "nonce-second-intent",
+                        forgedIssuerBug))
+            .code());
+    assertEquals(1, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+    assertEquals(
+        1, sql.queryForObject("SELECT count(*) FROM admission_redemptions", Integer.class));
+    assertEquals(1, sql.queryForObject("SELECT count(*) FROM idempotency_records", Integer.class));
+    assertEquals(2, sql.queryForObject("SELECT count(*) FROM booking_events", Integer.class));
+    assertEquals(
+        0,
+        sql.queryForObject(
+            "SELECT count(*) FROM slots WHERE assigned_reservation_id IS NOT NULL", Integer.class));
+    assertTrue(
+        sql.queryForObject(
+            "SELECT retained_until>=redeemed_at+interval '10 minutes' FROM admission_redemptions",
+            Boolean.class));
+  }
+
+  @Test
+  void permitExpiryDuringAnObservedSqlLockWaitHasZeroPartialEffects() throws Exception {
+    var permit = TestPermits.issue(owner, alex, workspace, room, start, "permit-lock-expiry");
+    var blockedSource =
+        new DriverManagerDataSource(
+            runtime.getUrl() + "&ApplicationName=slotkeeper-permit-blocked",
+            runtime.getUsername(),
+            runtime.getPassword());
+    var waiting =
+        new ReservationService(new JdbcBookingUnitOfWork(blockedSource), BookingPolicy.defaults());
+    try (var blocker = owner.getConnection();
+        var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+      blocker.setAutoCommit(false);
+      try (var statement =
+          blocker.prepareStatement(
+              "SELECT id FROM slots WHERE workspace_id=? AND room_id=? AND start_at=? FOR UPDATE")) {
+        statement.setObject(1, workspace);
+        statement.setObject(2, room);
+        statement.setObject(3, start.atOffset(ZoneOffset.UTC));
+        try (var rows = statement.executeQuery()) {
+          assertTrue(rows.next());
+        }
+      }
+      var result =
+          pool.submit(
+              () ->
+                  assertThrows(
+                      RuleViolation.class,
+                      () ->
+                          waiting.createHold(
+                              alex, workspace, room, start, "permit-lock-expiry", permit)));
+      long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(4);
+      while (!Boolean.TRUE.equals(
+          sql.queryForObject(
+              "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name='slotkeeper-permit-blocked' AND wait_event_type='Lock')",
+              Boolean.class))) {
+        assertFalse(result.isDone());
+        assertTrue(System.nanoTime() < deadline);
+        Thread.sleep(10);
+      }
+      sql.update(
+          "UPDATE decision_clock SET last_observed=greatest(last_observed,?)",
+          Instant.ofEpochSecond(permit.expiresAt()).atOffset(ZoneOffset.UTC));
+      blocker.commit();
+      assertEquals(
+          ProblemCode.ADMISSION_EXPIRED,
+          result.get(8, java.util.concurrent.TimeUnit.SECONDS).code());
+    }
+    for (String table :
+        java.util.List.of(
+            "reservations", "admission_redemptions", "idempotency_records", "booking_events"))
+      assertEquals(0, sql.queryForObject("SELECT count(*) FROM " + table, Integer.class));
+  }
+
   private static final PostgreSQLContainer POSTGRES =
       new PostgreSQLContainer(
               org.testcontainers.utility.DockerImageName.parse(
@@ -86,8 +184,22 @@ class PostgresBookingTest {
 
   @Test
   void durableRetryConflictAndNonRefundableQuota() {
-    ReservationView first = service.createHold(alex, workspace, room, start, "first-request");
-    ReservationView retry = service.createHold(alex, workspace, room, start, "first-request");
+    ReservationView first =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "first-request",
+            TestPermits.issue(owner, alex, workspace, room, start, "first-request"));
+    ReservationView retry =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "first-request",
+            TestPermits.issue(owner, alex, workspace, room, start, "first-request"));
     assertEquals(first.id(), retry.id());
     assertTrue(retry.replayed());
     assertEquals(
@@ -96,7 +208,18 @@ class PostgresBookingTest {
                 RuleViolation.class,
                 () ->
                     service.createHold(
-                        alex, workspace, room, start.plusSeconds(1800), "first-request"))
+                        alex,
+                        workspace,
+                        room,
+                        start.plusSeconds(1800),
+                        "first-request",
+                        TestPermits.issue(
+                            owner,
+                            alex,
+                            workspace,
+                            room,
+                            start.plusSeconds(1800),
+                            "first-request")))
             .code());
     service.confirm(alex, workspace, first.id(), "first-confirm");
     service.cancel(alex, workspace, first.id());
@@ -112,7 +235,13 @@ class PostgresBookingTest {
 
   @Test
   void capacityAndActorAllowanceAreDurable() {
-    service.createHold(alex, workspace, room, start, "hold-first-one");
+    service.createHold(
+        alex,
+        workspace,
+        room,
+        start,
+        "hold-first-one",
+        TestPermits.issue(owner, alex, workspace, room, start, "hold-first-one"));
     assertEquals(
         ProblemCode.SLOT_UNAVAILABLE,
         assertThrows(
@@ -123,23 +252,55 @@ class PostgresBookingTest {
                         workspace,
                         room,
                         start,
-                        "other-first-one"))
+                        "other-first-one",
+                        TestPermits.issue(
+                            owner,
+                            new Actor(DemoSeed.id("morgan")),
+                            workspace,
+                            room,
+                            start,
+                            "other-first-one")))
             .code());
-    service.createHold(alex, workspace, room, start.plusSeconds(1800), "hold-second-one");
+    service.createHold(
+        alex,
+        workspace,
+        room,
+        start.plusSeconds(1800),
+        "hold-second-one",
+        TestPermits.issue(
+            owner, alex, workspace, room, start.plusSeconds(1800), "hold-second-one"));
     assertEquals(
         ProblemCode.QUOTA_EXCEEDED,
         assertThrows(
                 RuleViolation.class,
                 () ->
                     service.createHold(
-                        alex, workspace, room, start.plusSeconds(3600), "hold-third-one"))
+                        alex,
+                        workspace,
+                        room,
+                        start.plusSeconds(3600),
+                        "hold-third-one",
+                        TestPermits.issue(
+                            owner,
+                            alex,
+                            workspace,
+                            room,
+                            start.plusSeconds(3600),
+                            "hold-third-one")))
             .code());
     assertEquals(2, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
   }
 
   @Test
   void foreignScopeAndOwnerAreNotVisible() {
-    ReservationView hold = service.createHold(alex, workspace, room, start, "private-hold-one");
+    ReservationView hold =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "private-hold-one",
+            TestPermits.issue(owner, alex, workspace, room, start, "private-hold-one"));
     assertEquals(
         ProblemCode.NOT_FOUND,
         assertThrows(
@@ -152,7 +313,13 @@ class PostgresBookingTest {
                 RuleViolation.class,
                 () ->
                     service.createHold(
-                        alex, DemoSeed.id("studio"), room, start, "foreign-hold-one"))
+                        alex,
+                        DemoSeed.id("studio"),
+                        room,
+                        start,
+                        "foreign-hold-one",
+                        TestPermits.issue(
+                            owner, alex, DemoSeed.id("studio"), room, start, "foreign-hold-one")))
             .code());
     assertThrows(
         org.springframework.dao.DataIntegrityViolationException.class,
@@ -193,7 +360,14 @@ class PostgresBookingTest {
 
   @RepeatedTest(5)
   void aLockWaitMustNotFreezeTheConfirmationClock() throws Exception {
-    ReservationView hold = service.createHold(alex, workspace, room, start, "lock-clock-hold");
+    ReservationView hold =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "lock-clock-hold",
+            TestPermits.issue(owner, alex, workspace, room, start, "lock-clock-hold"));
     // Advance only the isolated fixture's logical clock; never wait for or change a VM clock.
     sql.update(
         "UPDATE reservations SET expires_at=greatest(clock_timestamp(),created_at)+interval '60 seconds' WHERE id=?",
@@ -259,11 +433,29 @@ class PostgresBookingTest {
 
   @Test
   void staleCancellationCannotReleaseANewAssignment() {
-    ReservationView old = service.createHold(alex, workspace, room, start, "old-reservation");
+    ReservationView old =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "old-reservation",
+            TestPermits.issue(owner, alex, workspace, room, start, "old-reservation"));
     service.cancel(alex, workspace, old.id());
     ReservationView replacement =
         service.createHold(
-            new Actor(DemoSeed.id("morgan")), workspace, room, start, "new-reservation");
+            new Actor(DemoSeed.id("morgan")),
+            workspace,
+            room,
+            start,
+            "new-reservation",
+            TestPermits.issue(
+                owner,
+                new Actor(DemoSeed.id("morgan")),
+                workspace,
+                room,
+                start,
+                "new-reservation"));
     service.cancel(alex, workspace, old.id());
     assertEquals(
         replacement.id(),
@@ -293,7 +485,13 @@ class PostgresBookingTest {
         IllegalStateException.class,
         () ->
             new ReservationService(failed, BookingPolicy.defaults())
-                .createHold(alex, workspace, room, start, "rollback-request"));
+                .createHold(
+                    alex,
+                    workspace,
+                    room,
+                    start,
+                    "rollback-request",
+                    TestPermits.issue(owner, alex, workspace, room, start, "rollback-request")));
     for (String table : new String[] {"reservations", "idempotency_records", "booking_events"})
       assertEquals(0, sql.queryForObject("SELECT count(*) FROM " + table, Integer.class));
     assertEquals(
@@ -307,7 +505,13 @@ class PostgresBookingTest {
     for (int i = 0; i < 4; i++) {
       ReservationView hold =
           service.createHold(
-              alex, workspace, room, start.plusSeconds(i * 1800L), "quota-hold-" + i);
+              alex,
+              workspace,
+              room,
+              start.plusSeconds(i * 1800L),
+              "quota-hold-" + i,
+              TestPermits.issue(
+                  owner, alex, workspace, room, start.plusSeconds(i * 1800L), "quota-hold-" + i));
       service.confirm(alex, workspace, hold.id(), "quota-confirm-" + i);
       service.cancel(alex, workspace, hold.id());
     }
@@ -317,13 +521,26 @@ class PostgresBookingTest {
                 RuleViolation.class,
                 () ->
                     service.createHold(
-                        alex, workspace, room, start.plusSeconds(7200), "quota-fifth-hold"))
+                        alex,
+                        workspace,
+                        room,
+                        start.plusSeconds(7200),
+                        "quota-fifth-hold",
+                        TestPermits.issue(
+                            owner,
+                            alex,
+                            workspace,
+                            room,
+                            start.plusSeconds(7200),
+                            "quota-fifth-hold")))
             .code());
   }
 
   @Test
   void oneHundredAttemptsFromTwoIndependentProcessesHaveExactlyOneWinner(
-      @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws Exception {
+      @org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.ON_SUCCESS)
+          java.nio.file.Path directory)
+      throws Exception {
     for (int i = 0; i < 100; i++) {
       UUID actor = DemoSeed.id("contender-" + i);
       sql.update(
@@ -375,7 +592,9 @@ class PostgresBookingTest {
       for (Process process : processes) {
         assertTrue(process.waitFor(60, java.util.concurrent.TimeUnit.SECONDS));
         assertEquals(
-            0, process.exitValue(), "Independent worker failed; inspect private test log.");
+            0,
+            process.exitValue(),
+            "Independent worker failed; inspect private synthetic log in " + directory);
       }
       java.util.Map<String, Long> outcomes = new java.util.TreeMap<>();
       for (int worker = 0; worker < 2; worker++)
@@ -411,7 +630,10 @@ class PostgresBookingTest {
       java.nio.file.Files.writeString(
           output, new tools.jackson.databind.json.JsonMapper().writeValueAsString(evidence));
     } finally {
-      for (Process process : processes) if (process.isAlive()) process.destroyForcibly();
+      for (Process process : processes) {
+        if (process.isAlive()) process.destroyForcibly();
+        process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
+      }
     }
   }
 
@@ -422,7 +644,13 @@ class PostgresBookingTest {
       java.util.concurrent.Callable<ReservationView> request =
           () -> {
             barrier.await();
-            return service.createHold(alex, workspace, room, start, "shared-retry-key");
+            return service.createHold(
+                alex,
+                workspace,
+                room,
+                start,
+                "shared-retry-key",
+                TestPermits.issue(owner, alex, workspace, room, start, "shared-retry-key"));
           };
       var first = pool.submit(request);
       var second = pool.submit(request);
@@ -439,7 +667,14 @@ class PostgresBookingTest {
 
   @Test
   void concurrentExpiryWorkersApplyOneEventAndReleaseOnlyTheMatchingAssignment() throws Exception {
-    ReservationView hold = service.createHold(alex, workspace, room, start, "expiry-worker-key");
+    ReservationView hold =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "expiry-worker-key",
+            TestPermits.issue(owner, alex, workspace, room, start, "expiry-worker-key"));
     sql.update(
         "UPDATE reservations SET created_at=clock_timestamp()-interval '10 seconds',expires_at=clock_timestamp()-interval '1 second' WHERE id=?",
         hold.id());
@@ -460,7 +695,18 @@ class PostgresBookingTest {
             "SELECT count(*) FROM booking_events WHERE kind='EXPIRED'", Integer.class));
     ReservationView replacement =
         service.createHold(
-            new Actor(DemoSeed.id("morgan")), workspace, room, start, "expiry-replacement-key");
+            new Actor(DemoSeed.id("morgan")),
+            workspace,
+            room,
+            start,
+            "expiry-replacement-key",
+            TestPermits.issue(
+                owner,
+                new Actor(DemoSeed.id("morgan")),
+                workspace,
+                room,
+                start,
+                "expiry-replacement-key"));
     assertEquals(0, new ExpiryWorker(runtime).expireBatch());
     assertEquals(
         replacement.id(),
@@ -474,7 +720,14 @@ class PostgresBookingTest {
 
   @Test
   void expirySkipsABusyRoomBeforeAcquiringAnySlotLock() throws Exception {
-    ReservationView held = service.createHold(alex, workspace, room, start, "busy-room-expiry");
+    ReservationView held =
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            start,
+            "busy-room-expiry",
+            TestPermits.issue(owner, alex, workspace, room, start, "busy-room-expiry"));
     sql.update(
         "UPDATE reservations SET created_at=clock_timestamp()-interval '10 seconds',expires_at=clock_timestamp()-interval '1 second' WHERE id=?",
         held.id());

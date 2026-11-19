@@ -85,6 +85,45 @@ final class JdbcBookingTransaction implements BookingTransaction {
   }
 
   @Override
+  public Optional<IdempotencyEntry> findIdempotency(IdempotencyScope scope) {
+    return sql
+        .query(
+            "SELECT id,request_hash,reservation_id FROM idempotency_records WHERE workspace_id=? AND actor_id=? AND operation=? AND request_key=?",
+            (r, n) ->
+                new IdempotencyEntry(
+                    JdbcRows.uuid(r, "id"),
+                    scope,
+                    r.getString("request_hash"),
+                    JdbcRows.uuid(r, "reservation_id")),
+            scope.workspaceId(),
+            scope.actorId(),
+            scope.operation().name(),
+            scope.key())
+        .stream()
+        .findFirst();
+  }
+
+  @Override
+  public void redeemHoldPermit(
+      io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit permit,
+      UUID reservation,
+      Instant now) {
+    var intent = permit.intent();
+    int inserted =
+        sql.update(
+            "INSERT INTO admission_redemptions(issuer,nonce,workspace_id,actor_id,reservation_id,key_digest,redeemed_at,retained_until) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(issuer,nonce) DO NOTHING",
+            permit.issuer(),
+            permit.nonce(),
+            intent.workspaceId(),
+            intent.actorId(),
+            reservation,
+            intent.keyDigest(),
+            JdbcRows.timestamp(now),
+            JdbcRows.timestamp(now.plusSeconds(600)));
+    if (inserted != 1) throw new RuleViolation(ProblemCode.ADMISSION_REJECTED);
+  }
+
+  @Override
   public void lockActor(UUID workspace, UUID actor) {
     sql.update(
         "INSERT INTO actor_booking_guards(workspace_id,user_id) VALUES(?,?) ON CONFLICT DO NOTHING",

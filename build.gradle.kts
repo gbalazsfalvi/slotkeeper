@@ -28,8 +28,9 @@ subprojects {
 val npm = if (System.getProperty("os.name").startsWith("Windows")) listOf("cmd.exe", "/d", "/c", "npm.cmd") else listOf("npm")
 val webInstall by tasks.registering(Exec::class) { workingDir("web"); commandLine(npm + listOf("ci", "--no-audit", "--no-fund")); inputs.files("web/package.json", "web/package-lock.json"); outputs.dir("web/node_modules") }
 val webBuild by tasks.registering(Exec::class) { dependsOn(webInstall); workingDir("web"); commandLine(npm + listOf("run", "build")); inputs.files(fileTree("web") { include("src/**", "public/**", "e2e/**", "index.html", "*.json", "*.ts"); exclude("node_modules/**", "dist/**") }); outputs.dir("web/dist") }
-val webTest by tasks.registering(Exec::class) { dependsOn(webInstall); workingDir("web"); commandLine(npm + listOf("test")) }
+val webTest by tasks.registering(Exec::class) { dependsOn(webInstall); workingDir("web"); commandLine(npm + listOf("test", "--", "--maxWorkers=1", "--no-file-parallelism")) }
 tasks.named("check") { dependsOn(subprojects.map { "${it.path}:check" }, webTest) }
 tasks.named("assemble") { dependsOn(subprojects.map { "${it.path}:assemble" }) }
 tasks.register("resolveDependencies") { dependsOn(subprojects.map { "${it.path}:resolveDependencies" }) }
 tasks.register("verify") { group = "verification"; dependsOn("check", ":application:integrationTest") }
+

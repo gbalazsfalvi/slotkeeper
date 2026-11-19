@@ -1,4 +1,4 @@
-# Slotkeeper HTTP contract v1
+# Slotkeeper browser HTTP contract v1 with signed admission
 
 All paths are same-origin. JSON uses UTF-8. Times are ISO8601 UTC instants; workspace dates use its named zone. This contract is the implementation target until DELIVERY.md records observed verification.
 
@@ -35,6 +35,13 @@ Availability values: AVAILABLE, HELD, BOOKED, UNAVAILABLE. It exposes no other u
 ## Reservation views and mutations
 
 POST /api/workspaces/{workspaceId}/holds with {"roomId":"uuid","startAt":"2026-11-18T11:00:00Z"} and Idempotency-Key creates a hold. First creation201; an authorized same-key same-input replay200.
+
+Fresh holds obtain an ML-DSA-65 permit over a separate authenticated service connection.
+There is no browser permit field, upload step or algorithm option. Three distinct approved
+intents per actor/workspace are allowed in a rolling ten decision minutes; cancellation,
+abandonment and later slot conflicts do not refund approvals. An exact authorized committed
+receipt remains recoverable during issuer outage and after permit expiry. The complete
+trust, renewal, clock and one-use contract is in [Signed hold admission](ADMISSION.md).
 
 POST /api/workspaces/{workspaceId}/reservations/{id}/confirm with empty JSON object and Idempotency-Key confirms an unexpired own hold. First transition200 and harmless replay200. POST /reservations/{id}/cancel with empty JSON object cancels an own HELD/CONFIRMED reservation; repeated own CANCELLED cancellation is harmless200. Expired/invalid transitions409. All paths include the same workspace prefix.
 
@@ -78,6 +85,13 @@ Stable error shape:
 ~~~
 
 Codes: VALIDATION_ERROR400, AUTHENTICATION_REQUIRED401, INVALID_CREDENTIALS401, FORBIDDEN403, CSRF_INVALID403, NOT_FOUND404, SLOT_UNAVAILABLE409, QUOTA_EXCEEDED409, HOLD_EXPIRED409, INVALID_STATE409, IDEMPOTENCY_CONFLICT409, PAYLOAD_TOO_LARGE413, UNSUPPORTED_MEDIA_TYPE415, RATE_LIMITED429, RESOURCE_BUSY503, SERVICE_UNAVAILABLE503, INTERNAL_ERROR500.
+
+Signed-admission additions: ADMISSION_REJECTED403 for unverifiable authority,
+ADMISSION_EXPIRED409 for authority that expired before the locked booking decision,
+and ADMISSION_LIMITED429 for the nonrefundable rolling approval budget. The latter
+includes a bounded 1–600-second Retry-After hint. Keep the same idempotency key on
+an ambiguous retry; choosing a new key creates a new intent and charge. Issuer,
+clock, ledger or compute unavailability returns a bounded503 for a fresh request.
 
 A JDBC transaction-completion failure wrapped in TransactionSystemException returns SERVICE_UNAVAILABLE503 even when the driver provides no SQLState. Completion failures already translated to data-access exceptions retain their documented category, including RESOURCE_BUSY503 for transient resource failures. The write outcome can be unknown. Retry hold creation or confirmation with the original authorized scope, typed input and Idempotency-Key so a committed receipt resolves the result. A503 does not establish that no write committed. For operations without an idempotency receipt, inspect current authorized state before attempting another write.
 

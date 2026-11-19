@@ -9,7 +9,14 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /** Local product composition. Teaching code is a separate artifact, never a runtime switch. */
-@SpringBootApplication
+@SpringBootApplication(
+    scanBasePackages = {
+      "io.github.gbalazsfalvi.slotkeeper.config",
+      "io.github.gbalazsfalvi.slotkeeper.http",
+      "io.github.gbalazsfalvi.slotkeeper.security",
+      "io.github.gbalazsfalvi.slotkeeper.persistence",
+      "io.github.gbalazsfalvi.slotkeeper.admission"
+    })
 @EnableScheduling
 public class SlotkeeperApplication {
   /** Creates the framework composition root. */

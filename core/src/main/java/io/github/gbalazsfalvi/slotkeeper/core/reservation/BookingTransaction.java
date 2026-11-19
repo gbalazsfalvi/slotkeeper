@@ -41,6 +41,27 @@ public interface BookingTransaction {
   IdempotencyEntry lockIdempotency(IdempotencyScope scope, String fingerprint);
 
   /**
+   * Reads an existing scoped receipt without creating a retry row or acquiring business locks.
+   *
+   * @param scope current authenticated retry scope
+   * @return existing receipt, if committed
+   */
+  Optional<IdempotencyEntry> findIdempotency(IdempotencyScope scope);
+
+  /**
+   * Redeems a verified nonce in the same transaction as the hold, receipt and event.
+   *
+   * @param permit verified authority, live at the final decision
+   * @param reservationId newly saved reservation
+   * @param now post-lock decision time
+   * @throws io.github.gbalazsfalvi.slotkeeper.core.RuleViolation if the nonce was already spent
+   */
+  void redeemHoldPermit(
+      io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit permit,
+      UUID reservationId,
+      Instant now);
+
+  /**
    * Serializes an actor's allowance decisions in one workspace.
    *
    * @param workspaceId requested workspace scope

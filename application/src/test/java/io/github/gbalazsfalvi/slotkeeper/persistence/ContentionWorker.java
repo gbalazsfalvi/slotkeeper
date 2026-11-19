@@ -53,7 +53,14 @@ public final class ContentionWorker {
                         DemoSeed.id("harbor"),
                         DemoSeed.id("harbor-oak"),
                         start,
-                        "contender-" + actorIndex);
+                        "contender-" + actorIndex,
+                        TestPermits.issue(
+                            source,
+                            new Actor(DemoSeed.id("contender-" + actorIndex)),
+                            DemoSeed.id("harbor"),
+                            DemoSeed.id("harbor-oak"),
+                            start,
+                            "contender-" + actorIndex));
                     return "CREATED";
                   } catch (RuleViolation failure) {
                     return failure.code().name();

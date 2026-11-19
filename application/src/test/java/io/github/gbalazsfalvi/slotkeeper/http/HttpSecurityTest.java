@@ -46,15 +46,86 @@ class HttpSecurityTest {
       OAK = DemoSeed.id("harbor-oak");
   private Browser browser;
 
+  @Test
+  void cancellingDoesNotRefundSignedApprovalBudgetAcrossReceivers() throws Exception {
+    browser.login(origin, "alex");
+    String path = "/api/workspaces/" + HARBOR;
+    for (int i = 0; i < 3; i++) {
+      var held =
+          browser.post(
+              i % 2 == 0 ? origin : otherOrigin,
+              path + "/holds",
+              holdBody(i),
+              "nonrefundable-" + i,
+              true);
+      assertEquals(201, held.statusCode(), held.body());
+      var id = JSON.readTree(held.body()).path("id").asString();
+      assertEquals(
+          200,
+          browser
+              .post(origin, path + "/reservations/" + id + "/cancel", "{}", null, true)
+              .statusCode());
+    }
+    var denied =
+        browser.post(otherOrigin, path + "/holds", holdBody(3), "nonrefundable-fourth", true);
+    assertEquals(429, denied.statusCode(), denied.body());
+    assertEquals("ADMISSION_LIMITED", JSON.readTree(denied.body()).path("code").asString());
+    assertTrue(Integer.parseInt(denied.headers().firstValue("Retry-After").orElseThrow()) <= 600);
+    assertEquals(3, sql.queryForObject("SELECT count(*) FROM admission_grants", Integer.class));
+  }
+
+  @Test
+  @Order(Integer.MAX_VALUE - 1)
+  void lostResponseReplaysAfterPermitExpiryAndIssuerOutageButRevocationStillWins()
+      throws Exception {
+    browser.login(origin, "alex");
+    String path = "/api/workspaces/" + HARBOR + "/holds";
+    var committed = browser.post(origin, path, holdBody(0), "outage-receipt-key", true);
+    assertEquals(201, committed.statusCode(), committed.body());
+    var id = JSON.readTree(committed.body()).path("id").asString();
+    sql.update("UPDATE decision_clock SET last_observed=last_observed+interval '31 seconds'");
+    issuer.close();
+    try {
+      var replay = browser.post(otherOrigin, path, holdBody(0), "outage-receipt-key", true);
+      assertEquals(200, replay.statusCode(), replay.body());
+      assertEquals(id, JSON.readTree(replay.body()).path("id").asString());
+      assertEquals(
+          409,
+          browser.post(otherOrigin, path, holdBody(1), "outage-receipt-key", true).statusCode());
+      assertEquals(
+          503, browser.post(origin, path, holdBody(1), "outage-fresh-key", true).statusCode());
+      sql.update(
+          "UPDATE workspace_memberships SET active=false WHERE workspace_id=? AND user_id=?",
+          HARBOR,
+          DemoSeed.id("alex"));
+      assertEquals(
+          404,
+          browser.post(otherOrigin, path, holdBody(0), "outage-receipt-key", true).statusCode());
+      for (String table :
+          List.of("reservations", "admission_redemptions", "idempotency_records", "booking_events"))
+        assertEquals(1, sql.queryForObject("SELECT count(*) FROM " + table, Integer.class));
+    } finally {
+      sql.update(
+          "UPDATE workspace_memberships SET active=true WHERE workspace_id=? AND user_id=?",
+          HARBOR,
+          DemoSeed.id("alex"));
+      issuer.restart();
+    }
+  }
+
+  @org.junit.jupiter.api.io.TempDir static java.nio.file.Path material;
+  private static TestIssuer issuer;
+
   @BeforeAll
-  static void start() {
+  static void start() throws Exception {
     POSTGRES.start();
     owner =
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     new JdbcTemplate(owner)
         .execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD 'local-http-test-only'");
-    new JdbcTemplate(owner).execute("CREATE ROLE slotkeeper_issuer NOLOGIN");
+    new JdbcTemplate(owner)
+        .execute("CREATE ROLE slotkeeper_issuer LOGIN PASSWORD 'local-http-issuer-only'");
     Flyway.configure()
         .dataSource(owner)
         .defaultSchema("slotkeeper")
@@ -65,8 +136,23 @@ class HttpSecurityTest {
     owner.setUrl(jdbc);
     sql = new JdbcTemplate(owner);
     DemoSeed.populate(owner);
-    first = context(jdbc);
-    second = context(jdbc);
+    issuer = TestIssuer.start(material, jdbc);
+    first = context(jdbc, "receiver1");
+    second = context(jdbc, "receiver2");
+    // Functional stress starts with established real mTLS connections; cold-start SLOs belong
+    // to performance evidence. This consumes no booking approval and changes no product limit.
+    for (var receiver : List.of(first, second)) {
+      var transport = receiver.getBean(HttpClient.class);
+      var warm =
+          transport.send(
+              HttpRequest.newBuilder(URI.create("https://localhost:" + issuer.port + "/health"))
+                  .timeout(Duration.ofSeconds(5))
+                  .GET()
+                  .build(),
+              HttpResponse.BodyHandlers.discarding());
+      assertEquals(
+          200, warm.statusCode(), "The real pinned service transport must warm successfully.");
+    }
     origin = "http://127.0.0.1:" + ((WebServerApplicationContext) first).getWebServer().getPort();
     otherOrigin =
         "http://127.0.0.1:" + ((WebServerApplicationContext) second).getWebServer().getPort();
@@ -76,15 +162,19 @@ class HttpSecurityTest {
     ((Logger) LoggerFactory.getLogger(ApiProblems.class)).addAppender(FAILURE_TYPES);
   }
 
-  private static ConfigurableApplicationContext context(String jdbc) {
-    return new SpringApplicationBuilder(SlotkeeperApplication.class)
-        .run(
+  private static ConfigurableApplicationContext context(String jdbc, String identity) {
+    var arguments =
+        new java.util.ArrayList<String>(java.util.List.of(issuer.receiverArguments(identity)));
+    arguments.addAll(
+        java.util.List.of(
             "--server.port=0",
             "--server.address=127.0.0.1",
             "--spring.datasource.url=" + jdbc,
             "--spring.datasource.username=slotkeeper_app",
             "--spring.datasource.password=local-http-test-only",
-            "--slotkeeper.maintenance-enabled=false");
+            "--slotkeeper.maintenance-enabled=false"));
+    return new SpringApplicationBuilder(SlotkeeperApplication.class)
+        .run(arguments.toArray(String[]::new));
   }
 
   @AfterAll
@@ -93,13 +183,14 @@ class HttpSecurityTest {
     FAILURE_TYPES.stop();
     if (first != null) first.close();
     if (second != null) second.close();
+    if (issuer != null) issuer.close();
     POSTGRES.stop();
   }
 
   @BeforeEach
   void reset() {
     sql.execute(
-        "TRUNCATE booking_events,idempotency_records,reservations,slots,rate_buckets,spring_session CASCADE");
+        "TRUNCATE booking_events,idempotency_records,reservations,slots,rate_buckets,spring_session,admission_grants,admission_guards,admission_redemptions CASCADE");
     DemoSeed.provisionSlots(sql);
     browser = new Browser();
   }
@@ -261,7 +352,15 @@ class HttpSecurityTest {
               .build();
       HttpResponse<String> response =
           browser.client.send(request, HttpResponse.BodyHandlers.ofString());
-      assertTrue(Set.of(201, 409, 429).contains(response.statusCode()), response.body());
+      assertTrue(
+          Set.of(201, 409, 429).contains(response.statusCode()),
+          response.body()
+              + "; index="
+              + i
+              + "; grants="
+              + sql.queryForObject("SELECT count(*) FROM admission_grants", Integer.class)
+              + "; categories="
+              + io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.observedFailures());
       if (response.statusCode() == 429) {
         rejected++;
         assertTrue(Integer.parseInt(response.headers().firstValue("Retry-After").orElse("0")) >= 1);

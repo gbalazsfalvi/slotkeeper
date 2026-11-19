@@ -16,6 +16,7 @@ public final class ReservationController {
   private final ReservationService service;
   private final BookingQueries queries;
   private final ActorResolver actors;
+  private final io.github.gbalazsfalvi.slotkeeper.admission.HoldCreation holds;
 
   /**
    * Connects typed HTTP requests to authorized core use cases.
@@ -23,12 +24,17 @@ public final class ReservationController {
    * @param service core use cases
    * @param queries current scoped read models
    * @param actors trusted identity adapter
+   * @param holds required signed-hold orchestration
    */
   public ReservationController(
-      ReservationService service, BookingQueries queries, ActorResolver actors) {
+      ReservationService service,
+      BookingQueries queries,
+      ActorResolver actors,
+      io.github.gbalazsfalvi.slotkeeper.admission.HoldCreation holds) {
     this.service = service;
     this.queries = queries;
     this.actors = actors;
+    this.holds = holds;
   }
 
   /**
@@ -60,7 +66,7 @@ public final class ReservationController {
     if (input.roomId() == null || input.startAt() == null)
       throw new RuleViolation(ProblemCode.VALIDATION_ERROR);
     ReservationView view =
-        service.createHold(actors.require(auth), workspace, input.roomId(), input.startAt(), key);
+        holds.create(actors.require(auth), workspace, input.roomId(), input.startAt(), key);
     return ResponseEntity.status(view.replayed() ? 200 : 201).body(view);
   }
 

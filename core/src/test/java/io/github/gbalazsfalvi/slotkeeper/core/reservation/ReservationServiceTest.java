@@ -22,6 +22,85 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 class ReservationServiceTest {
+  @Test
+  void grantExpiryIsCheckedAfterTheSlotLockAndLeavesNoEffect() {
+    var grant =
+        new io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit(
+            "urn:test",
+            "test-key",
+            "ABEiM0RVZneImaq7zN3u_w",
+            io.github.gbalazsfalvi.slotkeeper.core.admission.HoldIntent.of(
+                actor, WS, ROOM, START, KEY),
+            NOW.getEpochSecond(),
+            NOW.getEpochSecond() + 30);
+    when(tx.lockSlot(WS, ROOM, START))
+        .thenAnswer(
+            call -> {
+              when(tx.now()).thenReturn(NOW.plusSeconds(30));
+              return new SlotSnapshot(SLOT, room, START, null);
+            });
+    assertEquals(
+        ProblemCode.ADMISSION_EXPIRED,
+        assertThrows(
+                RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY, grant))
+            .code());
+    verify(tx, never()).save(any());
+    verify(tx, never()).append(any());
+  }
+
+  @Test
+  void freshWriteWithoutVerifiedAuthorityFailsClosed() {
+    assertEquals(
+        ProblemCode.ADMISSION_REJECTED,
+        assertThrows(
+                RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY, null))
+            .code());
+    verify(tx, never()).save(any());
+  }
+
+  @Test
+  void revokedMembershipAfterAWaitCannotCreateAHold() {
+    var membership = new Membership(WS, USER, WorkspaceRole.MEMBER, ZONE);
+    when(tx.membership(WS, USER)).thenReturn(Optional.of(membership)).thenReturn(Optional.empty());
+    var grant =
+        new io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit(
+            "urn:test",
+            "test-key",
+            "ABEiM0RVZneImaq7zN3u_w",
+            io.github.gbalazsfalvi.slotkeeper.core.admission.HoldIntent.of(
+                actor, WS, ROOM, START, KEY),
+            NOW.getEpochSecond(),
+            NOW.getEpochSecond() + 30);
+    assertEquals(
+        ProblemCode.NOT_FOUND,
+        assertThrows(
+                RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY, grant))
+            .code());
+    verify(tx, never()).save(any());
+  }
+
+  @Test
+  void readOnlyReceiptLookupReauthorizesAndDoesNotCreateEmptyRetryRows() {
+    var original = held(USER, NOW.minusSeconds(1));
+    owned(original, original);
+    var scope = new IdempotencyScope(WS, USER, IdempotencyScope.Operation.CREATE_HOLD, KEY);
+    when(tx.findIdempotency(scope))
+        .thenReturn(
+            Optional.of(
+                new IdempotencyEntry(
+                    UUID.randomUUID(),
+                    scope,
+                    RequestFingerprint.hold(WS, USER, ROOM, START),
+                    original.id())));
+    assertTrue(service.findHoldReplay(actor, WS, ROOM, START, KEY).orElseThrow().replayed());
+    verify(tx, never()).lockIdempotency(any(), anyString());
+    when(tx.membership(WS, USER)).thenReturn(Optional.empty());
+    assertEquals(
+        ProblemCode.NOT_FOUND,
+        assertThrows(RuleViolation.class, () -> service.findHoldReplay(actor, WS, ROOM, START, KEY))
+            .code());
+  }
+
   private static final UUID WS = UUID.fromString("00000000-0000-0000-0000-000000000001");
   private static final UUID USER = UUID.fromString("00000000-0000-0000-0000-000000000002");
   private static final UUID ROOM = UUID.fromString("00000000-0000-0000-0000-000000000003");
@@ -73,7 +152,8 @@ class ReservationServiceTest {
 
   @Test
   void createsOneOwnedEffectUsingTimeReadAfterLocks() {
-    ReservationView result = service.createHold(actor, WS, ROOM, START, KEY);
+    ReservationView result =
+        service.createHold(actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY));
     assertEquals(USER, result.ownerId());
     assertEquals(WS, result.workspaceId());
     assertEquals(ReservationStatus.HELD, result.status());
@@ -94,7 +174,11 @@ class ReservationServiceTest {
     when(tx.membership(WS, USER)).thenReturn(Optional.empty());
     assertEquals(
         ProblemCode.NOT_FOUND,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).lockIdempotency(any(), anyString());
     verify(tx, never()).save(any());
@@ -105,7 +189,11 @@ class ReservationServiceTest {
     when(tx.room(WS, ROOM)).thenReturn(Optional.empty());
     assertEquals(
         ProblemCode.NOT_FOUND,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).lockIdempotency(any(), anyString());
   }
@@ -125,7 +213,8 @@ class ReservationServiceTest {
         .lockIdempotency(any(), anyString());
     when(tx.ownedReservation(WS, original.id(), USER)).thenReturn(Optional.of(original));
     when(tx.activeHolds(WS, USER, NOW)).thenReturn(2);
-    ReservationView result = service.createHold(actor, WS, ROOM, START, KEY);
+    ReservationView result =
+        service.createHold(actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY));
     assertEquals(original.id(), result.id());
     assertTrue(result.replayed());
     verify(tx, never()).lockActor(any(), any());
@@ -142,7 +231,11 @@ class ReservationServiceTest {
         .lockIdempotency(any(), anyString());
     assertEquals(
         ProblemCode.IDEMPOTENCY_CONFLICT,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).lockActor(any(), any());
     verify(tx, never()).save(any());
@@ -155,7 +248,11 @@ class ReservationServiceTest {
     when(tx.lockReservation(WS, other.id(), OTHER)).thenReturn(other);
     assertEquals(
         ProblemCode.SLOT_UNAVAILABLE,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).save(any());
     verify(tx, never()).assignSlot(any(), any(), any());
@@ -166,7 +263,8 @@ class ReservationServiceTest {
     Reservation expired = held(OTHER, NOW.minusSeconds(200));
     when(tx.lockSlot(WS, ROOM, START)).thenReturn(new SlotSnapshot(SLOT, room, START, expired));
     when(tx.lockReservation(WS, expired.id(), OTHER)).thenReturn(expired);
-    ReservationView replacement = service.createHold(actor, WS, ROOM, START, KEY);
+    ReservationView replacement =
+        service.createHold(actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY));
     verify(tx).releaseSlot(WS, SLOT, expired.id());
     verify(tx).assignSlot(WS, SLOT, replacement.id());
     ArgumentCaptor<Reservation> saved = ArgumentCaptor.forClass(Reservation.class);
@@ -180,7 +278,11 @@ class ReservationServiceTest {
     when(tx.activeHolds(WS, USER, NOW)).thenReturn(2);
     assertEquals(
         ProblemCode.QUOTA_EXCEEDED,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).save(any());
   }
@@ -326,7 +428,11 @@ class ReservationServiceTest {
     when(tx.lockSlot(WS, ROOM, START)).thenReturn(new SlotSnapshot(SLOT, disabled, START, null));
     assertEquals(
         ProblemCode.INVALID_STATE,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).save(any());
   }
@@ -336,7 +442,7 @@ class ReservationServiceTest {
     Reservation expired = held(OTHER, NOW.minusSeconds(200)).expire(NOW);
     when(tx.lockSlot(WS, ROOM, START)).thenReturn(new SlotSnapshot(SLOT, room, START, expired));
     when(tx.lockReservation(WS, expired.id(), OTHER)).thenReturn(expired);
-    service.createHold(actor, WS, ROOM, START, KEY);
+    service.createHold(actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY));
     verify(tx, times(1)).save(any());
     verify(tx, times(1)).append(any());
     verify(tx).releaseSlot(WS, SLOT, expired.id());
@@ -349,13 +455,21 @@ class ReservationServiceTest {
             Optional.of(new Membership(UUID.randomUUID(), USER, WorkspaceRole.MEMBER, ZONE)));
     assertEquals(
         ProblemCode.NOT_FOUND,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     when(tx.membership(WS, USER))
         .thenReturn(Optional.of(new Membership(WS, OTHER, WorkspaceRole.MEMBER, ZONE)));
     assertEquals(
         ProblemCode.NOT_FOUND,
-        assertThrows(RuleViolation.class, () -> service.createHold(actor, WS, ROOM, START, KEY))
+        assertThrows(
+                RuleViolation.class,
+                () ->
+                    service.createHold(
+                        actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)))
             .code());
     verify(tx, never()).save(any());
   }
@@ -370,7 +484,22 @@ class ReservationServiceTest {
         .when(tx)
         .lockIdempotency(any(), anyString());
     assertThrows(
-        IllegalStateException.class, () -> service.createHold(actor, WS, ROOM, START, KEY));
+        IllegalStateException.class,
+        () ->
+            service.createHold(
+                actor, WS, ROOM, START, KEY, fixturePermit(actor, WS, ROOM, START, KEY)));
     verify(tx, never()).save(any());
+  }
+
+  private io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit fixturePermit(
+      Actor subject, UUID workspace, UUID selected, Instant start, String key) {
+    return new io.github.gbalazsfalvi.slotkeeper.core.admission.HoldPermit(
+        "urn:test",
+        "test-key",
+        "ABEiM0RVZneImaq7zN3u_w",
+        io.github.gbalazsfalvi.slotkeeper.core.admission.HoldIntent.of(
+            subject, workspace, selected, start, key),
+        NOW.getEpochSecond(),
+        NOW.getEpochSecond() + 30);
   }
 }

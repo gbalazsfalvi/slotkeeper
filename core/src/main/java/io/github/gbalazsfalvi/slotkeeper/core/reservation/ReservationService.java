@@ -2,10 +2,12 @@ package io.github.gbalazsfalvi.slotkeeper.core.reservation;
 
 import io.github.gbalazsfalvi.slotkeeper.core.ProblemCode;
 import io.github.gbalazsfalvi.slotkeeper.core.RuleViolation;
+import io.github.gbalazsfalvi.slotkeeper.core.admission.*;
 import io.github.gbalazsfalvi.slotkeeper.core.identity.Actor;
 import io.github.gbalazsfalvi.slotkeeper.core.workspace.Membership;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Coordinates scoped decisions while the transaction adapter owns atomicity and durable locks. */
@@ -32,11 +34,17 @@ public final class ReservationService {
    * @param roomId selected room
    * @param startAt exact slot start
    * @param idempotencyKey bounded retry identity
+   * @param permit signature-verified fresh authority; not consulted for an exact committed replay
    * @return the committed hold or existing authorized resource
    * @throws RuleViolation for scope, input, state or allowance failure
    */
   public ReservationView createHold(
-      Actor actor, UUID workspaceId, UUID roomId, Instant startAt, String idempotencyKey) {
+      Actor actor,
+      UUID workspaceId,
+      UUID roomId,
+      Instant startAt,
+      String idempotencyKey,
+      HoldPermit permit) {
     return unit.execute(
         tx -> {
           Membership membership = member(tx, actor, workspaceId);
@@ -56,6 +64,8 @@ public final class ReservationService {
             Reservation existing = owned(tx, actor, workspaceId, entry.reservationId());
             return ReservationView.of(existing, tx.now(), true);
           }
+          if (permit == null) throw new RuleViolation(ProblemCode.ADMISSION_REJECTED);
+          permit.requireMatches(HoldIntent.of(actor, workspaceId, roomId, startAt, idempotencyKey));
           tx.lockActor(workspaceId, actor.userId());
           SlotSnapshot initial = tx.lockSlot(workspaceId, roomId, startAt);
           Reservation assignment =
@@ -68,6 +78,8 @@ public final class ReservationService {
           // Time is deliberately obtained after every relevant row lock, including an old
           // assignment.
           Instant now = tx.now();
+          membership = member(tx, actor, workspaceId);
+          permit.requireLiveAt(now);
           policy.requireCanHold(
               tx.activeHolds(workspaceId, actor.userId(), now),
               tx.confirmations(
@@ -93,7 +105,52 @@ public final class ReservationService {
           tx.assignSlot(workspaceId, slot.id(), reservation.id());
           tx.completeIdempotency(entry, reservation.id());
           event(tx, reservation, BookingEvent.Kind.HOLD_CREATED, now);
+          tx.redeemHoldPermit(permit, reservation.id(), now);
           return ReservationView.of(reservation, now, false);
+        });
+  }
+
+  /**
+   * Authorizes a hold intent and recovers only an exact already committed receipt. Fresh requests
+   * return empty without consuming quota or creating a retry identity.
+   *
+   * @param actor current trusted subject
+   * @param workspaceId requested scope
+   * @param roomId selected room
+   * @param startAt exact normalized start
+   * @param key validated retry key
+   * @return current owned view for a matching committed receipt
+   */
+  public Optional<ReservationView> findHoldReplay(
+      Actor actor, UUID workspaceId, UUID roomId, Instant startAt, String key) {
+    return unit.execute(
+        tx -> {
+          member(tx, actor, workspaceId);
+          tx.room(workspaceId, roomId)
+              .filter(room -> room.workspaceId().equals(workspaceId) && room.id().equals(roomId))
+              .orElseThrow(() -> new RuleViolation(ProblemCode.NOT_FOUND));
+          HoldIntent.of(actor, workspaceId, roomId, startAt, key);
+          var scope =
+              new IdempotencyScope(
+                  workspaceId, actor.userId(), IdempotencyScope.Operation.CREATE_HOLD, key);
+          return tx.findIdempotency(scope)
+              .flatMap(
+                  entry -> {
+                    if (!entry.scope().equals(scope))
+                      throw new IllegalStateException("Retry scope is inconsistent.");
+                    if (!entry
+                        .fingerprint()
+                        .equals(
+                            RequestFingerprint.hold(workspaceId, actor.userId(), roomId, startAt)))
+                      throw new RuleViolation(ProblemCode.IDEMPOTENCY_CONFLICT);
+                    return entry.reservationId() == null
+                        ? Optional.empty()
+                        : Optional.of(
+                            ReservationView.of(
+                                owned(tx, actor, workspaceId, entry.reservationId()),
+                                tx.now(),
+                                true));
+                  });
         });
   }
 

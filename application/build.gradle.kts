@@ -4,6 +4,7 @@ description = "Hardened reservation API, PostgreSQL adapters, sessions and packa
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":admission-protocol"))
     implementation(platform(libs.spring.boot.bom))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -27,6 +28,7 @@ springBoot { mainClass.set("io.github.gbalazsfalvi.slotkeeper.SlotkeeperApplicat
 
 tasks.named<Test>("test") { useJUnitPlatform { excludeTags("docker") } }
 val integrationTest by tasks.registering(Test::class) {
+    dependsOn(":issuer:bootJar")
     group = "verification"
     description = "Exercises actual PostgreSQL, real HTTP, and independent process contention."
     testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -35,6 +37,7 @@ val integrationTest by tasks.registering(Test::class) {
     shouldRunAfter(tasks.named("test"))
     maxHeapSize = "1024m"
     systemProperty("slotkeeper.test.classpath", sourceSets.test.get().runtimeClasspath.asPath)
+    systemProperty("slotkeeper.test.issuerJar", rootProject.layout.projectDirectory.file("issuer/build/libs/issuer-0.1.0.jar").asFile.absolutePath)
     // Real database/process evidence must be observed afresh, never restored from a task cache.
     outputs.upToDateWhen { false }
     outputs.cacheIf("Always observe PostgreSQL and independent worker processes") { false }

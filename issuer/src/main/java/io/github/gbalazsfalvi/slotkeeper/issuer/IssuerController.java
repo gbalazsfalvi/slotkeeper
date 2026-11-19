@@ -54,6 +54,7 @@ public final class IssuerController {
   public ResponseEntity<Map<String, Object>> failure(Exception failure) {
     if (failure instanceof ApprovalLimit limit)
       return ResponseEntity.status(429)
+          .contentType(MediaType.APPLICATION_PROBLEM_JSON)
           .header("Retry-After", Integer.toString(limit.retryAfter()))
           .cacheControl(CacheControl.noStore())
           .body(Map.of("code", "ADMISSION_LIMITED", "retryAfter", limit.retryAfter()));
@@ -74,6 +75,7 @@ public final class IssuerController {
           default -> 503;
         };
     return ResponseEntity.status(status)
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
         .cacheControl(CacheControl.noStore())
         .body(Map.of("code", code.name()));
   }
