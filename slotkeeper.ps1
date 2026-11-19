@@ -254,7 +254,8 @@ function Build-Product {
 
 function Invoke-PqcRehearsal {
     Invoke-Checked (Join-Path $projectRoot 'gradlew.bat') @('--console=plain','--no-parallel','--max-workers=1','--dependency-verification=strict',':measurement:installDist')
-    Invoke-Checked (Join-Path $projectRoot 'measurement/build/install/measurement/bin/measurement.bat') @('security',$projectRoot)
+    # A wildcard classpath avoids CMD's 8 KiB generated-start-script limit on deep Windows paths.
+    Invoke-Checked (Join-Path $env:JAVA_HOME 'bin/java') @('-cp',(Join-Path $projectRoot 'measurement/build/install/measurement/lib/*'),'io.github.gbalazsfalvi.slotkeeper.measurement.MeasurementCli','security',$projectRoot)
 }
 
 function Verify-Product {
