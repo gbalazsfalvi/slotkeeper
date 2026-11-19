@@ -15,7 +15,7 @@ while (($#)); do
   esac
 done
 [[ "$REQUESTED_HTTP_PORT" =~ ^[0-9]{4,5}$ && "$REQUESTED_DATABASE_PORT" =~ ^[0-9]{4,5}$ ]] || { echo 'Invalid loopback port.' >&2; exit 2; }
-case "$ACTION" in up|verify|rehearse|down|status) ;; *) echo 'Use up, verify, rehearse, down or status.' >&2; exit 2 ;; esac
+case "$ACTION" in up|verify|rehearse|pqc-rehearse|down|status) ;; *) echo 'Use up, verify, pqc-rehearse (or rehearse), down or status.' >&2; exit 2 ;; esac
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) exec pwsh -NoProfile -File "$ROOT/slotkeeper.ps1" "$ACTION" "${PS_PORT_ARGUMENTS[@]}" ;;
 esac
@@ -192,6 +192,12 @@ assert_local_docker
 if [[ ( "$ACTION" == status || "$ACTION" == down ) && ! -f "$ENVIRONMENT" ]]; then
   echo 'No private runtime configuration exists; existing resources are preserved.'; exit 0
 fi
+if [[ "$ACTION" == rehearse || "$ACTION" == pqc-rehearse ]]; then
+  toolchains
+  ./gradlew --console=plain --no-parallel --max-workers=1 --dependency-verification=strict :measurement:installDist
+  measurement/build/install/measurement/bin/measurement security "$ROOT"
+  exit $?
+fi
 if [[ "$ACTION" == verify ]]; then toolchains; verify_product; echo 'Locked local verification passed.'; exit 0; fi
 configuration
 assert_owned
@@ -203,32 +209,6 @@ case "$ACTION" in
     compose up --detach --build --wait --wait-timeout 150 app
     wait_instance "$SLOTKEEPER_HTTP_PORT" "$SLOTKEEPER_APP_INSTANCE_ID"
     echo "Slotkeeper is ready: http://127.0.0.1:$SLOTKEEPER_HTTP_PORT"
-    ;;
-  rehearse)
-    toolchains; verify_product; ensure_material
-    cleanup_secondary() {
-      local primary_status=$? cleanup_status=0
-      trap - EXIT
-      if assert_owned; then compose --profile rehearsal stop app2 training || cleanup_status=$?; else cleanup_status=$?; fi
-      if ((primary_status!=0)); then exit "$primary_status"; fi
-      exit "$cleanup_status"
-    }
-    trap cleanup_secondary EXIT
-    compose --profile rehearsal stop app app2 issuer
-    compose --profile rehearsal up --detach --build --wait --wait-timeout 150 app app2 training
-    wait_instance "$SLOTKEEPER_HTTP_PORT" "$SLOTKEEPER_APP_INSTANCE_ID"
-    wait_instance "$SLOTKEEPER_APP2_PORT" "$SLOTKEEPER_APP2_INSTANCE_ID"
-    wait_instance "$SLOTKEEPER_TRAINING_PORT" "$SLOTKEEPER_TRAINING_INSTANCE_ID" 'Slotkeeper Teaching Target'
-    output="$ROOT/artifacts/rehearsal/$(date -u +%Y%m%dT%H%M%SZ)"
-    SLOTKEEPER_PROBE_DB_PASSWORD="$SLOTKEEPER_APP_PASSWORD" \
-      verification/build/install/verification/bin/verification \
-      --app http://127.0.0.1:4190 --app-instance "$SLOTKEEPER_APP_INSTANCE_ID" \
-      --app2 http://127.0.0.1:4192 --app2-instance "$SLOTKEEPER_APP2_INSTANCE_ID" \
-      --training http://127.0.0.1:4193 --training-instance "$SLOTKEEPER_TRAINING_INSTANCE_ID" \
-      --output "$output" --revision "$SLOTKEEPER_REVISION" \
-      --contention-evidence "$SLOTKEEPER_CONTENTION_OUTPUT" \
-      --database-url 'jdbc:postgresql://127.0.0.1:55419/slotkeeper?currentSchema=slotkeeper'
-    echo "Observed rehearsal evidence: $output"
     ;;
   down) compose --profile rehearsal down; echo 'Owned containers stopped; the local database volume is retained.' ;;
   status) compose --profile rehearsal ps --all ;;

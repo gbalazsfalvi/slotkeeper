@@ -15,21 +15,27 @@ final class TestIssuer implements AutoCloseable {
   final String password = "synthetic-http-fixture-store";
   final String jdbc;
   final int port;
+  final String keyId;
   Process process;
 
-  private TestIssuer(Path material, String jdbc, int port) {
+  private TestIssuer(Path material, String jdbc, int port, String keyId) {
     this.material = material;
     this.jdbc = jdbc;
     this.port = port;
+    this.keyId = keyId;
   }
 
   static TestIssuer start(Path material, String jdbc) throws Exception {
+    return start(material, jdbc, "local-ml65-v1");
+  }
+
+  static TestIssuer start(Path material, String jdbc, String keyId) throws Exception {
     LocalMaterial.initialize(material, "synthetic-http-fixture-store".toCharArray());
     int port;
     try (var socket = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
       port = socket.getLocalPort();
     }
-    var issuer = new TestIssuer(material, jdbc, port);
+    var issuer = new TestIssuer(material, jdbc, port, keyId);
     issuer.restart();
     return issuer;
   }
@@ -41,7 +47,8 @@ final class TestIssuer implements AutoCloseable {
             Path.of(System.getProperty("java.home"), "bin", "java").toString(),
             "-Xmx256m",
             "-jar",
-            System.getProperty("slotkeeper.test.issuerJar"));
+            System.getProperty("slotkeeper.test.issuerJar"),
+            "--slotkeeper.admission.key-id=" + keyId);
     builder
         .redirectErrorStream(true)
         .redirectOutput(material.resolve("process-private.log").toFile());
@@ -95,6 +102,7 @@ final class TestIssuer implements AutoCloseable {
   String[] receiverArguments(String identity) {
     return new String[] {
       "--slotkeeper.admission.endpoint=https://localhost:" + port + "/v1/hold-permits",
+      "--slotkeeper.admission.key-id=" + keyId,
       "--slotkeeper.admission.public-key=" + material.resolve(identity + "/signing.pub"),
       "--slotkeeper.admission.tls-identity=" + material.resolve(identity + "/identity.p12"),
       "--slotkeeper.admission.tls-trust=" + material.resolve(identity + "/trust.p12"),

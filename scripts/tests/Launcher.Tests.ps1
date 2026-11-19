@@ -47,6 +47,12 @@ function New-FixtureLauncher {
         $tree = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$tokens, [ref]$parseErrors)
         if ($parseErrors.Count -ne 0) { throw 'The launcher snapshot does not parse.' }
         $replacements = @{
+            'Invoke-PqcRehearsal' = @'
+function Invoke-PqcRehearsal {
+    $global:LauncherPqcCalled = $true
+    if ($global:LauncherProbeCase -like '*failure*') { throw 'Synthetic PQC evidence failure (exit 73).' }
+}
+'@
             'Assert-Toolchains' = 'function Assert-Toolchains {}'
             'Build-Product' = 'function Build-Product {}'
             'Ensure-PqcMaterial' = 'function Ensure-PqcMaterial { param([hashtable]$Configuration) }'
@@ -85,6 +91,7 @@ function Invoke-FixtureProbe {
     $global:LauncherProbeCalls = [Collections.Generic.List[object]]::new()
     $global:LauncherUnexpectedDockerCalls = [Collections.Generic.List[string]]::new()
     $global:LauncherProbeCase = $Case
+    $global:LauncherPqcCalled = $false
     $global:LASTEXITCODE = 0
 
     # No installed executable can be found if the command mock stops resolving.
@@ -199,7 +206,7 @@ function Invoke-FixtureProbe {
         throw 'Unexpected mocked Docker command; no real command was invoked.'
     }
 
-    $action = if ($Case -eq 'issuer-startup') { 'up' } elseif ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
+    $action = if ($Case -eq 'pqc-alias') { 'rehearse' } elseif ($Case -like 'pqc-*') { 'pqc-rehearse' } elseif ($Case -eq 'issuer-startup') { 'up' } elseif ($Case -like '*partial-up*' -or $Case -like '*readiness*') { 'rehearse' }
         elseif ($Case -eq 'inherited-status') { 'status' } else { 'down' }
     $threw = $false
     $failureMessage = ''
@@ -215,6 +222,7 @@ function Invoke-FixtureProbe {
     $composeCalls = @($global:LauncherProbeCalls | Where-Object { $_.Kind -eq 'compose' })
     $mutationCalls = @($composeCalls | Where-Object { $_.Operation -notin @('config', 'ps') })
     $result = [ordered]@{
+        PqcCalled = $global:LauncherPqcCalled
         Case = $Case
         Threw = $threw
         FailureMessage = $failureMessage
@@ -252,14 +260,14 @@ $cases = @(
     'inherited-status', 'inherited-down',
     'unlabeled-volume', 'unlabeled-private-network', 'unlabeled-teaching-network',
     'foreign-container', 'remote-context', 'remote-host', 'remote-npipe-unc', 'remote-tcp-userinfo',
-    'partial-up', 'readiness', 'partial-up-cleanup-fails', 'readiness-cleanup-fails', 'issuer-startup'
+    'pqc-success', 'pqc-failure', 'pqc-alias', 'issuer-startup'
 )
 $results = [Collections.Generic.List[object]]::new()
 foreach ($case in $cases) {
     $fixture = Join-Path $runRoot $case
     $fixtureRuntime = Join-Path $fixture '.local/runtime'
     [IO.Directory]::CreateDirectory($fixtureRuntime) | Out-Null
-    $rehearsal = $case -like '*partial-up*' -or $case -like '*readiness*' -or $case -eq 'issuer-startup'
+    $rehearsal = $case -like '*partial-up*' -or $case -like '*readiness*' -or $case -eq 'issuer-startup' -or $case -like 'pqc-*'
     New-FixtureLauncher $snapshot (Join-Path $fixture 'slotkeeper.ps1') $rehearsal
     $lines = $configuration.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }
     [IO.File]::WriteAllText((Join-Path $fixtureRuntime 'compose.env'), ($lines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
@@ -299,6 +307,13 @@ networks:
                 Assert-Test ($observed.FailureMessage -match 'local Docker endpoint') 'The remote target was not refused at the endpoint boundary.'
                 Assert-Test ($observed.ComposeCount -eq 0) 'A remote target reached Compose before rejection.'
             }
+        } elseif ($case -like 'pqc-*') {
+            Assert-Test $observed.PqcCalled 'The PQC command did not reach the evidence pipeline.'
+            Assert-Test ($observed.MutationCount -eq 0) 'The isolated pipeline mutated the existing Compose runtime.'
+            if ($case -eq 'pqc-failure') {
+                Assert-Test $observed.Threw 'Failed evidence was silently accepted.'
+                Assert-Test ($observed.FailureMessage -like '*exit 73*') 'Failed evidence lost its original status.'
+            } else { Assert-Test (-not $observed.Threw) 'A successful evidence pipeline was unexpectedly refused.' }
         } elseif ($case -eq 'issuer-startup') {
             Assert-Test $observed.UpAttempted 'Issuer startup was never attempted.'
             Assert-Test $observed.Threw 'Issuer startup failure was silently accepted.'

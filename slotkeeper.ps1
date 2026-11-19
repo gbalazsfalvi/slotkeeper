@@ -9,7 +9,7 @@ public publication or volume deletion is performed. Failed verification is never
 #>
 param(
     [Parameter(Position=0)]
-    [ValidateSet('up','verify','rehearse','down','status')]
+    [ValidateSet('up','verify','rehearse','pqc-rehearse','down','status')]
     [string]$Action = 'up',
     [ValidateRange(1024,65530)][int]$Port = 4190,
     [ValidateRange(1024,65535)][int]$DatabasePort = 55419
@@ -252,6 +252,11 @@ function Build-Product {
     Invoke-Checked (Join-Path $projectRoot 'gradlew.bat') @('--console=plain','--no-daemon','--no-parallel','--max-workers=1','--dependency-verification=strict',':application:bootJar',':issuer:bootJar',':admission-protocol:installDist',':verification:installDist',':training-target:installDist')
 }
 
+function Invoke-PqcRehearsal {
+    Invoke-Checked (Join-Path $projectRoot 'gradlew.bat') @('--console=plain','--no-parallel','--max-workers=1','--dependency-verification=strict',':measurement:installDist')
+    Invoke-Checked (Join-Path $projectRoot 'measurement/build/install/measurement/bin/measurement.bat') @('security',$projectRoot)
+}
+
 function Verify-Product {
     if ($Action -eq 'rehearse') {
         $changes = @(& git -C $projectRoot status --porcelain --untracked-files=normal)
@@ -291,6 +296,7 @@ try {
         Write-Host 'This checkout has no private local runtime configuration. Existing resources are preserved.'
         return
     }
+    if ($Action -in @('rehearse','pqc-rehearse')) { Assert-Toolchains; Invoke-PqcRehearsal; return }
     if ($Action -eq 'verify') { Assert-Toolchains; Verify-Product; Write-Host 'Locked local verification passed.'; return }
     $configuration = Read-LocalConfiguration
     Assert-OwnedResources $configuration
@@ -303,34 +309,6 @@ try {
             Invoke-Compose @('up','--detach','--build','--wait','--wait-timeout','150','app')
             Wait-OwnedInstance ([int]$configuration.SLOTKEEPER_HTTP_PORT) $configuration.SLOTKEEPER_APP_INSTANCE_ID
             Write-Host "Slotkeeper is ready: http://127.0.0.1:$($configuration.SLOTKEEPER_HTTP_PORT)"
-        }
-        'rehearse' {
-            Assert-Toolchains; Verify-Product
-            Ensure-PqcMaterial $configuration
-            $primaryFailure = $null
-            try {
-                Invoke-Compose @('--profile','rehearsal','stop','app','app2','issuer')
-                Invoke-Compose @('--profile','rehearsal','up','--detach','--build','--wait','--wait-timeout','150','app','app2','training')
-                Wait-OwnedInstance ([int]$configuration.SLOTKEEPER_HTTP_PORT) $configuration.SLOTKEEPER_APP_INSTANCE_ID
-                Wait-OwnedInstance ([int]$configuration.SLOTKEEPER_APP2_PORT) $configuration.SLOTKEEPER_APP2_INSTANCE_ID
-                Wait-OwnedInstance ([int]$configuration.SLOTKEEPER_TRAINING_PORT) $configuration.SLOTKEEPER_TRAINING_INSTANCE_ID 'Slotkeeper Teaching Target'
-                $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
-                $output = Join-Path $projectRoot "artifacts/rehearsal/$stamp"
-                $runner = Join-Path $projectRoot 'verification/build/install/verification/bin/verification.bat'
-                $env:SLOTKEEPER_PROBE_DB_PASSWORD = $configuration.SLOTKEEPER_APP_PASSWORD
-                Invoke-Checked $runner @('--app','http://127.0.0.1:4190','--app-instance',$configuration.SLOTKEEPER_APP_INSTANCE_ID,'--app2','http://127.0.0.1:4192','--app2-instance',$configuration.SLOTKEEPER_APP2_INSTANCE_ID,'--training','http://127.0.0.1:4193','--training-instance',$configuration.SLOTKEEPER_TRAINING_INSTANCE_ID,'--output',$output,'--revision',$env:SLOTKEEPER_REVISION,'--contention-evidence',$env:SLOTKEEPER_CONTENTION_OUTPUT,'--database-url','jdbc:postgresql://127.0.0.1:55419/slotkeeper?currentSchema=slotkeeper')
-            } catch { $primaryFailure = $_ }
-            finally {
-                try {
-                    Assert-OwnedResources $configuration
-                    Invoke-Compose @('--profile','rehearsal','stop','app2','training')
-                } catch {
-                    if ($null -eq $primaryFailure) { $primaryFailure = $_ }
-                    else { Write-Warning 'Secondary cleanup also failed. Inspect owned app2/training resources before another run.' }
-                }
-            }
-            if ($null -ne $primaryFailure) { throw $primaryFailure }
-            Write-Host "Observed rehearsal evidence: $output"
         }
         'down' { Invoke-Compose @('--profile','rehearsal','down'); Write-Host 'Owned Slotkeeper containers stopped; the local database volume is retained.' }
         'status' { Invoke-Compose @('--profile','rehearsal','ps','--all') }

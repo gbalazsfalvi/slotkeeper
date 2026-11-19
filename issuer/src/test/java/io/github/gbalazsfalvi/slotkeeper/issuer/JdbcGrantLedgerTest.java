@@ -18,6 +18,87 @@ import org.testcontainers.utility.DockerImageName;
 /** Actual PostgreSQL serializes issuance and persists debits before any signer can fail. */
 class JdbcGrantLedgerTest {
   @Test
+  void concurrentRenewalAndSigningFailureKeepOneNonceAndOneCharge() throws Exception {
+    var original = grant("renewal-signing-race");
+    advance(31);
+    var primitive = new io.github.gbalazsfalvi.slotkeeper.permit.MlDsa65Signatures();
+    var keys = primitive.generateKeyPair();
+    var codec =
+        new io.github.gbalazsfalvi.slotkeeper.permit.PermitCodec(
+            primitive, "urn:slotkeeper:issuer:test", "urn:slotkeeper:booking:test");
+    var failing =
+        new io.github.gbalazsfalvi.slotkeeper.permit.PermitSignatures() {
+          @Override
+          public String algorithm() {
+            return "ML-DSA-65";
+          }
+
+          @Override
+          public int signatureBytes() {
+            return 3309;
+          }
+
+          @Override
+          public byte[] sign(byte[] message, java.security.PrivateKey key)
+              throws java.security.GeneralSecurityException {
+            throw new java.security.SignatureException("Synthetic fixed signer failure.");
+          }
+
+          @Override
+          public boolean verify(byte[] message, byte[] value, java.security.PublicKey key)
+              throws java.security.GeneralSecurityException {
+            return primitive.verify(message, value, key);
+          }
+        };
+    var broken =
+        new GrantIssuer(
+            ledger,
+            new io.github.gbalazsfalvi.slotkeeper.permit.PermitCodec(
+                failing, "urn:slotkeeper:issuer:test", "urn:slotkeeper:booking:test"),
+            "test-key",
+            keys.getPrivate(),
+            new io.github.gbalazsfalvi.slotkeeper.permit.WorkspaceCapacity(
+                Set.of(workspace, UUID.randomUUID())));
+    var healthy =
+        new GrantIssuer(
+            ledger,
+            codec,
+            "test-key",
+            keys.getPrivate(),
+            new io.github.gbalazsfalvi.slotkeeper.permit.WorkspaceCapacity(
+                Set.of(workspace, UUID.randomUUID())));
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      var barrier = new CyclicBarrier(2);
+      var failed =
+          pool.submit(
+              () -> {
+                barrier.await();
+                return assertThrows(
+                        RuleViolation.class,
+                        () -> broken.issue(new GrantRequest(intent("renewal-signing-race"), true)))
+                    .code();
+              });
+      var recovered =
+          pool.submit(
+              () -> {
+                barrier.await();
+                return healthy.issue(new GrantRequest(intent("renewal-signing-race"), true));
+              });
+      assertEquals(ProblemCode.SERVICE_UNAVAILABLE, failed.get(8, TimeUnit.SECONDS));
+      var verified =
+          codec.verify(
+              recovered.get(8, TimeUnit.SECONDS),
+              intent("renewal-signing-race"),
+              Map.of("test-key", keys.getPublic()));
+      assertEquals(original.nonce(), verified.nonce());
+      assertTrue(verified.issuedAt() >= original.expiresAt());
+      assertEquals(1, admin.queryForObject("SELECT count(*) FROM admission_grants", Integer.class));
+      assertEquals(
+          1, admin.queryForObject("SELECT renewal_count FROM admission_grants", Integer.class));
+    }
+  }
+
+  @Test
   void retentionPreservesTheRenewalWindowAndPurgesOldChargesThroughABoundedCapability() {
     grant("retention-intent");
     advance(599);

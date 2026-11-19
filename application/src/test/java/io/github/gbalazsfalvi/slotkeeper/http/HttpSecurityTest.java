@@ -47,6 +47,71 @@ class HttpSecurityTest {
   private Browser browser;
 
   @Test
+  void aHistoricalV1ReceiptDoesNotRequireANewPermitOrAnotherEffect() throws Exception {
+    browser.login(origin, "alex");
+    var actor = new io.github.gbalazsfalvi.slotkeeper.core.identity.Actor(DemoSeed.id("alex"));
+    var start =
+        LocalDate.now(ZoneId.of("Europe/Budapest"))
+            .plusDays(1)
+            .atTime(10, 0)
+            .atZone(ZoneId.of("Europe/Budapest"))
+            .toInstant();
+    String key = "historical-v1-receipt";
+    var existing =
+        new io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork(owner)
+            .execute(
+                tx -> {
+                  var scope =
+                      new io.github.gbalazsfalvi.slotkeeper.core.reservation.IdempotencyScope(
+                          HARBOR,
+                          actor.userId(),
+                          io.github.gbalazsfalvi.slotkeeper.core.reservation.IdempotencyScope
+                              .Operation.CREATE_HOLD,
+                          key);
+                  var entry =
+                      tx.lockIdempotency(
+                          scope,
+                          io.github.gbalazsfalvi.slotkeeper.core.reservation.RequestFingerprint
+                              .hold(HARBOR, actor.userId(), OAK, start));
+                  tx.lockActor(HARBOR, actor.userId());
+                  var slot = tx.lockSlot(HARBOR, OAK, start);
+                  var now = tx.now();
+                  var held =
+                      io.github.gbalazsfalvi.slotkeeper.core.reservation.Reservation.hold(
+                          UUID.randomUUID(),
+                          HARBOR,
+                          OAK,
+                          actor.userId(),
+                          start,
+                          now,
+                          Duration.ofSeconds(120));
+                  tx.save(held);
+                  tx.assignSlot(HARBOR, slot.id(), held.id());
+                  tx.completeIdempotency(entry, held.id());
+                  tx.append(
+                      new io.github.gbalazsfalvi.slotkeeper.core.reservation.BookingEvent(
+                          UUID.randomUUID(),
+                          HARBOR,
+                          io.github.gbalazsfalvi.slotkeeper.core.reservation.BookingEvent.Kind
+                              .HOLD_CREATED,
+                          held.id(),
+                          actor.userId(),
+                          OAK,
+                          now));
+                  return held.id();
+                });
+    var replay =
+        browser.post(otherOrigin, "/api/workspaces/" + HARBOR + "/holds", holdBody(0), key, true);
+    assertEquals(200, replay.statusCode(), replay.body());
+    assertEquals(existing.toString(), JSON.readTree(replay.body()).path("id").asString());
+    assertEquals(0, sql.queryForObject("SELECT count(*) FROM admission_grants", Integer.class));
+    assertEquals(
+        0, sql.queryForObject("SELECT count(*) FROM admission_redemptions", Integer.class));
+    assertEquals(1, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+    assertEquals(1, sql.queryForObject("SELECT count(*) FROM booking_events", Integer.class));
+  }
+
+  @Test
   void cancellingDoesNotRefundSignedApprovalBudgetAcrossReceivers() throws Exception {
     browser.login(origin, "alex");
     String path = "/api/workspaces/" + HARBOR;

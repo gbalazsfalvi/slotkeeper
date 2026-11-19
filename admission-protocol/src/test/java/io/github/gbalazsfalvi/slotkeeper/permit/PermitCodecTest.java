@@ -15,6 +15,42 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Exercises actual signatures and strict parsing; no caller controls trust or the algorithm. */
 class PermitCodecTest {
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "iss",
+        "aud",
+        "profile",
+        "operation",
+        "iat-fraction",
+        "exp-string",
+        "extra-field",
+        "embedded-key"
+      })
+  void rejectsWrongClaimPolicyBeforeInvokingCryptography(String mutation) {
+    String[] parts = CODEC.sign(permit(), keys.getPrivate()).split("\\.");
+    var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+    var payload =
+        (tools.jackson.databind.node.ObjectNode)
+            mapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
+    switch (mutation) {
+      case "iss", "aud", "profile", "operation" -> payload.put(mutation, "wrong-policy");
+      case "iat-fraction" -> payload.put("iat", 1795089600.5);
+      case "exp-string" -> payload.put("exp", "1795089630");
+      case "extra-field" -> payload.put("unexpected", true);
+      case "embedded-key" -> payload.putObject("jwk").put("kty", "AKP");
+      default -> throw new AssertionError("Unknown fixture mutation.");
+    }
+    String invalid = parts[0] + "." + encode(mapper.writeValueAsBytes(payload)) + "." + parts[2];
+    var cheap = new PermitCodec(new VerificationMustNotRun(), ISSUER, AUDIENCE);
+    assertEquals(
+        ProblemCode.ADMISSION_REJECTED,
+        assertThrows(
+                RuleViolation.class,
+                () -> cheap.verify(invalid, INTENT, Map.of(KID, keys.getPublic())))
+            .code());
+  }
+
   private static final String ISSUER = "urn:slotkeeper:issuer:test";
   private static final String AUDIENCE = "urn:slotkeeper:booking:test";
   private static final String KID = "ml65-test-key";
