@@ -1,6 +1,6 @@
 # Slotkeeper v0.2 signed hold admission
 
-**Status** · The owner selected issuer-backed permits. This detailed contract and its defaults are proposed, pending owner approval, and unimplemented.
+**Status** · Approved for local implementation by the owner on 19 November 2026. Implementation and measurement evidence are tracked in the [execution plan](../plans/2026-11-19-slotkeeper-pqc-admission.md). No remote publication is authorized in this milestone.
 
 ## Scope and selected approach
 

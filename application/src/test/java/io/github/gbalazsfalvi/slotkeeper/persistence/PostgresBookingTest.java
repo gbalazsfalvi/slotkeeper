@@ -68,7 +68,8 @@ class PostgresBookingTest {
   void fixture() {
     sql = new JdbcTemplate(owner);
     sql.execute(
-        "TRUNCATE booking_events, idempotency_records, actor_booking_guards, reservations, slots, rooms, workspace_memberships, users, workspaces CASCADE");
+        "TRUNCATE booking_events, idempotency_records, actor_booking_guards, reservations, slots, rooms, workspace_memberships, users, workspaces, decision_clock CASCADE");
+    sql.update("INSERT INTO decision_clock(id,last_observed) VALUES(1,clock_timestamp())");
     DemoSeed.populate(owner);
     workspace = DemoSeed.id("harbor");
     room = DemoSeed.id("harbor-oak");
@@ -192,10 +193,17 @@ class PostgresBookingTest {
   @RepeatedTest(5)
   void aLockWaitMustNotFreezeTheConfirmationClock() throws Exception {
     ReservationView hold = service.createHold(alex, workspace, room, start, "lock-clock-hold");
-    // A privileged test fixture narrows the deadline; production always uses the declared 120s TTL.
+    // Advance only the isolated fixture's logical clock; never wait for or change a VM clock.
     sql.update(
-        "UPDATE reservations SET expires_at=greatest(clock_timestamp(),created_at)+interval '2 seconds' WHERE id=?",
+        "UPDATE reservations SET expires_at=greatest(clock_timestamp(),created_at)+interval '60 seconds' WHERE id=?",
         hold.id());
+    DriverManagerDataSource blockedSource =
+        new DriverManagerDataSource(
+            runtime.getUrl() + "&ApplicationName=slotkeeper-expiry-blocked",
+            runtime.getUsername(),
+            runtime.getPassword());
+    ReservationService waitingService =
+        new ReservationService(new JdbcBookingUnitOfWork(blockedSource), BookingPolicy.defaults());
     try (var blocker = owner.getConnection();
         var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
       blocker.setAutoCommit(false);
@@ -214,17 +222,28 @@ class PostgresBookingTest {
               () ->
                   assertThrows(
                       RuleViolation.class,
-                      () -> service.confirm(alex, workspace, hold.id(), "lock-clock-confirm")));
-      // Wait for the authoritative DB clock, not an assumed host/VM clock relationship.
-      Instant wallDeadline = Instant.now().plusSeconds(8);
-      while (Boolean.TRUE.equals(
+                      () ->
+                          waitingService.confirm(
+                              alex, workspace, hold.id(), "lock-clock-confirm")));
+      long waitDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(8);
+      while (!Boolean.TRUE.equals(
           sql.queryForObject(
-              "SELECT clock_timestamp()<expires_at FROM reservations WHERE id=?",
-              Boolean.class,
-              hold.id()))) {
-        assertTrue(Instant.now().isBefore(wallDeadline), "Database deadline did not advance.");
-        Thread.sleep(40);
+              "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name='slotkeeper-expiry-blocked' AND wait_event_type='Lock')",
+              Boolean.class))) {
+        assertFalse(result.isDone(), "Confirmation must reach the blocked SQL decision.");
+        assertTrue(System.nanoTime() < waitDeadline, "Confirmation never reached its SQL lock.");
+        Thread.sleep(20);
       }
+      // The waiter has already begun. A pre-lock timestamp would now be stale.
+      sql.update(
+          "UPDATE decision_clock SET last_observed=greatest(last_observed,(SELECT expires_at FROM reservations WHERE id=?)) WHERE id=1",
+          hold.id());
+      assertTrue(
+          sql.queryForObject(
+              "SELECT last_observed>=expires_at FROM decision_clock CROSS JOIN reservations WHERE reservations.id=?",
+              Boolean.class,
+              hold.id()),
+          "Expiry must already be a durable observation.");
       blocker.commit();
       RuleViolation observed = result.get(10, java.util.concurrent.TimeUnit.SECONDS);
       assertEquals(
