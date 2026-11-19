@@ -105,3 +105,12 @@ GET /actuator/health returns minimal health/readiness. GET /api/instance returns
 ## Synthetic local identity seed
 
 Development-only usernames: alex (Harbor member), morgan (Harbor admin), riley (Studio member), jordan (Studio admin and Harbor member). The local fixture password is Slotkeeper-Local-Only! for these synthetic accounts; it is not a production secret or an external-service credential. Membership is read from the database for each scope. Jordan's admin role in Studio does not grant admin access in Harbor. No real names/emails or external user records are imported.
+
+
+## Internal admission service
+
+The issuer is not a browser API. `POST /v1/hold-permits` accepts only a bounded typed `GrantRequest` over pinned mutual TLS from the two configured receiver identities. The fixed hold intent contains actor/workspace/room UUIDs, normalized start time and SHA-384 of the validated retry key. `allowRenewal` permits at most one renewal under the original immutable binding and charge window. There is no caller-selected algorithm, audience, action, issuer, key source or arbitrary metadata.
+
+A successful service response is a bounded ASCII compact JWS (`application/jose`). Policy problems use `application/problem+json`. Required caller pins are checked after the mTLS handshake. The independent health identity may call `GET /health` and cannot mint authority. No issuer port is published by the normal Compose runtime.
+
+The receiver treats missing/malformed/oversized authority, transport/ledger/clock failure and signature failure as closed failures; a browser cannot supply replacement authority to recover them. On an ambiguous result, retry the original typed hold/key so a committed authorized receipt can resolve the outcome. A retained receipt bypasses issuance, not current authentication, CSRF, raw admission, scope or ownership checks.

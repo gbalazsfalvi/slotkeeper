@@ -94,3 +94,12 @@ The browser remains a local HTTP session/CSRF application. The internal mTLS lin
 is classical TLS 1.3; the application permits use ML-DSA-65. See
 [the trust and replay contract](ADMISSION.md) for that distinction and the residual
 many-account/compromised-receiver risks.
+
+
+## Disposable evidence commands
+
+`pqc-rehearse` (also `rehearse`) runs fresh strict checks and exports the current signed-admission catalog. `pqc-measure` runs the frozen historical-baseline/four-signed-arm experiment. `pqc-browser` starts a fresh signed fixture for each desktop/mobile browser project, so one viewport cannot consume the other's nonrefundable allowance.
+
+These commands create their own loopback-only PostgreSQL fixture and independent Java processes. They do not reuse/reset the persistent Compose database or require stopping its normal product. Private synthetic sessions, keys, raw process logs and diagnostic data remain under `.local/`; public typed reports go to fresh `artifacts/` directories. Normal product launch and neither evidence command has a publication capability.
+
+The comparison's historical baseline binary is an explicit local prerequisite; a missing or different binary remains an error. See [the complete method](PQC_MEASUREMENTS.md). An interrupted run without a completed report remains incomplete. The frozen shared host/JVM constraints also mean a failed latency/headroom gate must not be presented as a passing production-capacity result.

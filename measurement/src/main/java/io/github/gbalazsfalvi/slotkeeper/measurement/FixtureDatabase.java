@@ -1,6 +1,7 @@
 package io.github.gbalazsfalvi.slotkeeper.measurement;
 
 import com.github.dockerjava.api.model.*;
+import com.zaxxer.hikari.HikariDataSource;
 import io.github.gbalazsfalvi.slotkeeper.persistence.*;
 import io.github.gbalazsfalvi.slotkeeper.security.SessionPrincipal;
 import java.io.*;
@@ -9,7 +10,6 @@ import java.time.*;
 import java.util.*;
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -23,6 +23,7 @@ final class FixtureDatabase implements AutoCloseable {
       ISSUER_PASSWORD = "synthetic-measurement-issuer-only";
   private final PostgreSQLContainer container;
   private final JdbcTemplate owner;
+  private final HikariDataSource ownerConnections;
   private final ComparisonArm arm;
   private final Instant start;
 
@@ -45,8 +46,17 @@ final class FixtureDatabase implements AutoCloseable {
                                 Ports.Binding.bindIpAndPort("127.0.0.1", 0),
                                 new ExposedPort(5432))));
     container.start();
-    var source =
-        new DriverManagerDataSource(jdbc(), container.getUsername(), container.getPassword());
+    ownerConnections = new HikariDataSource();
+    ownerConnections.setJdbcUrl(jdbc());
+    ownerConnections.setUsername(container.getUsername());
+    ownerConnections.setPassword(container.getPassword());
+    ownerConnections.setMaximumPoolSize(2);
+    ownerConnections.setMinimumIdle(1);
+    ownerConnections.setConnectionTimeout(3000);
+    ownerConnections.setValidationTimeout(1000);
+    // Setup is outside measured arrivals, but still needs bounded reusable transport resources.
+    // Per-statement new sockets can exhaust Windows endpoint reuse without stressing the product.
+    var source = ownerConnections;
     owner = new JdbcTemplate(source);
     try {
       owner.execute("CREATE ROLE slotkeeper_app LOGIN PASSWORD '" + APP_PASSWORD + "'");
@@ -63,6 +73,7 @@ final class FixtureDatabase implements AutoCloseable {
               .atZone(ZoneId.of("Europe/Budapest"))
               .toInstant();
     } catch (RuntimeException failure) {
+      ownerConnections.close();
       container.stop();
       throw failure;
     }
@@ -245,6 +256,7 @@ final class FixtureDatabase implements AutoCloseable {
 
   @Override
   public void close() {
+    ownerConnections.close();
     container.stop();
   }
 }

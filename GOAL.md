@@ -45,3 +45,8 @@ These are allocation targets in Europe/Budapest, not reported completion times.
 | 19:30–21:00 | Compose/two-process rehearsal, browser checks, screenshots |
 | 21:00–22:30 | Review fixes, documentation, local release verification |
 | 22:30–23:59 | Reserved integration/debugging buffer |
+
+
+## Follow-up: local signed admission
+
+The owner approved the separate-issuer PQC milestone on 19 November 2026. Its local deliverable adds mandatory ML-DSA-65 fresh-hold permits, durable one-use redemption, nonrefundable approvals, genuine multi-process security evidence and frozen physical/logical comparisons. Code, comments, UI and reports remain English. Remote publication and portfolio deployment are not authorized by this implementation turn. The original v0.1 result above remains a historical milestone; current observations belong in docs/DELIVERY.md and the new evidence snapshot.

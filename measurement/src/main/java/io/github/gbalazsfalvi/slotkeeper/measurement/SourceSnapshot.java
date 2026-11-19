@@ -64,11 +64,14 @@ public final class SourceSnapshot {
   private static boolean executionInput(String name) {
     if (name.startsWith("docs/") && !name.startsWith("docs/measurement/")) return false;
     return name.matches(
-            ".*\\.(java|kts|properties|sql|yaml|yml|sh|ps1|py|ts|tsx|json|html|css|svg|lockfile)$")
+            ".*\\.(java|kts|properties|sql|yaml|yml|sh|ps1|bat|py|ts|tsx|json|html|css|svg|lockfile|toml|xml)$")
         || name.equals("gradle/wrapper/gradle-wrapper.jar")
         || name.equals("Dockerfile")
         || name.startsWith("Dockerfile.")
-        || name.equals(".dockerignore");
+        || name.equals(".dockerignore")
+        || java.util.Set.of(
+                "gradlew", ".gitignore", ".gitattributes", ".npmrc", "LICENSE", "NOTICE")
+            .contains(name);
   }
 
   /**

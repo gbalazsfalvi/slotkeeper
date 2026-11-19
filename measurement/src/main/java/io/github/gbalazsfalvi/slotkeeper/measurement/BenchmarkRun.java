@@ -63,6 +63,10 @@ final class BenchmarkRun {
           var diagnostic = new TreeMap<String, Object>();
           diagnostic.put("phase", phase);
           diagnostic.put("exceptionType", failed.getClass().getSimpleName());
+          var causeTypes = new ArrayList<String>();
+          for (Throwable cause = failed; cause != null; cause = cause.getCause())
+            causeTypes.add(cause.getClass().getName());
+          diagnostic.put("causeTypes", causeTypes);
           diagnostic.put(
               "measurementFrames",
               Arrays.stream(failed.getStackTrace())
