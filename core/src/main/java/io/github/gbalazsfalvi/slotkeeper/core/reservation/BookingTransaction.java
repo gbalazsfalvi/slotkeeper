@@ -70,7 +70,8 @@ public interface BookingTransaction {
   void lockActor(UUID workspaceId, UUID actorId);
 
   /**
-   * Locks the scoped room/slot and reads its assignment.
+   * Protects the scoped room against changes, exclusively locks the slot and reads its assignment.
+   * Independent slots may share room-read protection; a room update must wait for this transaction.
    *
    * @param workspaceId requested workspace scope
    * @param roomId scoped room identity

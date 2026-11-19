@@ -20,6 +20,139 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Tag("docker")
 class PostgresBookingTest {
   @Test
+  void distinctSlotsInTheSameRoomDoNotWaitForEachOther() throws Exception {
+    var secondSource = namedRuntime("slotkeeper-distinct-slot");
+    var firstLocked = new java.util.concurrent.CountDownLatch(1);
+    var releaseFirst = new java.util.concurrent.CountDownLatch(1);
+    try (var firstUnit = new JdbcBookingUnitOfWork(runtime, sharedClock);
+        var secondUnit = new JdbcBookingUnitOfWork(secondSource, sharedClock);
+        var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var first =
+          workers.submit(
+              () ->
+                  firstUnit.execute(
+                      transaction -> {
+                        var slot = transaction.lockSlot(workspace, room, start);
+                        firstLocked.countDown();
+                        awaitRelease(releaseFirst);
+                        return slot;
+                      }));
+      assertTrue(firstLocked.await(4, java.util.concurrent.TimeUnit.SECONDS));
+      try {
+        var second =
+            workers.submit(
+                () ->
+                    secondUnit.execute(
+                        transaction ->
+                            transaction.lockSlot(workspace, room, start.plusSeconds(1800))));
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(4);
+        boolean blocked = false;
+        while (!second.isDone() && !(blocked = lockWait("slotkeeper-distinct-slot"))) {
+          assertTrue(System.nanoTime() < deadline, "The independent slot never completed.");
+          Thread.sleep(10);
+        }
+        assertFalse(blocked, "A paused booking must not lock another slot in the same room.");
+        assertEquals(
+            start.plusSeconds(1800),
+            second.get(4, java.util.concurrent.TimeUnit.SECONDS).startAt());
+        assertFalse(first.isDone(), "The first transaction must still own its slot.");
+      } finally {
+        releaseFirst.countDown();
+        first.get(5, java.util.concurrent.TimeUnit.SECONDS);
+      }
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"SAME_SLOT", "ROOM_DISABLE"})
+  void bookingLocksStillExcludeSlotCompetitorsAndRoomChanges(String competitor) throws Exception {
+    String application = "slotkeeper-room-competitor";
+    var secondSource = namedRuntime(application);
+    var firstLocked = new java.util.concurrent.CountDownLatch(1);
+    var releaseFirst = new java.util.concurrent.CountDownLatch(1);
+    try (var firstUnit = new JdbcBookingUnitOfWork(runtime, sharedClock);
+        var secondUnit = new JdbcBookingUnitOfWork(secondSource, sharedClock);
+        var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var first =
+          workers.submit(
+              () ->
+                  firstUnit.execute(
+                      transaction -> {
+                        transaction.lockSlot(workspace, room, start);
+                        firstLocked.countDown();
+                        awaitRelease(releaseFirst);
+                        return true;
+                      }));
+      assertTrue(firstLocked.await(4, java.util.concurrent.TimeUnit.SECONDS));
+      var second =
+          workers.submit(
+              () -> {
+                if (competitor.equals("ROOM_DISABLE"))
+                  return new JdbcTemplate(secondSource)
+                          .update(
+                              "UPDATE rooms SET enabled=false WHERE workspace_id=? AND id=?",
+                              workspace,
+                              room)
+                      == 1;
+                return secondUnit.execute(
+                    transaction -> transaction.lockSlot(workspace, room, start).room().enabled());
+              });
+      try {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(4);
+        while (!lockWait(application)) {
+          assertFalse(second.isDone(), "The competitor bypassed required booking protection.");
+          assertTrue(System.nanoTime() < deadline, "The competitor never reached its SQL lock.");
+          Thread.sleep(10);
+        }
+        assertTrue(sql.queryForObject("SELECT enabled FROM rooms WHERE id=?", Boolean.class, room));
+      } finally {
+        releaseFirst.countDown();
+        first.get(5, java.util.concurrent.TimeUnit.SECONDS);
+      }
+      assertTrue(second.get(5, java.util.concurrent.TimeUnit.SECONDS));
+      if (competitor.equals("ROOM_DISABLE")) {
+        var permit = TestPermits.issue(owner, alex, workspace, room, start, "after-room-disabled");
+        assertEquals(
+            ProblemCode.INVALID_STATE,
+            assertThrows(
+                    RuleViolation.class,
+                    () ->
+                        service.createHold(
+                            alex, workspace, room, start, "after-room-disabled", permit))
+                .code());
+        assertEquals(0, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+        assertEquals(
+            0, sql.queryForObject("SELECT count(*) FROM admission_redemptions", Integer.class));
+      }
+    }
+  }
+
+  private DriverManagerDataSource namedRuntime(String application) {
+    return new DriverManagerDataSource(
+        runtime.getUrl() + "&ApplicationName=" + application,
+        runtime.getUsername(),
+        runtime.getPassword());
+  }
+
+  private boolean lockWait(String application) {
+    return Boolean.TRUE.equals(
+        sql.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name=? AND wait_event_type='Lock')",
+            Boolean.class,
+            application));
+  }
+
+  private static void awaitRelease(java.util.concurrent.CountDownLatch release) {
+    try {
+      if (!release.await(8, java.util.concurrent.TimeUnit.SECONDS))
+        throw new AssertionError("The controlled booking transaction was not released.");
+    } catch (InterruptedException interrupted) {
+      Thread.currentThread().interrupt();
+      throw new AssertionError("The controlled booking transaction was interrupted.", interrupted);
+    }
+  }
+
+  @Test
   void redemptionRetentionCannotShortenItsTenMinuteProtection() {
     var permit = TestPermits.issue(owner, alex, workspace, room, start, "retention-booking");
     service.createHold(alex, workspace, room, start, "retention-booking", permit);
@@ -98,7 +231,8 @@ class PostgresBookingTest {
             runtime.getUsername(),
             runtime.getPassword());
     var waiting =
-        new ReservationService(new JdbcBookingUnitOfWork(blockedSource), BookingPolicy.defaults());
+        new ReservationService(
+            new JdbcBookingUnitOfWork(blockedSource, sharedClock), BookingPolicy.defaults());
     try (var blocker = owner.getConnection();
         var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
       blocker.setAutoCommit(false);
@@ -162,6 +296,7 @@ class PostgresBookingTest {
   private static DriverManagerDataSource runtime;
   private JdbcTemplate sql;
   private ReservationService service;
+  private DatabaseTime sharedClock;
   private UUID workspace;
   private UUID room;
   private Actor alex;
@@ -209,7 +344,15 @@ class PostgresBookingTest {
             .atTime(10, 0)
             .atZone(ZoneId.of("Europe/Budapest"))
             .toInstant();
-    service = new ReservationService(new JdbcBookingUnitOfWork(runtime), BookingPolicy.defaults());
+    sharedClock = new DatabaseTime(runtime);
+    service =
+        new ReservationService(
+            new JdbcBookingUnitOfWork(runtime, sharedClock), BookingPolicy.defaults());
+  }
+
+  @AfterEach
+  void closeFixtureClock() {
+    if (sharedClock != null) sharedClock.close();
   }
 
   @Test
@@ -373,7 +516,7 @@ class PostgresBookingTest {
 
   @Test
   void queriesRecheckMembershipRatherThanTrustingAStaleSession() {
-    JdbcBookingQueries queries = new JdbcBookingQueries(runtime);
+    JdbcBookingQueries queries = new JdbcBookingQueries(runtime, sharedClock);
     assertEquals(1, queries.workspaces(alex).size());
     assertEquals(
         16,
@@ -408,7 +551,8 @@ class PostgresBookingTest {
             runtime.getUsername(),
             runtime.getPassword());
     ReservationService waitingService =
-        new ReservationService(new JdbcBookingUnitOfWork(blockedSource), BookingPolicy.defaults());
+        new ReservationService(
+            new JdbcBookingUnitOfWork(blockedSource, sharedClock), BookingPolicy.defaults());
     try (var blocker = owner.getConnection();
         var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
       blocker.setAutoCommit(false);
@@ -499,7 +643,7 @@ class PostgresBookingTest {
 
   @Test
   void failedTransactionRollsBackEveryEffectIncludingRetryAndEvent() {
-    JdbcBookingUnitOfWork delegate = new JdbcBookingUnitOfWork(runtime);
+    JdbcBookingUnitOfWork delegate = new JdbcBookingUnitOfWork(runtime, sharedClock);
     BookingUnitOfWork failed =
         new BookingUnitOfWork() {
           @Override
@@ -709,8 +853,8 @@ class PostgresBookingTest {
         "UPDATE reservations SET created_at=clock_timestamp()-interval '10 seconds',expires_at=clock_timestamp()-interval '1 second' WHERE id=?",
         hold.id());
     try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
-      var first = pool.submit(() -> new ExpiryWorker(runtime).expireBatch());
-      var second = pool.submit(() -> new ExpiryWorker(runtime).expireBatch());
+      var first = pool.submit(() -> new ExpiryWorker(runtime, sharedClock).expireBatch());
+      var second = pool.submit(() -> new ExpiryWorker(runtime, sharedClock).expireBatch());
       assertEquals(
           1,
           first.get(10, java.util.concurrent.TimeUnit.SECONDS)
@@ -737,7 +881,7 @@ class PostgresBookingTest {
                 room,
                 start,
                 "expiry-replacement-key"));
-    assertEquals(0, new ExpiryWorker(runtime).expireBatch());
+    assertEquals(0, new ExpiryWorker(runtime, sharedClock).expireBatch());
     assertEquals(
         replacement.id(),
         sql.queryForObject(
@@ -773,7 +917,7 @@ class PostgresBookingTest {
           assertTrue(rows.next());
         }
       }
-      var result = pool.submit(() -> new ExpiryWorker(runtime).expireBatch());
+      var result = pool.submit(() -> new ExpiryWorker(runtime, sharedClock).expireBatch());
       try {
         assertEquals(0, result.get(2, java.util.concurrent.TimeUnit.SECONDS));
       } finally {
@@ -783,6 +927,6 @@ class PostgresBookingTest {
     assertEquals(
         "HELD",
         sql.queryForObject("SELECT status FROM reservations WHERE id=?", String.class, held.id()));
-    assertEquals(1, new ExpiryWorker(runtime).expireBatch());
+    assertEquals(1, new ExpiryWorker(runtime, sharedClock).expireBatch());
   }
 }

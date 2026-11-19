@@ -138,6 +138,8 @@ final class JdbcBookingTransaction implements BookingTransaction {
 
   @Override
   public SlotSnapshot lockSlot(UUID workspace, UUID room, Instant start) {
+    // Room state stays stable until commit, while disjoint slots can progress independently.
+    // FOR KEY SHARE would be insufficient: a non-key update of enabled must also be excluded.
     var slots =
         sql.query(
             """
@@ -148,7 +150,8 @@ final class JdbcBookingTransaction implements BookingTransaction {
             WHERE r.workspace_id=?
             AND r.id=?
             AND s.start_at=?
-            FOR UPDATE OF r,s
+            FOR SHARE OF r
+            FOR UPDATE OF s
             """,
             (r, n) ->
                 new UUID[] {JdbcRows.uuid(r, "id"), JdbcRows.uuid(r, "assigned_reservation_id")},

@@ -33,6 +33,7 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 3. Closing an adapter must release its own clock but leave a supplied shared clock usable; pin both ownership cases with actual PostgreSQL tests.
 4. Closed or unavailable clocks must reject safely rather than return cached time; pin close and permission-failure behavior.
 5. Every old/new seed and failure must remain inspectable. New performance evidence must come from a complete unchanged five-arm run, with real server acknowledgements and no selective performance recovery.
+6. Distinct slots in one room may share room-read protection, but the same slot must remain exclusive and an update of the room's enabled state must conflict until the booking transaction finishes. Test all three cases against PostgreSQL; do not replace the room lock with an unlocked read or key-only protection.
 
 ## Task 1: Reuse bounded clock connections and own their lifecycle
 
@@ -74,8 +75,13 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - [x] Reproduce the newly observed test-owner connection storm in `HttpSecurityTest.fixtureOwnerQueriesReuseAtMostTwoDatabaseBackends`: observed RED with 41 distinct backends.
 - [x] Add test-only `application/src/test/java/io/github/gbalazsfalvi/slotkeeper/support/FixtureOwners.java` with an owned, two-connection Hikari factory. Use it for the repeated owner setup in `HttpSecurityTest`, `PqcSecurityRehearsalTest`, `DatabaseTimeTest` and `PostgresBookingTest`; close owners before their containers. Observed GREEN with two owner backends, all 15 HTTP cases and Spotless passed. Unpooled runtime/URL-specific coverage and all assertions remain.
 - [x] Pin the last short-lived clock caller in `measurement/.../FixtureDatabase.java`: `FixtureConnectionReuseTest.temporaryClockObservationsDoNotRetainConnectionPools` observed RED with 40 residual backends, then GREEN with zero after try-with-resources in `FixtureDatabase.time()`. Both native fixture-connection cases and Spotless passed. No physical workload or gate changes.
-- [ ] Run `./slotkeeper.ps1 pqc-rehearse`. Expected all native checks and 15 security categories PASS. Any new failure returns to root-cause investigation and a reproducing test.
-- [ ] Run `./slotkeeper.ps1 pqc-browser`. Expected eight actual desktop/mobile journeys PASS, retries disabled.
+- [x] Run `./slotkeeper.ps1 pqc-rehearse`: fresh 218 Java results, 18 React tests and 15 security categories PASS at source `aab58481234c4c2f4917490b278477574fe8def708df368bcf6ada2fe5e15fe8`. All 70 Gradle tasks executed; zero Java failures/errors/skips.
+- [x] Run `./slotkeeper.ps1 pqc-browser`: eight actual desktop/mobile journeys PASS, retries disabled, same exact execution-input identity.
+- [x] Retain the first complete correction run unchanged: `20261119T145230Z-85899708`, fifteen executions, 52 PASS / 2 FAIL, no source drift. The remaining failures are seed-one Ed25519/budget-on benign FPR 1.5% and ML-DSA/budget-off paired p95 overhead 347.4425 ms. These failures cannot be silently retried or excluded.
+- [x] Run private JFR/active-wait/dispatch diagnostics without modifying measured sources. In the instrumented Ed25519 pressure cohort, p95 was 3469.44 ms, dispatch-lateness p95 3172.37 ms and individual-attempt p95 210.40 ms. Observed PostgreSQL room/slot lock waits establish actual contention, but not that room locks explain every historical tail. Keep driver scheduling and the frozen workload unchanged.
+- [ ] Reproduce unnecessary cross-slot serialization with a transaction paused while holding one slot. A second transaction for another slot must complete before the first is released. Separately prove same-slot exclusion and room-disable exclusion using observed PostgreSQL lock waits.
+- [ ] Use shared room-row protection plus exclusive slot-row protection, preserving current membership checks, post-lock time and atomic replay semantics. Retain the existing lock/query timeouts and all resource limits.
+- [ ] Repeat full fresh verification, the eight browser journeys and the complete unchanged fifteen-arm comparison for the final correction. Preserve every earlier attempt.
 - [ ] Run `./slotkeeper.ps1 pqc-measure` once from the committed verified correction, without other owned heavy work. Expected 15 complete arms, source drift false and all unchanged gates evaluated. A remaining FAIL is not completion: trace it, reproduce the cause and correct it without threshold/workload relaxation before another complete run. Preserve every attempt.
 
 ## Task 3: Document, review and adopt locally
