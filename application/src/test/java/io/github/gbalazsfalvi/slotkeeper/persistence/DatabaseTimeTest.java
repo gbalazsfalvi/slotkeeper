@@ -271,6 +271,115 @@ class DatabaseTimeTest {
     }
   }
 
+  @Test
+  void closingDuringFirstPoolInitializationReleasesTheCreatedBackend() throws Exception {
+    installClockBackendAudit();
+    var observedClock = new DatabaseTime(runtime);
+    var sourceField = DatabaseTime.class.getDeclaredField("independentConnections");
+    sourceField.setAccessible(true);
+    var source = (HikariDataSource) sourceField.get(observedClock);
+    var observerThread = new java.util.concurrent.atomic.AtomicReference<Thread>();
+    var closerThread = new java.util.concurrent.atomic.AtomicReference<Thread>();
+    try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      java.util.concurrent.Future<Instant> observation;
+      java.util.concurrent.Future<?> closing;
+      // Hikari's real lazy-init monitor pauses acquisition after its initial closed check.
+      // This controls the dependency race without replacing JDBC, time, or the shutdown outcome.
+      synchronized (source) {
+        observation =
+            workers.submit(
+                () -> {
+                  observerThread.set(Thread.currentThread());
+                  return observedClock.now();
+                });
+        awaitClockCondition(
+            () -> {
+              Thread thread = observerThread.get();
+              if (thread == null) return false;
+              var info =
+                  java.lang.management.ManagementFactory.getThreadMXBean()
+                      .getThreadInfo(thread.threadId());
+              return info != null
+                  && info.getThreadState() == Thread.State.BLOCKED
+                  && info.getLockInfo() != null
+                  && info.getLockInfo().getIdentityHashCode() == System.identityHashCode(source);
+            },
+            "The first observation never reached the paused Hikari initialization.");
+        closing =
+            workers.submit(
+                () -> {
+                  closerThread.set(Thread.currentThread());
+                  observedClock.close();
+                });
+        awaitClockCondition(
+            () -> {
+              Thread thread = closerThread.get();
+              return closing.isDone()
+                  || (thread != null
+                      && (thread.getState() == Thread.State.BLOCKED
+                          || thread.getState() == Thread.State.WAITING
+                          || thread.getState() == Thread.State.TIMED_WAITING));
+            },
+            "Shutdown never overlapped the controlled first acquisition.");
+      }
+      assertNotNull(observation.get(6, java.util.concurrent.TimeUnit.SECONDS));
+      closing.get(6, java.util.concurrent.TimeUnit.SECONDS);
+      observedClock.close();
+      assertEquals(
+          ProblemCode.SERVICE_UNAVAILABLE,
+          assertThrows(RuleViolation.class, observedClock::now).code());
+      assertEquals(
+          1, sql.queryForObject("SELECT count(*) FROM clock_backend_observations", Integer.class));
+      assertAuditedBackendsClosed();
+    } finally {
+      observedClock.close();
+      // The RED version's missed pool cannot be reclaimed by another DataSource.close().
+      // Explicitly release that pinned-dependency resource after, never before, the assertion.
+      var pool = (com.zaxxer.hikari.pool.HikariPool) source.getHikariPoolMXBean();
+      if (pool != null && pool.poolState != com.zaxxer.hikari.pool.HikariPool.POOL_SHUTDOWN)
+        pool.shutdown();
+      removeClockBackendAudit();
+    }
+  }
+
+  @Test
+  void bothObservationPositionsReachSqlConcurrently() throws Exception {
+    try (var blocker = owner.getConnection();
+        var observedClock = new DatabaseTime(runtime);
+        var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      blocker.setAutoCommit(false);
+      try (var statement =
+              blocker.prepareStatement("SELECT id FROM decision_clock WHERE id=1 FOR UPDATE");
+          var rows = statement.executeQuery()) {
+        assertTrue(rows.next());
+      }
+      var first = workers.submit(observedClock::now);
+      var second = workers.submit(observedClock::now);
+      try {
+        awaitClockCondition(
+            () ->
+                sql.queryForObject(
+                        "SELECT count(*) FROM pg_stat_activity WHERE application_name='slotkeeper-clock' AND wait_event_type='Lock'",
+                        Integer.class)
+                    == 2,
+            "Both independent observation positions must reach PostgreSQL before either completes.");
+      } finally {
+        blocker.rollback();
+      }
+      assertNotNull(first.get(5, java.util.concurrent.TimeUnit.SECONDS));
+      assertNotNull(second.get(5, java.util.concurrent.TimeUnit.SECONDS));
+    }
+  }
+
+  private static void awaitClockCondition(
+      java.util.function.BooleanSupplier condition, String failure) throws InterruptedException {
+    long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+    while (!condition.getAsBoolean()) {
+      assertTrue(System.nanoTime() < deadline, failure);
+      Thread.sleep(5);
+    }
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"unit", "queries", "expiry"})
   void standaloneAdaptersReleaseOnlyTheClockTheyOwn(String kind) throws Exception {

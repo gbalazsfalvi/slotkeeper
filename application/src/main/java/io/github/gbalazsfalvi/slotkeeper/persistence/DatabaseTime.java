@@ -6,6 +6,8 @@ import java.sql.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.sql.DataSource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -25,6 +27,8 @@ public final class DatabaseTime implements AutoCloseable {
       """;
   private final HikariDataSource independentConnections;
   private final Semaphore capacity = new Semaphore(2, true);
+  private final ReentrantReadWriteLock lifecycle = new ReentrantReadWriteLock();
+  private final AtomicBoolean shutdownRequested = new AtomicBoolean();
 
   /**
    * Owns a separate lazy pool without borrowing a primary or Spring-bound connection. At most two
@@ -73,6 +77,20 @@ public final class DatabaseTime implements AutoCloseable {
    * @throws RuleViolation with a bounded retryable service category when observation is unavailable
    */
   public Instant now() {
+    var observation = lifecycle.readLock();
+    if (shutdownRequested.get() || !observation.tryLock())
+      throw new RuleViolation(ProblemCode.SERVICE_UNAVAILABLE);
+    try {
+      // Recheck after admission: shutdown may have begun between the flag and the shared lock.
+      // Both observation positions share this guard; acquisition adds no shutdown wait queue.
+      if (shutdownRequested.get()) throw new RuleViolation(ProblemCode.SERVICE_UNAVAILABLE);
+      return observeAdmitted();
+    } finally {
+      observation.unlock();
+    }
+  }
+
+  private Instant observeAdmitted() {
     boolean acquired = false;
     try {
       acquired = capacity.tryAcquire(3, TimeUnit.SECONDS);
@@ -105,10 +123,20 @@ public final class DatabaseTime implements AutoCloseable {
     }
   }
 
-  /** Releases only this clock's independent pool; the primary runtime source remains usable. */
+  /**
+   * Rejects new observations, waits for admitted calls, then releases this clock's pool. A first
+   * lazy acquisition cannot publish a new pool after shutdown. The primary source remains usable.
+   */
   @Override
   public void close() {
-    independentConnections.close();
+    shutdownRequested.set(true);
+    var shutdown = lifecycle.writeLock();
+    shutdown.lock();
+    try {
+      independentConnections.close();
+    } finally {
+      shutdown.unlock();
+    }
   }
 
   private static String boundedUrl(String url) {
