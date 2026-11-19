@@ -1,6 +1,6 @@
 # Signed-admission review and collection qualification
 
-## Performance correction — verified review input
+## Performance correction - pre-review verification
 
 This follow-up addresses the five performance failures without changing the frozen experiment. Verified code `254f016`, input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`, passed 221 fresh Java results, 18 React tests, fifteen security categories and eight browser journeys. One complete fifteen-arm comparison passed **54/54 unchanged gates**, with no source drift or selective recovery. [Current evidence](evidence/pqc-admission-performance/README.md) and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the original 49/5 and first correction 52/2 outcomes.
 
@@ -9,6 +9,21 @@ The review covers independent clock pooling/lifetimes, same-slot and room-update
 Two correction-phase decisions are explicit. Task 1 consumed its already observed fresh 17-case native/Javadoc result instead of repeating identical work solely for task-done bookkeeping; any intervening source edit would have invalidated that shortcut, and final verification independently reran all 221 cases. The test-owner pool has two positions for one held blocker/query plus one nested query/observer; additional simultaneous long-held owner connections could exhaust it. An actual nested-owner regression and the complete fresh suite exercise the declared pattern.
 
 The fresh whole-branch review examined `efdbc19..4dab660` after implementation and the first complete measurement collection. It identified no Critical issue, one Important measurement-isolation issue, and one Minor follow-up. The local product's signature, authority, transaction and receipt boundaries were reviewed separately from its measurement harness.
+
+## Fresh correction review and fix pass
+
+A fresh read-only whole-branch reviewer examined `76c7f4e..725de4a` and reported no Critical findings, one Important lifecycle race, and one Minor test-resource concern. The review was separate from the implementation context. Its integration verdict was **with fixes**.
+
+The Important finding concerns lazy Hikari initialization racing with `DatabaseTime.close()`. A first acquisition can pass Hikari's closed check, pause before publishing its pool, and let closure return while that pool is still null. The pending acquisition can then create a backend that subsequent `close()` calls do not release. The earlier closed-clock test warmed the source first and did not cover this ordering.
+
+The regression `closingDuringFirstPoolInitializationReleasesTheCreatedBackend` controls the actual Hikari initialization monitor and overlaps shutdown with the first real PostgreSQL observation. It observed **one surviving backend where zero was required** before the correction. The correction rejects new observations when shutdown is requested, permits admitted observations to share a lifecycle read guard, and waits for them under an exclusive shutdown guard before closing the source. Normal observations do not wait on shutdown or lose either existing semaphore position. `bothObservationPositionsReachSqlConcurrently` observes two actual PostgreSQL lock waiters while the clock row is held, preserving the two-position contract.
+
+Both new cases and the complete **19-case clock class** passed with zero failures/errors/skips, and application Javadoc passed. Full fresh verification, browser checks and an unchanged complete comparison are required for the post-review source before canonical adoption. The pre-review 54/54 collection remains an immutable historical observation, not a result reassigned to modified code. There is no second review; the fix is established through its failing regression and subsequent passing checks.
+
+### Deferred correction minor
+
+The parent same-grant rehearsal still creates one standalone unit of work without explicitly closing its owned clock; two short-lived child worker entry points also rely on JVM exit. Their temporary housekeeping/idle-connection resources belong to finite test JVMs rather than the normal product. This remains a Minor test-resource cleanup, with a cost of transient test-process resource retention until retirement or exit. It was not included in the Important fix pass.
+
 
 ## Important finding and original evidence
 

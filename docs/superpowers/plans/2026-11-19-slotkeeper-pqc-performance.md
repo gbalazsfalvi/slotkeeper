@@ -97,6 +97,13 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 
 - [x] Explain each original failed gate using supported evidence; distinguish connection churn, service contention, client queueing and shared-host variability without inventing causal traces.
 - [x] Curate all final observations and retain original failed collections separately. Verify exact inventories, links, source identities and generated-private-value exclusion.
-- [ ] Request one fresh whole-change review with the five review-focus items. Fix Critical/Important findings through failing regressions and passing full verification; defer Minor findings explicitly. Do not request a second review.
+- [x] Request one fresh whole-change review with the five review-focus items. Fix Critical/Important findings through failing regressions and passing full verification; defer Minor findings explicitly. Do not request a second review.
 - [ ] Integrate locally into canonical `main`, verify the normal launch and an actual signed hold/cross-receiver receipt/cancellation, and preserve existing database history, keys and configuration. Record any checkout line-ending qualification explicitly.
 - [ ] Commit final local documentation and report actual outcomes, limits and any deferred minor. No GitHub push/release or website publication.
+
+## Final review fix pass
+
+- [x] Reproduce the Important lazy-pool initialization/shutdown overlap with an actual PostgreSQL backend audit: expected zero after closure, observed one. The separate two-position SQL case passed before the correction.
+- [x] Coordinate admitted observations and shutdown with a shared lifecycle read guard, terminal shutdown-request flag and exclusive close guard. Preserve the semaphore, connection/query bounds, startup laziness and both concurrent SQL positions. Full clock class: 19/19 and Javadoc PASS.
+- [ ] Run a fresh whole verification (expected 223 Java cases), all eight browser cases and another complete unchanged fifteen-arm comparison under the post-review input identity. Retain the pre-review 54/54 evidence unchanged.
+- [ ] Finish canonical main adoption and preservation checks. Record the one deferred test-resource Minor and all reviewer-declined judgments. Do not request a second review or publish remotely.
