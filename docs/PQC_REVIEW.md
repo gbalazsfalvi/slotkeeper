@@ -1,5 +1,13 @@
 # Signed-admission review and collection qualification
 
+## Performance correction — verified review input
+
+This follow-up addresses the five performance failures without changing the frozen experiment. Verified code `254f016`, input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`, passed 221 fresh Java results, 18 React tests, fifteen security categories and eight browser journeys. One complete fifteen-arm comparison passed **54/54 unchanged gates**, with no source drift or selective recovery. [Current evidence](evidence/pqc-admission-performance/README.md) and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the original 49/5 and first correction 52/2 outcomes.
+
+The review covers independent clock pooling/lifetimes, same-slot and room-update exclusion with shared room-read locks, unchanged completion fences/resources/policy, and honest attribution of service waits versus client dispatch delays. The implementation plan lists six explicit review-focus cases. The earlier completion-fence review and its decisions remain below as historical context.
+
+Two correction-phase decisions are explicit. Task 1 consumed its already observed fresh 17-case native/Javadoc result instead of repeating identical work solely for task-done bookkeeping; any intervening source edit would have invalidated that shortcut, and final verification independently reran all 221 cases. The test-owner pool has two positions for one held blocker/query plus one nested query/observer; additional simultaneous long-held owner connections could exhaust it. An actual nested-owner regression and the complete fresh suite exercise the declared pattern.
+
 The fresh whole-branch review examined `efdbc19..4dab660` after implementation and the first complete measurement collection. It identified no Critical issue, one Important measurement-isolation issue, and one Minor follow-up. The local product's signature, authority, transaction and receipt boundaries were reviewed separately from its measurement harness.
 
 ## Important finding and original evidence

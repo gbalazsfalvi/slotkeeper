@@ -1,5 +1,20 @@
 # Local delivery record
 
+## Performance correction — verified final collection
+
+The frozen fifteen-arm comparison passed **54/54 gates** at input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`. All fifteen executions completed in one collection with no source drift or selective recovery. The original workload and thresholds remain unchanged. [Final evidence and portable snapshot](evidence/pqc-admission-performance/README.md), [all repetitions](evidence/pqc-admission-performance/comparison/analysis.md), and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the earlier 49/5 and 52/2 outcomes separately.
+
+| Fresh check | Observed result |
+| --- | --- |
+| Strict complete verification | 221 Java results, zero failures/errors/skips; 41 fresh XML files; 18 React tests; all 70 tasks executed in 9 minutes 4 seconds |
+| Security catalog | 15/15 PASS |
+| Admitted two-JVM race | 100 admissions; one effect; 99 slot conflicts; zero timeouts/invariant violations; 57 separate early rejections; 8 peak observed SQL waiters |
+| Same-grant replica race | Two admissions; one charge/effect and one replay |
+| Actual signed UI | 8/8; four desktop cases in 12.1 seconds and four mobile cases in 11.7 seconds; retries disabled |
+| Complete frozen comparison | 15/15 executions, 54 PASS / 0 FAIL; no input drift |
+
+Current report images are actual captures of this final collection. Earlier fenced captures keep their own filenames/source identity below. This is local work; no publication or portfolio deployment is part of this correction.
+
 ## Performance correction — local investigation
 
 The owner requested a correction of the five recorded performance failures without relaxing the frozen gates. The first concrete cost was the product decision clock's per-observation physical PostgreSQL connection and authentication. A new actual-PostgreSQL trigger regression reproduced **40 distinct backends for 40 observations**. The bounded independent pool now reuses **one backend for those same 40 observations**, while preserving independent commits and the existing two-position limit.

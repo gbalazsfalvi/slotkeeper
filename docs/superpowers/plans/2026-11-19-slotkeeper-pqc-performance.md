@@ -81,8 +81,8 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - [x] Run private JFR/active-wait/dispatch diagnostics without modifying measured sources. In the instrumented Ed25519 pressure cohort, p95 was 3469.44 ms, dispatch-lateness p95 3172.37 ms and individual-attempt p95 210.40 ms. Observed PostgreSQL room/slot lock waits establish actual contention, but not that room locks explain every historical tail. Keep driver scheduling and the frozen workload unchanged.
 - [x] Reproduce unnecessary cross-slot serialization with a transaction paused while holding one slot. A second transaction for another slot must complete before the first is released. Separately prove same-slot exclusion and room-disable exclusion using observed PostgreSQL lock waits.
 - [x] Use shared room-row protection plus exclusive slot-row protection, preserving current membership checks, post-lock time and atomic replay semantics. Retain the existing lock/query timeouts and all resource limits.
-- [ ] Repeat full fresh verification, the eight browser journeys and the complete unchanged fifteen-arm comparison for the final correction. Preserve every earlier attempt.
-- [ ] Run `./slotkeeper.ps1 pqc-measure` once from the committed verified correction, without other owned heavy work. Expected 15 complete arms, source drift false and all unchanged gates evaluated. A remaining FAIL is not completion: trace it, reproduce the cause and correct it without threshold/workload relaxation before another complete run. Preserve every attempt.
+- [x] Repeat full fresh verification: 221 Java / 18 React / 15 security PASS, eight browser journeys PASS, and one complete unchanged fifteen-arm comparison with 54/54 gates PASS. Final input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`; earlier 49/5 and 52/2 collections and all four earlier full-verification attempts remain inspectable.
+- [x] Run `./slotkeeper.ps1 pqc-measure` from the committed verified correction without other owned heavy work: 15 complete arms, source drift false, 54 PASS / zero FAIL at the original thresholds. The earlier complete 52/2 run remains unchanged in the snapshot; no performance arm was recovered in isolation.
 
 ## Task 3: Document, review and adopt locally
 
@@ -95,8 +95,8 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - Consumes: Task 2's source-identified observed results.
 - Produces: truthful English cause/fix/before-after documentation and a verified normal local runtime on `main`.
 
-- [ ] Explain each original failed gate using supported evidence; distinguish connection churn, service contention, client queueing and shared-host variability without inventing causal traces.
-- [ ] Curate all final observations and retain original failed collections separately. Verify exact inventories, links, source identities and generated-private-value exclusion.
+- [x] Explain each original failed gate using supported evidence; distinguish connection churn, service contention, client queueing and shared-host variability without inventing causal traces.
+- [x] Curate all final observations and retain original failed collections separately. Verify exact inventories, links, source identities and generated-private-value exclusion.
 - [ ] Request one fresh whole-change review with the five review-focus items. Fix Critical/Important findings through failing regressions and passing full verification; defer Minor findings explicitly. Do not request a second review.
 - [ ] Integrate locally into canonical `main`, verify the normal launch and an actual signed hold/cross-receiver receipt/cancellation, and preserve existing database history, keys and configuration. Record any checkout line-ending qualification explicitly.
 - [ ] Commit final local documentation and report actual outcomes, limits and any deferred minor. No GitHub push/release or website publication.

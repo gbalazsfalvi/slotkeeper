@@ -78,3 +78,17 @@ After the room-lock correction, the selected pressure diagnostic observed **100/
 The pair is sequential, instrumented and selected, so it is not acceptance evidence or a complete causal decomposition of the historical failures. Its benign p95 was 135.58 ms before and 151.95 ms afterward: there is no blanket claim that every cohort became faster. The historical failed cohorts lack these complete dispatch timelines, so their individual delays cannot be uniquely reconstructed. Client queueing, retries, service contention and shared-host scheduling are distinct contributors; cryptographic stage averages alone do not explain them.
 
 The frozen driver still has sixteen workers, a 512-position queue and identical offered arrivals, deadlines and retry rules. No queue lateness is subtracted, no separate privileged quiet-worker pool is added, and no performance outcome is retried in isolation. The final gate remains a new complete, unchanged fifteen-arm collection under the final exact input identity, with both earlier failed collections retained.
+
+## Final unchanged acceptance result
+
+The [final complete collection](../evidence/pqc-admission-performance/README.md) passed **54/54 gates**, with all fifteen executions, no source drift and input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`. The frozen workload remains `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`. Fresh verification passed 221 Java results, 18 React tests, fifteen security categories and eight actual browser journeys under that same input identity.
+
+| Seed | Arm | Originally failed gate | Original observation | Final observation | Unchanged threshold |
+| --- | --- | --- | --- | --- | --- |
+| 2026111902 | ML-DSA-65, budget on | QUIET_WORKSPACE_HEADROOM | 93.00% | 100.00% | 95.00% |
+| 2026111903 | Ed25519, budget off | QUIET_WORKSPACE_HEADROOM | 94.00% | 100.00% | 95.00% |
+| 2026111903 | ML-DSA-65, budget on | QUIET_WORKSPACE_HEADROOM | 50.00% | 100.00% | 95.00% |
+| 2026111903 | ML-DSA-65, budget off | ML_DSA_LATENCY_OVERHEAD | 495.39 ms | 9.94 ms | 150.00 ms |
+| 2026111903 | ML-DSA-65, budget on | ML_DSA_LATENCY_OVERHEAD | 941.41 ms | 8.76 ms | 150.00 ms |
+
+The first correction's additional two failed gates are also preserved in the snapshot; they were not selectively rerun. The final fifteen-arm repetition was performed after the demonstrated room-lock correction and its regressions, using the original load driver and resources. This is evidence that the final implementation met this declared local experiment. It does not prove a unique historical per-request cause or future production latency, and it does not convert policy-based occupancy reduction into a cryptographic anti-bot claim.

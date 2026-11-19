@@ -63,7 +63,31 @@ The original frozen workload already required drained boundaries. The correction
 
 Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or interrupted observations remain ERROR/INCOMPLETE. Business gate failures differ from a broken measurement fixture. The security rehearsal separately exercises forged authority, expiry, replay, outage and trust replacement; a zero invariant count in a benign workload is not a universal attack-resistance claim.
 
+## Performance correction — complete unchanged comparison
+
+The [current snapshot](evidence/pqc-admission-performance/README.md) is a complete, uninterrupted fifteen-arm collection at input SHA-256 `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0` and verified executable-code revision `254f016`. Later documentation commits are outside the measured input set. Fresh verification passed 221 Java results from 41 newly written XML files, 18 React tests and fifteen security categories. All eight actual desktop/mobile journeys passed with retries disabled, under the same exact input identity.
+
+The comparison has **54 PASS, zero FAIL/ERROR/INCOMPLETE gates**, fifteen completed executions and no source drift. The workload remains SHA-256 `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`. All offered arrivals, three seeds, five arms, resource limits, sixteen workers, 512 queue positions, warmup, five-second offered deadlines, two-second attempts, retries, completion fences and thresholds remain unchanged. No performance arm was recovered in isolation.
+
+Benign successes were 3000/3000. Each row below has exactly three observations; latency and logical-occupancy cells give median [min–max]. Raw per-seed successes remain explicit instead of substituting a median for a failed seed.
+
+| Arm | Benign successes per seed | Benign p95 ms | Quiet successes per seed | Logical slot-minutes |
+| --- | --- | --- | --- | --- |
+| Historical v1 | 200–200 / 200 | 61.37 [60.72–70.04] | 100–100 / 100 | 18.00 [18.00–18.00] |
+| Ed25519, budget off | 200–200 / 200 | 79.74 [75.08–107.16] | 100–100 / 100 | 18.00 [18.00–18.00] |
+| Ed25519, budget on | 200–200 / 200 | 86.36 [84.11–94.00] | 100–100 / 100 | 4.00 [4.00–4.00] |
+| ML-DSA-65, budget off | 200–200 / 200 | 85.52 [85.02–98.11] | 100–100 / 100 | 18.00 [18.00–18.00] |
+| ML-DSA-65, budget on | 200–200 / 200 | 95.02 [92.87–95.27] | 100–100 / 100 | 4.00 [4.00–4.00] |
+
+The largest of the six paired ML-DSA overhead observations was 18.38 ms against 150 ms. Normal ML-DSA/budget-on quiet successes were 100, 100, 100/100 in seed order. Paired logical single-actor occupancy reductions ranged from 77.78% to 77.78%. [All repetitions and metric-specific ranges](evidence/pqc-admission-performance/comparison/analysis.md) retain the many-actor and competing-slot usability results too.
+
+The [cause investigation](research/2026-11-19-pqc-performance-correction.md) separates demonstrated connection churn, unnecessary room serialization and instrumented client queue amplification. Selected diagnostics are separate from this acceptance collection. Historical timing samples do not establish a unique cause for every old missed deadline. Three repetitions on a shared native host do not establish population confidence, algorithm-only cost or production capacity.
+
+The snapshot also retains the first complete correction attempt, **52 PASS / 2 FAIL**, and two earlier verification ERROR exports. The original fenced **49 PASS / 5 FAIL** assembly below and the qualified pre-fence collection remain immutable. Current results do not erase an earlier failure or reassign it to a different source identity.
+
 ## Fenced collection — final local observations
+
+**Historical collection:** this section records the original fenced implementation and its five failures; the current complete correction is above.
 
 The [final snapshot](evidence/pqc-admission-fenced/README.md) uses verified code `5674da5`, execution-input SHA-256 `895e6140c5dbe8866f915ed8be54830aad775d7e5c2080c10df00f180231776d`, and the unchanged frozen plan. The fresh security run passed 207 Java results, 18 React tests and all 15 categories; independent signed browser fixtures passed all eight journeys. The 100-admitted-actor, two-JVM race observed one reservation/redemption/receipt/event, 99 slot conflicts, zero database timeouts and zero queried invariant violations. Its 64 early rejections are separate from the 100 counted admissions.
 
@@ -91,7 +115,7 @@ The five failed gates remain:
 | 2026111903 | ML-DSA, budget off | Paired benign p95 overhead | 495.39 ms | At most 150 ms |
 | 2026111903 | ML-DSA, budget on | Paired benign p95 overhead | 941.41 ms | At most 150 ms |
 
-The default ML-DSA/budget-on path therefore **does not meet every performance gate**. The overhead figures are paired end-to-end observations, not isolated cryptographic costs. The reports retain terminal outcomes, all eligible latency samples, calling-thread stage observations, process CPU and encrypted-stream counters. Three local repetitions cannot establish population confidence or a production SLA.
+In this historical collection, the default ML-DSA/budget-on path **did not meet every performance gate**. The overhead figures are paired end-to-end observations, not isolated cryptographic costs. The reports retain terminal outcomes, all eligible latency samples, calling-thread stage observations, process CPU and encrypted-stream counters. Three local repetitions cannot establish population confidence or a production SLA.
 
 The policy reduced single-actor expiry occupancy by 80%, 77.78% and 77.78% against the paired baseline. That is a decision-time policy effect, not a claim that post-quantum cryptography prevents bots. Every arm still reached 200 holds with 100 valid actors. Every budget-on repetition denied the free intent after three occupied-target approvals: a 100% false-positive rate for that deliberately difficult logical case. Cancellation and conflict charges expose the policy's legitimate-user cost.
 
