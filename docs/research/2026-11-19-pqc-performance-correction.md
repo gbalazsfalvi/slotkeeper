@@ -36,6 +36,8 @@ A second actual-PostgreSQL regression held one owner connection and ran forty ne
 
 This correction changes untimed test infrastructure. It adds no product privilege, assertion retry, skipped case or relaxed deadline, and changes no frozen measurement resource/workload setting. [Test-owner factory](../../application/src/test/java/io/github/gbalazsfalvi/slotkeeper/support/FixtureOwners.java)
 
+The final caller audit also covered the fixture's one-off logical-clock helper. After the clock became pool-backed, that helper had to close the pool it created. An actual PostgreSQL regression reproduced 40 residual clock backends after 40 observations, then observed zero after try-with-resources was added. The helper still performs the same independent update and returns the same authoritative time; no physical workload is changed. Both native fixture-connection tests passed. The earlier selected physical diagnostic does not invoke this logical-study helper.
+
 ## Controlled diagnostic and limits of attribution
 
 The [selected before/after diagnostic](../evidence/pqc-clock-reuse-diagnostic/README.md) used the preserved original distribution and the corrected one. Only the application JAR differed; the other 99 artifact hashes matched. Both ran the original ML-DSA/budget-on seed-three physical workloads, including the same warmup and request/deadline settings.

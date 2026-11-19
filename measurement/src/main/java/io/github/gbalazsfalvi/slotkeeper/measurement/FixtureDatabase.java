@@ -186,7 +186,9 @@ final class FixtureDatabase implements AutoCloseable {
   }
 
   Instant time() {
-    return new DatabaseTime(owner.getDataSource()).now();
+    try (var clock = new DatabaseTime(owner.getDataSource())) {
+      return clock.now();
+    }
   }
 
   void advanceTo(Instant value) {
