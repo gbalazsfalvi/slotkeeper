@@ -7,7 +7,6 @@ import io.github.gbalazsfalvi.slotkeeper.permit.*;
 import io.github.gbalazsfalvi.slotkeeper.persistence.DemoSeed;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.*;
 import java.security.spec.X509EncodedKeySpec;
@@ -15,7 +14,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.support.GenericApplicationContext;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Fixture-only composition root; neither product executable includes this class or its switches.
@@ -39,6 +37,7 @@ public final class ComparisonProcess {
         .equals("slotkeeper-comparison-process.v1"))
       throw new IllegalArgumentException("Missing owned fixture marker.");
     var metrics = new StageRecorder();
+    var fence = new ServerWorkFence(System.getenv("SLOTKEEPER_FIXTURE_EPOCH"));
     var application =
         new SpringApplication(
             args[0].equals("issuer") ? IssuerApplication.class : SlotkeeperApplication.class);
@@ -64,6 +63,19 @@ public final class ComparisonProcess {
         context -> {
           var registry = (GenericApplicationContext) context;
           registry.registerBean("fixtureTelemetry", AdmissionTelemetry.class, () -> metrics);
+          registry.registerBean(
+              "fixtureWorkFilter",
+              org.springframework.boot.web.servlet.FilterRegistrationBean.class,
+              () -> {
+                var registration =
+                    new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
+                        new FixtureWorkFilter(fence));
+                registration.setOrder(Integer.MIN_VALUE);
+                // Current product handlers are synchronous; future async handlers need their own
+                // fence.
+                registration.setAsyncSupported(false);
+                return registration;
+              });
           if (args[0].equals("issuer")) {
             registry.registerBean("fixturePrimitive", PermitSignatures.class, arm::primitive);
             registry.registerBean(
@@ -88,7 +100,8 @@ public final class ComparisonProcess {
                                 .generatePublic(new X509EncodedKeySpec(publicBytes));
                     return new PermitAdmission(
                         new IssuerClient(
-                            context.getBean(HttpClient.class),
+                            new EpochHttpClient(
+                                context.getBean(HttpClient.class), ServerWorkFence::requestEpoch),
                             URI.create(env.getRequiredProperty("slotkeeper.admission.endpoint"))),
                         new PermitCodec(
                             primitive,
@@ -107,32 +120,8 @@ public final class ComparisonProcess {
     var monitor =
         Executors.newSingleThreadScheduledExecutor(
             Thread.ofPlatform().daemon().name("fixture-observation", 0).factory());
-    var last = new java.util.concurrent.atomic.AtomicReference<String>("");
     monitor.scheduleWithFixedDelay(
-        () -> {
-          try {
-            Path request = control.resolve("snapshot.request");
-            if (!Files.isRegularFile(request) || Files.size(request) > 64) return;
-            String id = Files.readString(request, StandardCharsets.US_ASCII);
-            if (!id.matches("[0-9a-f-]{36}") || id.equals(last.get())) return;
-            Path temporary = control.resolve(id + ".tmp"), output = control.resolve(id + ".json");
-            Files.writeString(
-                temporary,
-                JsonMapper.builder()
-                    .build()
-                    .writeValueAsString(
-                        Map.of("stages", metrics.snapshot(), "permitSizes", metrics.sizes())),
-                StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE_NEW);
-            Files.move(temporary, output, StandardCopyOption.ATOMIC_MOVE);
-            last.set(id);
-          } catch (Exception unavailable) {
-            /* Missing snapshot remains an explicit harness failure. */
-          }
-        },
-        0,
-        25,
-        TimeUnit.MILLISECONDS);
+        new FixtureControl(control, fence, metrics), 0, 25, TimeUnit.MILLISECONDS);
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(

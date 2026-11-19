@@ -51,7 +51,9 @@ The live database clock's monotonicity trigger stays enforced. Discarding a full
 
 Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or interrupted observations remain ERROR/INCOMPLETE. Business gate failures differ from a broken measurement fixture. The security rehearsal separately exercises forged authority, expiry, replay, outage and trust replacement; a zero invariant count in a benign workload is not a universal attack-resistance claim.
 
-## Observed complete repetition
+## Pre-fence collection — qualified after review
+
+The values in this section are retained original observations. Final review found that client completion did not prove server completion before snapshots, resets and clock changes. Their complete server-state attribution and independent-dataset claims are not established. See [the review and correction](PQC_REVIEW.md). A new source-identified repetition with server acknowledgements is required; the original numerical gates remain unchanged below.
 
 The [complete snapshot](evidence/pqc-admission/README.md) retains the security rehearsal, browser result, original collection pilot and final repeated comparison. The final comparison ran from `2026-11-19T11:26:15.165503500Z` to `2026-11-19T11:57:08.884496500Z`, at code revision `a5484f5`, with execution-input SHA-256 `4d64462bd3db7110408c46b36ba7e06bceb6e8f44eaba17c6a90b26e2ec1ae4c`. All 15 arm executions completed, source drift was false, and no prerequisite/collection error was reported. Its overall outcome is **FAIL: 50 passed gates and four failed gates**.
 

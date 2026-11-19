@@ -24,6 +24,8 @@ The extension's desktop/mobile booking images and security-report image in `docs
 
 ### Frozen comparison and evidence delivery
 
+**Post-review qualification:** this original collection did not establish server completion at its dataset boundaries. Its observations remain unchanged, while server-state attribution and independence require the corrected collector. [The review record](PQC_REVIEW.md) tracks the Important fix and new verification. This section is a historical pre-fence result.
+
 The full repeated comparison completed all 15 arm executions at the same execution-input hash, with source drift false and no collection errors. It retained **50 PASS / 4 FAIL** acceptance gates, so the comparison's overall result remains FAIL. The three failed quiet-headroom observations were ML-DSA/budget-off at 92% and 69%, and Ed25519/budget-on at 63%. The fourth failure was a 1242.95 ms ML-DSA/budget-off paired benign p95 overhead against the fixed 150 ms gate.
 
 The normal ML-DSA/budget-on treatment met every applicable gate in all three seeds: 200/200 benign and 100/100 quiet-stressed successes each time, benign p95 median 150.06 ms [128.21–240.94], and four logical unconfirmed slot-minutes against the paired historical 18. The 77.78% occupancy reduction is a policy observation under the declared decision-time workload. Every arm still reached 200 simultaneous valid-actor holds. Three occupied-slot approvals exhausted the budget before a genuinely free request in all budget-on repetitions.

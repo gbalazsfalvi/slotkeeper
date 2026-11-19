@@ -39,6 +39,7 @@ final class BrowserRun {
         builder
             .environment()
             .put("SLOTKEEPER_BASE_URL", "http://127.0.0.1:" + fixture.browserPort());
+        builder.environment().put("SLOTKEEPER_BROWSER_EPOCH", fixture.epoch());
         builder
             .environment()
             .put(

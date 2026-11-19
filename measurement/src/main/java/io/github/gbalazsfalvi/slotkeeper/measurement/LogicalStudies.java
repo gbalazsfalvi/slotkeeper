@@ -20,7 +20,7 @@ final class LogicalStudies {
     Instant anchor = fixture.database().time();
     var samples = new ArrayList<RequestSample>();
     for (int round = 0; round < 10; round++) {
-      fixture.database().advanceTo(anchor.plusSeconds(round * 60L));
+      fixture.advanceDecisionTo(anchor.plusSeconds(round * 60L));
       for (int ordinal = 0; ordinal < 2; ordinal++)
         samples.add(
             fixture
@@ -32,7 +32,8 @@ final class LogicalStudies {
                     5000,
                     new Random(seed + round * 2L + ordinal)));
     }
-    fixture.database().advanceTo(anchor.plusSeconds(600));
+    fixture.advanceDecisionTo(anchor.plusSeconds(600));
+    fixture.quiesce();
     return new ExpiryResult(
         600,
         WorkloadSummary.of(samples),
@@ -59,6 +60,7 @@ final class LogicalStudies {
         else errors++;
       }
     }
+    fixture.quiesce();
     return new CancellationResult(
         WorkloadSummary.of(samples),
         released,
@@ -100,6 +102,7 @@ final class LogicalStudies {
                 System.nanoTime(),
                 5000,
                 new Random(seed + 4));
+    fixture.quiesce();
     return new CompetingResult(
         occupied,
         WorkloadSummary.of(List.of(free)),
@@ -126,6 +129,8 @@ final class LogicalStudies {
                     new Random(seed + actor * 2L + ordinal)));
         peak = Math.max(peak, fixture.database().activeHolds());
       }
+    fixture.quiesce();
+    peak = Math.max(peak, fixture.database().activeHolds());
     return new PopulationResult(
         100,
         WorkloadSummary.of(samples),

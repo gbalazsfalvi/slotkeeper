@@ -28,11 +28,21 @@ final class MeasurementFixture implements AutoCloseable {
   private final Thread shutdown = new Thread(this::close, "owned-comparison-shutdown");
   private final List<Integer> receiverPorts = new ArrayList<>();
   private final List<BrowserActor> actors = new ArrayList<>();
+  private final java.util.concurrent.atomic.AtomicReference<String> epoch =
+      new java.util.concurrent.atomic.AtomicReference<>(UUID.randomUUID().toString());
+  private volatile boolean frozen;
+  private boolean poisoned;
+  private int acknowledgements;
   private final HttpClient browser =
-      HttpClient.newBuilder()
-          .connectTimeout(Duration.ofSeconds(1))
-          .version(HttpClient.Version.HTTP_1_1)
-          .build();
+      new EpochHttpClient(
+          HttpClient.newBuilder()
+              .connectTimeout(Duration.ofSeconds(1))
+              .version(HttpClient.Version.HTTP_1_1)
+              .build(),
+          () -> {
+            if (frozen) throw new IllegalStateException("The dataset is frozen.");
+            return epoch.get();
+          });
 
   MeasurementFixture(Path root, Path directory, ComparisonArm arm) throws Exception {
     this.root = root.toRealPath();
@@ -104,15 +114,80 @@ final class MeasurementFixture implements AutoCloseable {
     return receiverPorts.getFirst();
   }
 
+  URI issuerEndpoint() {
+    if (meter == null) throw new IllegalStateException("The historical binary has no issuer.");
+    return URI.create("https://localhost:" + meter.port() + "/v1/hold-permits");
+  }
+
   void prepare() throws Exception {
     prepare(100);
   }
 
-  void prepare(int count) throws Exception {
+  synchronized void prepare(int count) throws Exception {
+    quiesce();
     actors.clear();
     database.reset(count);
+    resume();
     for (int actor = 0; actor < count; actor++)
       actors.add(new BrowserActor(browser, receiverPorts.get(actor % 2), database.session(actor)));
+  }
+
+  String epoch() {
+    return epoch.get();
+  }
+
+  int acknowledgedServices() {
+    return acknowledgements;
+  }
+
+  /** Close both receivers before draining detached issuer work; stale epochs remain rejected. */
+  synchronized void quiesce() throws Exception {
+    if (poisoned) throw new UnresolvedServerWork();
+    if (frozen) return;
+    frozen = true;
+    acknowledgements = 0;
+    try {
+      if (!arm.signed()) {
+        // The pinned historical handler is synchronous and has no external issuer. A missing
+        // complete response provides no server acknowledgement, even if a later retry succeeds.
+        ResponseAcknowledgements.require(actors);
+        acknowledgements = 2;
+        return;
+      }
+      for (Child child : children)
+        if (!child.role.equals("issuer")) {
+          control(child, "FREEZE", epoch.get());
+          acknowledgements++;
+        }
+      for (Child child : children)
+        if (child.role.equals("issuer")) {
+          control(child, "FREEZE", epoch.get());
+          acknowledgements++;
+        }
+    } catch (Exception incomplete) {
+      poisoned = true;
+      if (!arm.signed()) close();
+      if (incomplete instanceof InterruptedException) Thread.currentThread().interrupt();
+      throw new UnresolvedServerWork();
+    }
+  }
+
+  synchronized void resume() throws Exception {
+    if (poisoned || !frozen) throw new UnresolvedServerWork();
+    String next = UUID.randomUUID().toString();
+    if (arm.signed()) {
+      // The issuer must accept the new epoch before a receiver can delegate new work.
+      for (Child child : children) if (child.role.equals("issuer")) control(child, "RESUME", next);
+      for (Child child : children) if (!child.role.equals("issuer")) control(child, "RESUME", next);
+    }
+    epoch.set(next);
+    frozen = false;
+  }
+
+  synchronized void advanceDecisionTo(java.time.Instant target) throws Exception {
+    quiesce();
+    database.advanceTo(target);
+    resume();
   }
 
   WorkloadIntent intent(int actor, int ordinal, String key) {
@@ -130,7 +205,8 @@ final class MeasurementFixture implements AutoCloseable {
       }
   }
 
-  ObservationSnapshot observations() throws Exception {
+  synchronized ObservationSnapshot observations() throws Exception {
+    quiesce();
     Map<String, Map<String, StageRecorder.StageValue>> stages =
         arm.signed() ? new TreeMap<>() : null;
     Map<String, StageRecorder.PermitSizes> sizes = arm.signed() ? new TreeMap<>() : null;
@@ -139,26 +215,14 @@ final class MeasurementFixture implements AutoCloseable {
       cpu.put(
           child.role, child.process.info().totalCpuDuration().map(Duration::toNanos).orElse(null));
       if (!arm.signed()) continue;
-      String request = UUID.randomUUID().toString();
-      Files.writeString(
-          child.control.resolve("snapshot.request"), request, StandardCharsets.US_ASCII);
-      Path file = child.control.resolve(request + ".json");
-      long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-      while (!Files.isRegularFile(file)) {
-        if (!child.process.isAlive() || System.nanoTime() > deadline)
-          throw new IOException("An owned observation process is unavailable.");
-        Thread.sleep(10);
-      }
-      if (Files.size(file) > 32768)
-        throw new IOException("An observation exceeded its schema bound.");
-      var snapshot = JSON.readValue(Files.readAllBytes(file), ChildSnapshot.class);
+      var snapshot = control(child, "SNAPSHOT", epoch.get());
       if (!snapshot
-          .stages
+          .stages()
           .keySet()
           .equals(Set.of("LEDGER", "SIGN", "ISSUER_CALL", "VERIFY", "BOOKING")))
         throw new IOException("Unknown stage observations.");
-      stages.put(child.role, snapshot.stages);
-      sizes.put(child.role, snapshot.permitSizes);
+      stages.put(child.role, snapshot.stages());
+      sizes.put(child.role, snapshot.permitSizes());
     }
     long sent = actors.stream().mapToLong(BrowserActor::sentEntityBytes).sum(),
         received = actors.stream().mapToLong(BrowserActor::receivedEntityBytes).sum();
@@ -168,7 +232,37 @@ final class MeasurementFixture implements AutoCloseable {
         Collections.unmodifiableMap(cpu),
         meter == null ? null : meter.snapshot(),
         sent,
-        received);
+        received,
+        new Boundary(
+            arm.signed() ? "SERVER_FENCE" : "SYNCHRONOUS_RESPONSE_ACK", 2, arm.signed() ? 1 : 0));
+  }
+
+  private FixtureControl.Reply control(Child child, String operation, String generation)
+      throws Exception {
+    String id = UUID.randomUUID().toString();
+    Path temporary = child.control.resolve(id + ".command.tmp"),
+        request = child.control.resolve(id + ".request");
+    Files.writeString(
+        temporary,
+        JSON.writeValueAsString(new FixtureControl.Command(id, operation, generation)),
+        StandardCharsets.UTF_8,
+        StandardOpenOption.CREATE_NEW);
+    Files.move(temporary, request, StandardCopyOption.ATOMIC_MOVE);
+    Path response = child.control.resolve(id + ".json");
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(12);
+    while (!Files.isRegularFile(response)) {
+      if (!child.process.isAlive() || System.nanoTime() > deadline)
+        throw new UnresolvedServerWork();
+      Thread.sleep(10);
+    }
+    if (Files.size(response) > 32768) throw new UnresolvedServerWork();
+    var reply = JSON.readValue(Files.readAllBytes(response), FixtureControl.Reply.class);
+    if (!reply.id().equals(id)
+        || !reply.success()
+        || !reply.epoch().equals(generation)
+        || reply.active() != 0
+        || reply.frozen() != !operation.equals("RESUME")) throw new UnresolvedServerWork();
+    return reply;
   }
 
   private void start(String role, int port, int identity) throws Exception {
@@ -212,6 +306,7 @@ final class MeasurementFixture implements AutoCloseable {
     env.put("SLOTKEEPER_DB_URL", database.jdbc());
     env.put("SLOTKEEPER_INSTANCE_ID", instance.toString());
     env.put("SLOTKEEPER_MAINTENANCE_ENABLED", "false");
+    env.put("SLOTKEEPER_FIXTURE_EPOCH", epoch.get());
     if (role.equals("issuer")) {
       var pins = LocalMaterial.pins(material, STORE_PASSWORD.toCharArray());
       env.put("SLOTKEEPER_ISSUER_PASSWORD", FixtureDatabase.ISSUER_PASSWORD);
@@ -340,8 +435,7 @@ final class MeasurementFixture implements AutoCloseable {
 
   private record Child(String role, Process process, Path control, UUID instance) {}
 
-  private record ChildSnapshot(
-      Map<String, StageRecorder.StageValue> stages, StageRecorder.PermitSizes permitSizes) {}
+  record Boundary(String mode, int acknowledgedReceivers, int acknowledgedIssuers) {}
 
   record ObservationSnapshot(
       Map<String, Map<String, StageRecorder.StageValue>> stages,
@@ -349,7 +443,8 @@ final class MeasurementFixture implements AutoCloseable {
       Map<String, Long> wholeProcessCpuNanos,
       EncryptedByteMeter.Totals encryptedBytes,
       long browserRequestEntityBytes,
-      long browserResponseEntityBytes) {
+      long browserResponseEntityBytes,
+      Boundary boundary) {
     ObservationSnapshot minus(ObservationSnapshot before) {
       var cpu = new TreeMap<String, Long>();
       for (var entry : wholeProcessCpuNanos.entrySet()) {
@@ -393,7 +488,8 @@ final class MeasurementFixture implements AutoCloseable {
           cpu,
           encryptedBytes == null ? null : encryptedBytes.minus(before.encryptedBytes),
           browserRequestEntityBytes - before.browserRequestEntityBytes,
-          browserResponseEntityBytes - before.browserResponseEntityBytes);
+          browserResponseEntityBytes - before.browserResponseEntityBytes,
+          boundary);
     }
 
     private static Long subtract(Long after, Long before) {

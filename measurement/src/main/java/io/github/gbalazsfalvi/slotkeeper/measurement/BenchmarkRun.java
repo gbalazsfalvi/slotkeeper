@@ -60,6 +60,10 @@ final class BenchmarkRun {
           execution = Outcome.PASS;
           failure = ArmRun.Failure.NONE;
         } catch (Exception failed) {
+          if (failed instanceof UnresolvedServerWork) {
+            execution = Outcome.INCOMPLETE;
+            failure = ArmRun.Failure.SERVER_DRAIN;
+          }
           var diagnostic = new TreeMap<String, Object>();
           diagnostic.put("phase", phase);
           diagnostic.put("exceptionType", failed.getClass().getSimpleName());
@@ -95,7 +99,9 @@ final class BenchmarkRun {
             failure = ArmRun.Failure.INTERRUPTED;
           }
           System.out.println(
-              "Arm observation retained as ERROR; inspect its owned private fixture, not a fabricated zero.");
+              "Arm observation retained as "
+                  + execution
+                  + "; inspect its owned private fixture, not a fabricated zero.");
         }
         var run = new ArmRun(seed, arm, execution, failure, physical, logical);
         runs.add(run);

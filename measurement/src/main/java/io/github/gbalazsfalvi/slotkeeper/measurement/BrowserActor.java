@@ -20,6 +20,8 @@ final class BrowserActor {
   private final String csrfHeader, csrf;
   private final Map<String, UUID> reservations = new ConcurrentHashMap<>();
   private final LongAdder sent = new LongAdder(), received = new LongAdder();
+  private final java.util.concurrent.atomic.AtomicBoolean unacknowledged =
+      new java.util.concurrent.atomic.AtomicBoolean();
 
   BrowserActor(HttpClient http, int port, String cookie) throws Exception {
     this.http = http;
@@ -104,6 +106,10 @@ final class BrowserActor {
     return received.sum();
   }
 
+  boolean hasUnacknowledgedExchange() {
+    return unacknowledged.get();
+  }
+
   private Exchange exchange(String path, byte[] body, String key, long deadline) {
     CompletableFuture<HttpResponse<byte[]>> pending = null;
     try {
@@ -147,7 +153,10 @@ final class BrowserActor {
       }
       return new Exchange(response.statusCode(), code, id, retry);
     } catch (Exception unavailable) {
-      if (pending != null) pending.cancel(true);
+      if (pending != null) {
+        unacknowledged.set(true);
+        pending.cancel(true);
+      }
       if (unavailable instanceof InterruptedException) Thread.currentThread().interrupt();
       return new Exchange(0, "TRANSPORT_ERROR", null, 0);
     }

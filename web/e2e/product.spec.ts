@@ -221,6 +221,7 @@ test("a stale last-slot selection shows conflict and refreshes availability", as
 }, testInfo) => {
   const other = await browser.newContext({
     baseURL: testInfo.project.use.baseURL ?? "http://127.0.0.1:4190",
+    extraHTTPHeaders: testInfo.project.use.extraHTTPHeaders,
   });
   const otherPage = await other.newPage();
   try {

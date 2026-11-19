@@ -14,7 +14,8 @@ record ArmRun(
     NONE,
     PREREQUISITE,
     EXECUTION,
-    INTERRUPTED
+    INTERRUPTED,
+    SERVER_DRAIN
   }
 
   ArmRun {

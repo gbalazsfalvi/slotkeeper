@@ -45,6 +45,7 @@ final class LoadDriver {
     }
     offered.sort(Comparator.comparingLong(Offered::arrivalMillis));
     var before = fixture.observations();
+    fixture.resume();
     long begins = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(100);
     var peak = new AtomicInteger();
     var active = new AtomicInteger();

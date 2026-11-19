@@ -44,6 +44,9 @@ export default defineConfig({
     trace: "off",
     screenshot: "only-on-failure",
     video: "off",
+    extraHTTPHeaders: process.env.SLOTKEEPER_BROWSER_EPOCH
+      ? { "X-Slotkeeper-Fixture-Epoch": process.env.SLOTKEEPER_BROWSER_EPOCH }
+      : {},
   },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 1050 } } },

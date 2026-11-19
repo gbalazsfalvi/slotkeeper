@@ -50,6 +50,8 @@ The evidence commands use fresh, loopback-only disposable fixtures and preserve 
 
 ## Inspect results
 
+**Collection qualification:** the completed comparison below predates the server-work fence correction found during final review. Its original observations remain intact; complete server-state attribution and dataset independence were not established. [Review and correction](docs/PQC_REVIEW.md) describe the issue and the fresh verification in progress.
+
 The fresh security rehearsal passed all 15 categories. It reran 201 Java results and 18 React tests; eight actual desktop/mobile browser journeys also passed. In the two-JVM SQL race, all 100 counted actors had verified permits: one reservation, one redemption, 99 slot conflicts and zero observed invariant violations. These functional results are separate from the frozen physical-load gates.
 
 The five-arm comparison completed all 15 runs and retains **50 PASS / 4 FAIL** gates. The normal ML-DSA/budget-on arm met its applicable gates in all three seeds; its benign p95 was 128–241 ms and quiet-workspace success was 100/100 each time. The single-actor logical occupancy study fell from 18 to four slot-minutes. Many valid actors still held 200 slots, and competing-slot attempts exposed a legitimate-user cost. These are bounded local observations.
