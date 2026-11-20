@@ -1,5 +1,11 @@
 # Local delivery record
 
+## Resumed closeout — host prerequisite still open
+
+The resumed readiness audits ended NOT_READY; no additional acceptance collection started. [Numeric observations and checkout preflight](evidence/pqc-readiness-resumption/README.md) preserve each window and the read-only 262-input Git comparison. The predicted normal checkout differs only in the five already documented non-Java line endings. That prediction does not replace an actual canonical build or functional/preservation proof.
+
+The owner declined implementer intervention in another project's container. No external container operation occurred, and canonical main remains at `76c7f4e`. The latest complete performance result is still 45 PASS / 9 FAIL; current source, frozen workload, resource ceilings and all acceptance thresholds remain unchanged. A fresh actual available-capacity observation remains the prerequisite for the one additional complete comparison and subsequent local adoption.
+
 ## Performance correction — post-review residual result
 
 The current input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2` has **223 Java results, 18 React tests, 15/15 security categories and 8/8 browser cases PASS**, but its latest complete comparison is **45 PASS / 9 FAIL**. All fifteen executions completed with no source drift. [Current original exports](evidence/pqc-admission-performance-residual/README.md) preserve that FAIL, the overnight ERROR, numeric check provenance and the selected waiting profile. The frozen workload, resources and thresholds remain unchanged.

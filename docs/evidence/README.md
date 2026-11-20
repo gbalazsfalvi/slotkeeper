@@ -2,6 +2,7 @@
 
 | Collection | Status and interpretation |
 | --- | --- |
+| [Resumed readiness and checkout preflight](pqc-readiness-resumption/README.md) | Bounded owner-managed observations NOT_READY; no new acceptance run. All 262 committed inputs match after Git normalization; actual canonical adoption remains pending. |
 | [Post-review residual result](pqc-admission-performance-residual/README.md) | 223 Java/18 React/15 security/8 browser PASS; complete unchanged comparison45 PASS / 9 FAIL. Includes overnight ERROR, exact exports, selected waiting profile and bounded host-readiness observations; performance closeout pending. |
 | [Pre-review performance correction](pqc-admission-performance/README.md) | 54/54 unchanged gates in one complete fifteen-arm collection; fresh 221 Java/18 React/15 security/8 browser checks. Original failures, earlier correction 52/2 and verification errors remain inspectable. |
 | [Clock connection diagnostic](pqc-clock-reuse-diagnostic/README.md) | Selected preserved-binary before/after physical observations. Diagnostic only; original workload and all 100 loaded JAR hashes are explicit. |
