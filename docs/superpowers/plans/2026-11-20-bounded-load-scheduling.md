@@ -28,11 +28,11 @@ Local only; English code/comments/docs. Frozen workload4502 unchanged, all54 thr
 
 **Interfaces:** TimedHoldDriver.Offer(BrowserActor,WorkloadIntent,long offeredNanos,long randomSeed); execute(List<Offer>) -> Run(samples,maximumConcurrentIntents,maximumActiveWorkers,maximumPendingContinuations). BrowserActor.startHold(intent,offeredNanos,deadlineMillis,Random) -> Hold with attempt(), readyAtNanos(), finished(), sample(); one continuation owns each state at a time. The legacy hold method drives the same state synchronously.
 
-- [ ] Add actual loopback-HTTP tests for retry isolation with an independently successful quiet control, a past-due offer, overlong Retry-After,512/513 admission and interrupted-run cleanup. No mocked database or product-capacity claim.
-- [ ] Extract the old sixteen-worker blocking loop into TimedHoldDriver without fixing it; watch the quiet-isolation regression fail for actual deadline loss.
-- [ ] Extract resumable attempt/retry state and use the sixteen-thread scheduled executor for only ready steps. Bound admitted offers to512; keep at most one continuation per offer and preserve all sample/timing semantics.
-- [ ] Wire LoadDriver's unchanged offered list/seed mapping to TimedHoldDriver, add explicit driver-model/cap/peak metadata, preserve epoch/body fences and real invariant queries.
-- [ ] Pass all focused measurement unit tests, formatting and Javadoc; commit. Record actual source and test outputs.
+- [x] Add actual loopback-HTTP tests for retry isolation with an independently successful quiet control, a past-due offer, overlong Retry-After,512/513 admission and interrupted-run cleanup. No mocked database or product-capacity claim.
+- [x] Extract the old sixteen-worker blocking loop into TimedHoldDriver without fixing it; watch the quiet-isolation regression fail for actual deadline loss.
+- [x] Extract resumable attempt/retry state and use the sixteen-thread scheduled executor for only ready steps. Bound admitted offers to512; keep at most one continuation per offer and preserve all sample/timing semantics.
+- [x] Wire LoadDriver's unchanged offered list/seed mapping to TimedHoldDriver, add explicit driver-model/cap/peak metadata, preserve epoch/body fences and real invariant queries.
+- [x] Pass all focused measurement unit tests, formatting and Javadoc; commit. Record actual source and test outputs.
 
 ### Task2: Verify and close the correction
 

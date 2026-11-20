@@ -2,7 +2,6 @@ package io.github.gbalazsfalvi.slotkeeper.measurement;
 
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Fixed offered arrivals and bounded retries; queue lateness counts against the original deadline.
@@ -47,51 +46,22 @@ final class LoadDriver {
     var before = fixture.observations();
     fixture.resume();
     long begins = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(100);
-    var peak = new AtomicInteger();
-    var active = new AtomicInteger();
-    var futures = new ArrayList<Future<LabeledSample>>();
-    var executor =
-        new ThreadPoolExecutor(
-            16,
-            16,
-            0,
-            TimeUnit.MILLISECONDS,
-            new ArrayBlockingQueue<>(512),
-            new ThreadPoolExecutor.AbortPolicy());
-    var cohorts = new TreeMap<String, List<RequestSample>>();
-    try {
-      for (int index = 0; index < offered.size(); index++) {
-        var job = offered.get(index);
-        long arrival = begins + TimeUnit.MILLISECONDS.toNanos(job.arrivalMillis);
-        long requestSeed = seed ^ index;
-        futures.add(
-            executor.submit(
-                () -> {
-                  long delay = arrival - System.nanoTime();
-                  if (delay > 0) TimeUnit.NANOSECONDS.sleep(delay);
-                  int now = active.incrementAndGet();
-                  peak.accumulateAndGet(now, Math::max);
-                  try {
-                    return new LabeledSample(
-                        job.cohort,
-                        fixture
-                            .actors()
-                            .get(job.intent.subject())
-                            .hold(job.intent, arrival, 5000, new Random(requestSeed)));
-                  } finally {
-                    active.decrementAndGet();
-                  }
-                }));
-      }
-      for (var future : futures) {
-        var sample = future.get(45, TimeUnit.SECONDS);
-        cohorts.computeIfAbsent(sample.cohort, ignored -> new ArrayList<>()).add(sample.sample);
-      }
-    } finally {
-      executor.shutdownNow();
-      if (!executor.awaitTermination(8, TimeUnit.SECONDS))
-        throw new IllegalStateException("Owned workload did not drain.");
+    var requests = new ArrayList<TimedHoldDriver.Offer>();
+    for (int index = 0; index < offered.size(); index++) {
+      var job = offered.get(index);
+      requests.add(
+          new TimedHoldDriver.Offer(
+              fixture.actors().get(job.intent.subject()),
+              job.intent,
+              begins + TimeUnit.MILLISECONDS.toNanos(job.arrivalMillis),
+              seed ^ index));
     }
+    var execution = TimedHoldDriver.execute(requests);
+    var cohorts = new TreeMap<String, List<RequestSample>>();
+    for (int index = 0; index < offered.size(); index++)
+      cohorts
+          .computeIfAbsent(offered.get(index).cohort, ignored -> new ArrayList<>())
+          .add(execution.samples().get(index));
     var after = fixture.observations();
     var summaries = new TreeMap<String, WorkloadSummary>();
     for (var cohort : cohorts.entrySet())
@@ -100,7 +70,13 @@ final class LoadDriver {
     return new PhysicalResult(
         workload,
         "PHYSICAL_MONOTONIC",
-        peak.get(),
+        execution.maximumConcurrentIntents(),
+        new DriverScheduling(
+            "BOUNDED_READY_ATTEMPTS_V2",
+            16,
+            512,
+            execution.maximumActiveWorkers(),
+            execution.maximumPendingContinuations()),
         summaries,
         cohorts,
         after.minus(before),
@@ -109,12 +85,19 @@ final class LoadDriver {
 
   private record Offered(String cohort, WorkloadIntent intent, long arrivalMillis) {}
 
-  private record LabeledSample(String cohort, RequestSample sample) {}
+  /** Actual client execution model; live logical intents may wait without occupying a worker. */
+  record DriverScheduling(
+      String model,
+      int workerLimit,
+      int pendingLimit,
+      int maximumActiveWorkers,
+      int maximumPendingContinuations) {}
 
   record PhysicalResult(
       String workload,
       String timeMode,
       int maximumConcurrentIntents,
+      DriverScheduling driverScheduling,
       Map<String, WorkloadSummary> summaries,
       Map<String, List<RequestSample>> samples,
       MeasurementFixture.ObservationSnapshot observations,

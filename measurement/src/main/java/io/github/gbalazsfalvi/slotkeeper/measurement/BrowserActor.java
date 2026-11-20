@@ -54,11 +54,67 @@ final class BrowserActor {
       throw new IOException("Synthetic session was not authenticated.");
   }
 
+  /** Drives the same retry state synchronously for sequential logical/functional scenarios. */
   RequestSample hold(WorkloadIntent intent, long offeredNanos, int deadlineMillis, Random random) {
-    long deadline = offeredNanos + TimeUnit.MILLISECONDS.toNanos(deadlineMillis);
-    int attempts = 0;
-    Exchange terminal = new Exchange(0, "DEADLINE_EXCEEDED", null, 0);
-    while (System.nanoTime() < deadline) {
+    Hold hold = startHold(intent, offeredNanos, deadlineMillis, random);
+    while (!hold.finished()) {
+      long delay = hold.readyAtNanos() - System.nanoTime();
+      if (delay > 0) {
+        try {
+          TimeUnit.NANOSECONDS.sleep(delay);
+        } catch (InterruptedException interrupted) {
+          Thread.currentThread().interrupt();
+          hold.finish();
+          break;
+        }
+      }
+      hold.attempt();
+    }
+    return hold.sample();
+  }
+
+  /** Creates one serial state; physical callers schedule its ready transitions without sleeping. */
+  Hold startHold(WorkloadIntent intent, long offeredNanos, int deadlineMillis, Random random) {
+    return new Hold(intent, offeredNanos, deadlineMillis, random);
+  }
+
+  /** One intent owns one retry continuation; a handoff occurs only after an attempt returns. */
+  final class Hold {
+    private final WorkloadIntent intent;
+    private final long offeredNanos;
+    private final long deadline;
+    private final Random random;
+    private long readyAt;
+    private int attempts;
+    private Exchange terminal = new Exchange(0, "DEADLINE_EXCEEDED", null, 0);
+    private RequestSample completed;
+
+    private Hold(WorkloadIntent intent, long offeredNanos, int deadlineMillis, Random random) {
+      this.intent = Objects.requireNonNull(intent);
+      this.offeredNanos = offeredNanos;
+      this.deadline = offeredNanos + TimeUnit.MILLISECONDS.toNanos(deadlineMillis);
+      this.random = Objects.requireNonNull(random);
+      readyAt = offeredNanos;
+    }
+
+    long readyAtNanos() {
+      return readyAt;
+    }
+
+    boolean finished() {
+      return completed != null;
+    }
+
+    /** Performs at most one original bounded exchange; idle time is represented by readyAt. */
+    void attempt() {
+      if (finished()) return;
+      long now = System.nanoTime();
+      if (now < readyAt)
+        throw new IllegalStateException("A hold attempt ran before its ready time.");
+      if (now >= deadline) {
+        finish();
+        return;
+      }
       attempts++;
       terminal =
           exchange(
@@ -68,23 +124,34 @@ final class BrowserActor {
               deadline);
       if (terminal.id != null) reservations.put(intent.key(), terminal.id);
       if ((terminal.status != 0 && terminal.status != 429 && terminal.status != 503)
-          || attempts >= 150) break;
-      long pause = Math.max(40 + random.nextInt(61), terminal.retryAfter * 1000L);
-      if (System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(pause) >= deadline) break;
-      try {
-        Thread.sleep(pause);
-      } catch (InterruptedException interrupted) {
-        Thread.currentThread().interrupt();
-        break;
+          || attempts >= 150) {
+        finish();
+        return;
       }
+      long pause = Math.max(40 + random.nextInt(61), terminal.retryAfter * 1000L);
+      now = System.nanoTime();
+      if (now + TimeUnit.MILLISECONDS.toNanos(pause) >= deadline
+          || Thread.currentThread().isInterrupted()) finish();
+      else readyAt = now + TimeUnit.MILLISECONDS.toNanos(pause);
     }
-    long finished = System.nanoTime();
-    return new RequestSample(
-        terminal.status,
-        terminal.code,
-        Math.max(0, finished - offeredNanos),
-        finished <= deadline,
-        attempts);
+
+    RequestSample sample() {
+      if (!finished())
+        throw new IllegalStateException("An unfinished intent has no terminal sample.");
+      return completed;
+    }
+
+    private void finish() {
+      if (finished()) return;
+      long finishedAt = System.nanoTime();
+      completed =
+          new RequestSample(
+              terminal.status,
+              terminal.code,
+              Math.max(0, finishedAt - offeredNanos),
+              finishedAt <= deadline,
+              attempts);
+    }
   }
 
   int cancel(WorkloadIntent intent) {
