@@ -95,7 +95,20 @@ class DatabaseTimeTest {
 
   @Test
   void aPastObservationAheadOfWallTimeDoesNotBreakHoldConfirmOrCancel() {
-    Instant known = advance(Duration.ofSeconds(5));
+    Instant previous =
+        sql.queryForObject(
+                "UPDATE decision_clock SET last_observed=GREATEST(last_observed,clock_timestamp())"
+                    + "+interval '45 seconds' WHERE id=1 RETURNING last_observed",
+                OffsetDateTime.class)
+            .toInstant();
+    // The fixture advances from the recorded decision time even when wall time trails it.
+    Instant known =
+        sql.queryForObject(
+                "UPDATE decision_clock SET last_observed=GREATEST(last_observed,clock_timestamp())"
+                    + "+interval '5 seconds' WHERE id=1 RETURNING last_observed",
+                OffsetDateTime.class)
+            .toInstant();
+    assertFalse(known.isBefore(previous.plusSeconds(5)));
     ReservationView held =
         service.createHold(
             actor,
@@ -474,16 +487,6 @@ class DatabaseTimeTest {
     sql.execute("DROP TRIGGER clock_backend_audit ON decision_clock");
     sql.execute("DROP FUNCTION record_clock_backend()");
     sql.execute("DROP TABLE clock_backend_observations");
-  }
-
-  private Instant advance(Duration offset) {
-    Instant future =
-        sql.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class)
-            .toInstant()
-            .plus(offset);
-    sql.update(
-        "UPDATE decision_clock SET last_observed=? WHERE id=1", future.atOffset(ZoneOffset.UTC));
-    return future;
   }
 
   private Instant stored() {
