@@ -45,7 +45,7 @@ final class TimedHoldDriver {
       for (var job : jobs) samples.add(job.result.get(45, TimeUnit.SECONDS));
       return new Run(
           List.copyOf(samples),
-          runner.logicalPeak.get(),
+          logicalPeak(accepted, samples),
           runner.workerPeak.get(),
           runner.pendingPeak.get());
     } finally {
@@ -53,11 +53,33 @@ final class TimedHoldDriver {
     }
   }
 
+  /** Includes first-dispatch waiting, using the same original offered time as latency. */
+  private static int logicalPeak(List<Offer> offers, List<RequestSample> samples) {
+    var events = new ArrayList<LifeEvent>();
+    for (int index = 0; index < offers.size(); index++) {
+      long offered = offers.get(index).offeredNanos();
+      long elapsed = samples.get(index).elapsedNanos();
+      if (elapsed > 0) {
+        events.add(new LifeEvent(offered, 1));
+        events.add(new LifeEvent(offered + elapsed, -1));
+      }
+    }
+    // Lifetimes are half-open: a completion at t precedes an arrival at that same t.
+    events.sort(Comparator.comparingLong(LifeEvent::at).thenComparingInt(LifeEvent::change));
+    int live = 0, peak = 0;
+    for (var event : events) {
+      live += event.change();
+      peak = Math.max(peak, live);
+    }
+    return peak;
+  }
+
+  private record LifeEvent(long at, int change) {}
+
   /** A single continuation owns the mutable retry state; queue publication is its handoff. */
   private static final class Job {
     private final BrowserActor.Hold hold;
     private final CompletableFuture<RequestSample> result = new CompletableFuture<>();
-    private boolean started;
 
     private Job(Offer offer) {
       hold =
@@ -74,7 +96,6 @@ final class TimedHoldDriver {
         new ScheduledThreadPoolExecutor(
             WORKERS, Thread.ofPlatform().daemon().name("physical-http-worker-", 0).factory());
     private final AtomicBoolean closed = new AtomicBoolean();
-    private final AtomicInteger logical = new AtomicInteger(), logicalPeak = new AtomicInteger();
     private final AtomicInteger workers = new AtomicInteger(), workerPeak = new AtomicInteger();
     private final AtomicInteger pending = new AtomicInteger(), pendingPeak = new AtomicInteger();
 
@@ -108,20 +129,14 @@ final class TimedHoldDriver {
     private void step(Job job) {
       pending.decrementAndGet();
       if (closed.get() || job.result.isDone()) return;
-      if (!job.started) {
-        job.started = true;
-        logicalPeak.accumulateAndGet(logical.incrementAndGet(), Math::max);
-      }
       workerPeak.accumulateAndGet(workers.incrementAndGet(), Math::max);
       boolean again = false;
       try {
         job.hold.attempt();
         if (job.hold.finished()) {
-          logical.decrementAndGet();
           job.result.complete(job.hold.sample());
         } else again = true;
       } catch (Throwable failure) {
-        logical.decrementAndGet();
         job.result.completeExceptionally(failure);
       } finally {
         workers.decrementAndGet();

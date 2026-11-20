@@ -77,6 +77,25 @@ class TimedHoldDriverTest {
   }
 
   @Test
+  void liveLogicalPeakIncludesOffersWaitingForTheirFirstWorker() throws Exception {
+    quietDelayMillis = 300;
+    long offered = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(100);
+    var offers = new ArrayList<TimedHoldDriver.Offer>();
+    for (int index = 0; index < 17; index++)
+      offers.add(
+          new TimedHoldDriver.Offer(actor, intent(QUIET, "same-time-" + index), offered, index));
+    var result = TimedHoldDriver.execute(offers);
+    assertTrue(
+        result.samples().stream()
+            .allMatch(sample -> sample.successful() && sample.attempts() == 1));
+    assertEquals(
+        17,
+        result.maximumConcurrentIntents(),
+        "An offered intent is live while it awaits its first worker, even without retries.");
+    assertTrue(result.maximumActiveWorkers() <= 16);
+  }
+
+  @Test
   void lateOfferKeepsItsOriginalDeadlineAndNeverStartsHttp() throws Exception {
     long offered = System.nanoTime() - TimeUnit.SECONDS.toNanos(6);
     var result =
