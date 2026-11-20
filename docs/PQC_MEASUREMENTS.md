@@ -65,25 +65,15 @@ Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or inte
 
 ## Performance correction — complete unchanged comparison
 
-The [current snapshot](evidence/pqc-admission-performance/README.md) is a complete, uninterrupted fifteen-arm collection at input SHA-256 `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0` and verified executable-code revision `254f016`. Later documentation commits are outside the measured input set. Fresh verification passed 221 Java results from 41 newly written XML files, 18 React tests and fifteen security categories. All eight actual desktop/mobile journeys passed with retries disabled, under the same exact input identity.
+The latest post-review [complete comparison](evidence/pqc-admission-performance-residual/README.md) is **45 PASS / 9 FAIL**, all fifteen completed executions, no source drift, input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2`. Fresh whole verification passed 223 Java results from 41 newly written XML reports, 18 React tests and all fifteen security categories; eight actual browser cases passed with retries disabled under that same input. The code's first-acquisition/shutdown fix is functionally verified, but performance acceptance is still open.
 
-The comparison has **54 PASS, zero FAIL/ERROR/INCOMPLETE gates**, fifteen completed executions and no source drift. The workload remains SHA-256 `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`. All offered arrivals, three seeds, five arms, resource limits, sixteen workers, 512 queue positions, warmup, five-second offered deadlines, two-second attempts, retries, completion fences and thresholds remain unchanged. No performance arm was recovered in isolation.
+Seeds, five arms, schedules, resources, sixteen workers, 512 queue positions, warmup, offered deadlines, two-second attempts, retries, completion fences and every threshold are unchanged. All nine failed gates and their exact observations remain in the [current snapshot](evidence/pqc-admission-performance-residual/README.md#observed-failures). The overnight post-review interruption remains ERROR with 46 PASS / 8 INCOMPLETE gates; it is not a successful recovery assembly.
 
-Benign successes were 3000/3000. Each row below has exactly three observations; latency and logical-occupancy cells give median [min–max]. Raw per-seed successes remain explicit instead of substituting a median for a failed seed.
+The owner confirmed other intensive development tasks were running. A selected instrumented waiting profile observed end-to-end quiet p95 2959.2083 ms, separate dispatch-lateness p95 2854.5003 ms and attempt p95 179.4187 ms. These percentiles cannot be added. The 100 ms database sampler observed no blocked room/slot lock; short waits may be missed. Driver-observed machine CPU averaged 84.6013% in phase windows that include preparation; sampled GC pauses were below 23 ms. This supports queue amplification in that diagnostic and an uncontrolled shared-host limitation, not a unique explanation for every earlier failure.
 
-| Arm | Benign successes per seed | Benign p95 ms | Quiet successes per seed | Logical slot-minutes |
-| --- | --- | --- | --- | --- |
-| Historical v1 | 200–200 / 200 | 61.37 [60.72–70.04] | 100–100 / 100 | 18.00 [18.00–18.00] |
-| Ed25519, budget off | 200–200 / 200 | 79.74 [75.08–107.16] | 100–100 / 100 | 18.00 [18.00–18.00] |
-| Ed25519, budget on | 200–200 / 200 | 86.36 [84.11–94.00] | 100–100 / 100 | 4.00 [4.00–4.00] |
-| ML-DSA-65, budget off | 200–200 / 200 | 85.52 [85.02–98.11] | 100–100 / 100 | 18.00 [18.00–18.00] |
-| ML-DSA-65, budget on | 200–200 / 200 | 95.02 [92.87–95.27] | 100–100 / 100 | 4.00 [4.00–4.00] |
+The [bounded readiness rule](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY` in its [recorded observations](evidence/pqc-admission-performance-residual/host-readiness.json). It permits at most one further full repetition after available capacity is independently observed. No unrelated workload, CPU affinity, power policy or resource limit was changed. Performance closeout and canonical adoption remain pending.
 
-The largest of the six paired ML-DSA overhead observations was 18.38 ms against 150 ms. Normal ML-DSA/budget-on quiet successes were 100, 100, 100/100 in seed order. Paired logical single-actor occupancy reductions ranged from 77.78% to 77.78%. [All repetitions and metric-specific ranges](evidence/pqc-admission-performance/comparison/analysis.md) retain the many-actor and competing-slot usability results too.
-
-The [cause investigation](research/2026-11-19-pqc-performance-correction.md) separates demonstrated connection churn, unnecessary room serialization and instrumented client queue amplification. Selected diagnostics are separate from this acceptance collection. Historical timing samples do not establish a unique cause for every old missed deadline. Three repetitions on a shared native host do not establish population confidence, algorithm-only cost or production capacity.
-
-The snapshot also retains the first complete correction attempt, **52 PASS / 2 FAIL**, and two earlier verification ERROR exports. The original fenced **49 PASS / 5 FAIL** assembly below and the qualified pre-fence collection remain immutable. Current results do not erase an earlier failure or reassign it to a different source identity.
+The [pre-review 54/54 collection](evidence/pqc-admission-performance/README.md) remains unchanged at its original input. The original 49/5 and first correction 52/2 observations remain inspectable. No earlier passing collection or selected diagnostic is substituted for this post-review failed result.
 
 ## Fenced collection — final local observations
 

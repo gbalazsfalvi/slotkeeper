@@ -2,7 +2,8 @@
 
 | Collection | Status and interpretation |
 | --- | --- |
-| [Final performance correction](pqc-admission-performance/README.md) | 54/54 unchanged gates in one complete fifteen-arm collection; fresh 221 Java/18 React/15 security/8 browser checks. Original failures, earlier correction 52/2 and verification errors remain inspectable. |
+| [Post-review residual result](pqc-admission-performance-residual/README.md) | 223 Java/18 React/15 security/8 browser PASS; complete unchanged comparison45 PASS / 9 FAIL. Includes overnight ERROR, exact exports, selected waiting profile and bounded host-readiness observations; performance closeout pending. |
+| [Pre-review performance correction](pqc-admission-performance/README.md) | 54/54 unchanged gates in one complete fifteen-arm collection; fresh 221 Java/18 React/15 security/8 browser checks. Original failures, earlier correction 52/2 and verification errors remain inspectable. |
 | [Clock connection diagnostic](pqc-clock-reuse-diagnostic/README.md) | Selected preserved-binary before/after physical observations. Diagnostic only; original workload and all 100 loaded JAR hashes are explicit. |
 | [Dispatch and room-lock diagnostic](pqc-dispatch-diagnostic/README.md) | Separate numeric dispatch/attempt timings and PostgreSQL wait samples. One sequential instrumented pair, not acceptance evidence; raw JFR remains private. |
 | [Earlier canonical local main adoption](pqc-admission-local-adoption/README.md) | Normal launch, existing-history preservation, two-receiver signed hold/replay/cancel and role/key isolation PASS for the earlier fenced implementation. Exact checkout manifest and five line-ending-only differences are explicit; this is not a new timed comparison. |

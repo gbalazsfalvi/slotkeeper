@@ -1,0 +1,49 @@
+{
+  "schema": "slotkeeper.pqc-comparison-plan.v1",
+  "frozenOn": "2026-11-19",
+  "seeds": [2026111901, 2026111902, 2026111903],
+  "arms": ["V1_BASELINE", "ED25519_BUDGET_OFF", "ED25519_BUDGET_ON", "ML_DSA_65_BUDGET_OFF", "ML_DSA_65_BUDGET_ON"],
+  "order": "Seeded shuffle of the five arms for each repetition; each arm owns a fresh database and three bounded JVMs except the historical two-receiver baseline.",
+  "baselineSha256": "78b286c6c4526fc0c5f2a576a39feb20fe5dd500052b3c2173dc3f9d959e9542",
+  "resources": {
+    "childJvmMaxHeapMiB": 256,
+    "childJvmActiveProcessorCount": 2,
+    "receiverProcesses": 2,
+    "issuerProcesses": 1,
+    "databaseCpuQuota": 2,
+    "databaseMemoryMiB": 512,
+    "httpLoadThreads": 16,
+    "httpLoadQueueBound": 512,
+    "note": "ActiveProcessorCount is a JVM sizing hint, not a physical CPU quota. Native children share the contended Windows host. PostgreSQL has an actual Docker quota. This is a local comparison, not a production capacity claim."
+  },
+  "physical": {
+    "clock": "System.nanoTime for arrival/deadline/latency; no owner clock advancement during physical workloads.",
+    "eligibleActors": 100,
+    "intentsPerActor": 2,
+    "benignArrivalSpacingMillis": 75,
+    "eligibleIntentDeadlineMillis": 5000,
+    "attemptTimeoutMillis": 2000,
+    "retry": "Same intent and key; retry only 429/503/transport failures, bounded by the original five-second deadline, with seeded 40-100 ms backoff. A Retry-After beyond that deadline ends the attempt. No hidden deadline extension.",
+    "setup": "Synthetic owner-preauthenticated sessions and actual CSRF requests, JVM/mTLS/application warmup outside timing. All HTTP authorization, CSRF, current membership, input, raw rate and booking controls remain active.",
+    "slots": "Two disjoint future slots per actor; no genuine conflicts in benign denominators. One workload reset after all owned requests drain; owner resets never overlap requests.",
+    "quiet": "50 Studio North actors, two intents each at 150 ms spacing; compare unstressed versus the same quiet schedule while Harbor has 300 offered attack intents at 20 ms spacing from 50 valid actors.",
+    "latency": "End-to-end eligible-intent latency, including bounded retries and offered-arrival lateness. Nearest-rank p50/p95/p99 over every eligible terminal result; successful-only percentiles are separately labeled.",
+    "cpuAllocation": "Aggregate calling-thread CPU nanoseconds and allocated bytes around ledger, sign, issuer-call, verify and booking stages. Async JSSE/JDBC/server work on other threads is excluded. Whole-process CPU is separately sampled through ProcessHandle; unsupported samples are null, never zero.",
+    "wire": "Opaque bounded loopback TCP bridge counts actual encrypted TLS bytes in both directions between receivers and issuer, including transport framing and any handshake during the measured interval. Warmup/health traffic excluded. Compact JWS bytes and request/response entity bytes are separate fields. Baseline issuer transport is not applicable, not a fake zero measurement."
+  },
+  "logical": {
+    "clock": "Owner advances the durable decision clock only after draining requests. Logical time is not elapsed physical time or throughput.",
+    "expiry": "One valid actor, ten 60-second rounds, two fresh-key holds per round at the same future slots. Existing 120-second TTL and two-live-hold cap stay active. Integrate all live unconfirmed intervals clipped to the declared 600-second decision horizon; record attempts, statuses, charges and observed occupied slot-minutes.",
+    "cancellation": "One valid actor, six sequential fresh hold/cancel cycles on one slot; observe nonrefundable approvals and safe cancellation. No owner changes business state between those actions.",
+    "manyActors": "100 valid actors, two fresh holds each on disjoint future slots, offered sequentially with bounded same-key retries. Measure total active holds and residual inventory use; per-actor limits do not identify a distributed population.",
+    "competingSlots": "An independent blocker owns one future slot. A legitimate actor tries that genuinely occupied slot with three distinct keys, then one free slot. Exclude genuine 409 conflicts from eligible denominators, but count a budget denial on the final free intent as a false positive. Report this deliberately adverse usability tradeoff separately from benign FPR."
+  },
+  "gates": {
+    "unauthorizedOrDuplicateEffects": 0,
+    "benignFalsePositiveRateStrictlyBelow": 0.01,
+    "quietSuccessFractionOfUnstressedAtLeast": 0.95,
+    "singleActorExpiryOccupancyReductionAtLeast": 0.50,
+    "mlDsaBenignP95OverSameTopologyEd25519MillisAtMost": 150
+  },
+  "interpretation": "Every seed remains visible. Summaries use medians plus min/max across three repetitions, not population confidence claims. Gate failures stay FAIL. Missing prerequisites remain ERROR/INCOMPLETE. No post-observation changes to workload, gates, seeds, deadlines or exclusions."
+}

@@ -79,7 +79,7 @@ The pair is sequential, instrumented and selected, so it is not acceptance evide
 
 The frozen driver still has sixteen workers, a 512-position queue and identical offered arrivals, deadlines and retry rules. No queue lateness is subtracted, no separate privileged quiet-worker pool is added, and no performance outcome is retried in isolation. The final gate remains a new complete, unchanged fifteen-arm collection under the final exact input identity, with both earlier failed collections retained.
 
-## Final unchanged acceptance result
+## Pre-review complete comparison - retained 54/54
 
 The [final complete collection](../evidence/pqc-admission-performance/README.md) passed **54/54 gates**, with all fifteen executions, no source drift and input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`. The frozen workload remains `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`. Fresh verification passed 221 Java results, 18 React tests, fifteen security categories and eight actual browser journeys under that same input identity.
 
@@ -92,3 +92,13 @@ The [final complete collection](../evidence/pqc-admission-performance/README.md)
 | 2026111903 | ML-DSA-65, budget on | ML_DSA_LATENCY_OVERHEAD | 941.41 ms | 8.76 ms | 150.00 ms |
 
 The first correction's additional two failed gates are also preserved in the snapshot; they were not selectively rerun. The final fifteen-arm repetition was performed after the demonstrated room-lock correction and its regressions, using the original load driver and resources. This is evidence that the final implementation met this declared local experiment. It does not prove a unique historical per-request cause or future production latency, and it does not convert policy-based occupancy reduction into a cryptographic anti-bot claim.
+
+## Post-review residual result on 20 November
+
+The Important lazy-startup/shutdown race found in review was reproduced against an actual PostgreSQL backend: one survived closure before the correction, where zero was required. The terminal shutdown flag and shared/exclusive lifecycle coordination close that ordering without dropping either concurrent observation position. All nineteen clock cases, then fresh whole verification (223 Java results, 18 React tests and 15 security categories) and eight actual browser cases passed under input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2`.
+
+The first complete post-review collection was interrupted by overnight host suspension during fixture startup: its ERROR retains 13 completed executions, two prerequisite failures and 46 PASS / 8 INCOMPLETE gates. The [preregistered complete replacement](../measurement/2026-11-20-complete-performance-repetition.md) completed all fifteen executions at unchanged source/resources/thresholds, but finished **45 PASS / 9 FAIL**. [Original exports and every failed gate](../evidence/pqc-admission-performance-residual/README.md) preserve this result. The pre-review 54/54 observation above remains historical evidence for its own input, not proof of the modified implementation's performance acceptance.
+
+The owner confirmed concurrent intensive development tasks. A selected Ed25519/budget-on seed 2026111901 profile completed 100/100 quiet intents, but end-to-end p95 remained 2959.2083 ms. Dispatch-lateness p95 was 2854.5003 ms; individual-attempt p95 was 179.4187 ms. These distributions cannot be added. All 100 child-classpath JAR hashes are recorded. Numeric-only JFR observations found machine CPU mean84.6013% over 15 driver phase samples, maximum 100%; the windows include untimed preparation. The largest sampled GC pause was 22.009301 ms. The 100 ms database sampler observed no blocked room/slot lock, with limited visibility of short waits.
+
+This demonstrates queue amplification in the selected diagnostic and documents a shared-host capacity limitation. It does not isolate a unique cause of each historical request or prove sufficient production capacity. No speculative product change was made in response to noisy timing. The [host-readiness condition](../measurement/2026-11-20-host-readiness-repetition.md) permits at most one further complete repetition after independently observed available capacity; its bounded observation is `NOT_READY`. Performance closeout and canonical adoption remain pending. No unrelated workload was stopped and no threshold, affinity, power policy or resource ceiling was adjusted.

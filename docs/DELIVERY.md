@@ -1,5 +1,15 @@
 # Local delivery record
 
+## Performance correction — post-review residual result
+
+The current input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2` has **223 Java results, 18 React tests, 15/15 security categories and 8/8 browser cases PASS**, but its latest complete comparison is **45 PASS / 9 FAIL**. All fifteen executions completed with no source drift. [Current original exports](evidence/pqc-admission-performance-residual/README.md) preserve that FAIL, the overnight ERROR, numeric check provenance and the selected waiting profile. The frozen workload, resources and thresholds remain unchanged.
+
+Real PostgreSQL regressions establish clock connection reuse, owned/borrowed resource lifetimes, independent-slot concurrency with same-slot/room-update protection, and lazy-startup/shutdown coordination. The last Important review finding passed its nineteen-case clock class and complete fresh verification. One finite-test-JVM cleanup Minor remains deferred in [the review record](PQC_REVIEW.md).
+
+Other intensive development tasks were confirmed. The diagnostic measured substantial client dispatch queueing during high shared-host CPU; it does not uniquely attribute every failed request. The bounded [readiness rule](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY`. A failed gate is not bypassed: **canonical main remains at `76c7f4e`, and adoption of this correction and performance closeout are pending**. Existing local history, keys, configuration and normal runtime were not replaced. No GitHub, release or website operation occurred.
+
+The current comparison capture shows this source's actual FAIL. The [pre-review comparison](images/slotkeeper-pqc-comparison-pre-review.png) and [pre-review security](images/slotkeeper-pqc-security-pre-review.png) captures retain their own identity; original fenced captures remain available below.
+
 ## Performance correction — verified final collection
 
 The frozen fifteen-arm comparison passed **54/54 gates** at input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`. All fifteen executions completed in one collection with no source drift or selective recovery. The original workload and thresholds remain unchanged. [Final evidence and portable snapshot](evidence/pqc-admission-performance/README.md), [all repetitions](evidence/pqc-admission-performance/comparison/analysis.md), and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the earlier 49/5 and 52/2 outcomes separately.

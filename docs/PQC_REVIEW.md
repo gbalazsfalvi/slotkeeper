@@ -25,6 +25,25 @@ Both new cases and the complete **19-case clock class** passed with zero failure
 The parent same-grant rehearsal still creates one standalone unit of work without explicitly closing its owned clock; two short-lived child worker entry points also rely on JVM exit. Their temporary housekeeping/idle-connection resources belong to finite test JVMs rather than the normal product. This remains a Minor test-resource cleanup, with a cost of transient test-process resource retention until retirement or exit. It was not included in the Important fix pass.
 
 
+## Residual comparison while other work was running
+
+After the Important lifecycle fix, fresh verification passed 223 Java results, zero failures/errors/skips, 41 new XML reports, 18 React tests and all fifteen security categories. All seventy Gradle tasks executed. Eight actual desktop/mobile browser cases passed with retries disabled. Those observations share input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2`.
+
+The overnight comparison was interrupted during a PostgreSQL prerequisite and remains ERROR: thirteen completed executions, two errors, 46 PASS / 8 INCOMPLETE. The next preregistered complete repetition finished all fifteen executions at the same input, but has **45 PASS / 9 FAIL**. Both original exports and the selected waiting profile are preserved in the [residual evidence](evidence/pqc-admission-performance-residual/README.md). No result is converted to PASS or reassigned from the pre-review 54/54 collection. The owner confirmed other intensive work was running; diagnostic queueing/high machine CPU are qualified observations, not unique historical causation.
+
+The Important startup/shutdown finding is functionally corrected by its native RED/GREEN regression, complete nineteen-case clock class and full 223-case verification. The separate performance acceptance gate is still open. The [bounded host-readiness condition](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY`; canonical adoption remains pending. There is no second review and no unrelated process/container or OS configuration change.
+
+## Correction judgments and their costs
+
+1. **Task completion evidence.** The initial clock task consumed its already observed fresh seventeen-case native/Javadoc result instead of repeating unchanged work for bookkeeping. Any intervening source edit would have invalidated that shortcut. Subsequent complete verification independently reran the entire final test catalog.
+2. **Bounded test-owner capacity.** Two test-owner connections support one held blocker/query plus one nested query or observer. The actual nested-owner regression and full suite exercise that pattern. More than two simultaneous long-held owner capabilities could block setup and would require a deliberate fixture redesign.
+3. **Independent local adoption.** Canonical main adoption requires its own guarded build, signed two-receiver HTTP/SQL proof and history/config/key preservation. The established five-file line-ending qualification is recorded separately; native timing is never assigned to a different byte identity or treated as Docker capacity. Reversible local completion is authorized without another integration menu or remote pull. The reused diagnostic worktree remains intact. The costs are a local main advance, retained diagnostic disk usage, and invalid adoption claims if source equivalence or preservation were wrong.
+4. **Attribution boundaries.** The reported result is the bounded local experiment and demonstrated connection/lifecycle/locking mechanisms. Missing historical dispatch traces do not support unique causes for every old request, and three local repetitions do not establish production latency. Individual historical delays and a production SLA remain outside the evidence.
+5. **Privacy and capture ownership.** The implementer checks the final public files against actual generated private password values and inspects the actual captures, without reopening private material for the reviewer. This exact-value and allowlisted-export inspection is not a detector for every unknown secret format, an independent security audit or an attestation of host integrity.
+
+The one deferred correction Minor concerns explicit owned-clock cleanup in the finite parent rehearsal and two child worker entry points. Its cost is temporary test-JVM housekeeping/idle-connection retention until retirement or JVM exit; the normal product's clock ownership is explicit.
+
+
 ## Important finding and original evidence
 
 A canceled HTTP future acknowledges the client outcome, not the completion of the receiver or issuer. The original harness joined client workers and then took metrics, queried invariants, reset shared identifiers and advanced decision time. It did not establish that late server work had stopped. Its final state and workload attribution claims therefore exceeded its evidence.

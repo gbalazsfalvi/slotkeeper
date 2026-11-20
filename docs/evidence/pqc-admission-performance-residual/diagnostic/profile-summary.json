@@ -1,0 +1,478 @@
+{
+  "files" : {
+    "driver-private.jfr" : {
+      "benign" : {
+        "topSampledWaits" : [ {
+          "count" : 412,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.EncryptedByteMeter.pump",
+          "maxMillis" : 2771.241682,
+          "totalMillis" : 96626.603816
+        }, {
+          "count" : 202,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.measurement.BrowserActor.exchange",
+          "maxMillis" : 209.545982,
+          "totalMillis" : 17284.547053
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.ResidualTraceProbe.lambda$main$3",
+          "maxMillis" : 18.504108,
+          "totalMillis" : 29.963598
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.FixtureDatabase.session",
+          "maxMillis" : 11.393845,
+          "totalMillis" : 11.393845
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 99.30896162986755,
+          "meanJvmSystemPercent" : 1.6072938626166433,
+          "meanJvmUserPercent" : 1.6051086233346723,
+          "meanMachineCpuPercent" : 78.7281109020114,
+          "samples" : 16
+        }
+      },
+      "quiet-control" : {
+        "topSampledWaits" : [ {
+          "count" : 204,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.EncryptedByteMeter.pump",
+          "maxMillis" : 2169.35537,
+          "totalMillis" : 66735.746734
+        }, {
+          "count" : 100,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.measurement.BrowserActor.exchange",
+          "maxMillis" : 295.021852,
+          "totalMillis" : 7204.442726
+        }, {
+          "count" : 4,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.ResidualTraceProbe.lambda$main$3",
+          "maxMillis" : 21.217921,
+          "totalMillis" : 63.436213
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 95.81652879714966,
+          "meanJvmSystemPercent" : 1.034898196036617,
+          "meanJvmUserPercent" : 0.5602523203318318,
+          "meanMachineCpuPercent" : 68.13382456700008,
+          "samples" : 15
+        }
+      },
+      "quiet-stressed" : {
+        "topSampledWaits" : [ {
+          "count" : 1215,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.measurement.BrowserActor.exchange",
+          "maxMillis" : 494.349729,
+          "totalMillis" : 91805.761529
+        }, {
+          "count" : 945,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.EncryptedByteMeter.pump",
+          "maxMillis" : 1051.448457,
+          "totalMillis" : 64926.850136
+        }, {
+          "count" : 9,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.ResidualTraceProbe.lambda$main$3",
+          "maxMillis" : 35.552794,
+          "totalMillis" : 170.729771
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.measurement.FixtureDatabase.session",
+          "maxMillis" : 19.431728,
+          "totalMillis" : 29.937841
+        }, {
+          "count" : 3,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 5.114548,
+          "totalMillis" : 10.701647
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 100.0,
+          "meanJvmSystemPercent" : 2.084579970687628,
+          "meanJvmUserPercent" : 1.8546705141973991,
+          "meanMachineCpuPercent" : 84.6013081073761,
+          "samples" : 15
+        }
+      }
+    },
+    "issuer-private.jfr" : {
+      "benign" : {
+        "topSampledWaits" : [ {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.reserveLocked",
+          "maxMillis" : 13.065037,
+          "totalMillis" : 13.065037
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.observeTime",
+          "maxMillis" : 10.595756,
+          "totalMillis" : 10.595756
+        }, {
+          "count" : 1,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 6.38721,
+          "totalMillis" : 6.38721
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 99.45228695869446,
+          "meanJvmSystemPercent" : 1.701018533979853,
+          "meanJvmUserPercent" : 1.6353482690950234,
+          "meanMachineCpuPercent" : 79.30447419484456,
+          "samples" : 15
+        }
+      },
+      "quiet-control" : {
+        "topSampledWaits" : [ {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.reserveLocked",
+          "maxMillis" : 16.749878,
+          "totalMillis" : 16.749878
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 95.54367661476135,
+          "meanJvmSystemPercent" : 1.080434126779437,
+          "meanJvmUserPercent" : 0.5672650757090499,
+          "meanMachineCpuPercent" : 68.2107463479042,
+          "samples" : 15
+        }
+      },
+      "quiet-stressed" : {
+        "topSampledWaits" : [ {
+          "count" : 20,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.reserveLocked",
+          "maxMillis" : 26.526418,
+          "totalMillis" : 284.882568
+        }, {
+          "count" : 5,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.observeTime",
+          "maxMillis" : 25.81931,
+          "totalMillis" : 91.232041
+        }, {
+          "count" : 6,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.issuer.JdbcGrantLedger.reserve",
+          "maxMillis" : 28.581624,
+          "totalMillis" : 86.272335
+        }, {
+          "count" : 8,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 17.344691,
+          "totalMillis" : 46.23839
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 100.0,
+          "meanJvmSystemPercent" : 1.6844696551561356,
+          "meanJvmUserPercent" : 2.8127224619189897,
+          "meanMachineCpuPercent" : 84.65153853098552,
+          "samples" : 15
+        }
+      }
+    },
+    "receiver1-private.jfr" : {
+      "benign" : {
+        "topSampledWaits" : [ {
+          "count" : 97,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 98.092694,
+          "totalMillis" : 2167.657418
+        }, {
+          "count" : 3,
+          "operation" : "jdk.SocketRead / org.postgresql.core.VisibleBufferedInputStream.readMore",
+          "maxMillis" : 17.231252,
+          "totalMillis" : 41.765399
+        }, {
+          "count" : 5,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 21.381676,
+          "totalMillis" : 41.615627
+        }, {
+          "count" : 1,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.security.RateLimitFilter.doFilterInternal",
+          "maxMillis" : 18.578113,
+          "totalMillis" : 18.578113
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RateLimitFilter.doFilterInternal",
+          "maxMillis" : 13.176266,
+          "totalMillis" : 13.176266
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.assignSlot",
+          "maxMillis" : 11.930722,
+          "totalMillis" : 11.930722
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.lambda$execute$0",
+          "maxMillis" : 10.182732,
+          "totalMillis" : 10.182732
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 99.60895776748657,
+          "meanJvmSystemPercent" : 1.79844681173563,
+          "meanJvmUserPercent" : 2.416818105460455,
+          "meanMachineCpuPercent" : 79.02066171169281,
+          "samples" : 15
+        }
+      },
+      "quiet-control" : {
+        "topSampledWaits" : [ {
+          "count" : 45,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 49.489711,
+          "totalMillis" : 821.986137
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.room",
+          "maxMillis" : 32.103997,
+          "totalMillis" : 54.015278
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.lambda$execute$0",
+          "maxMillis" : 32.291743,
+          "totalMillis" : 48.140445
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RateLimitFilter.doFilterInternal",
+          "maxMillis" : 24.697101,
+          "totalMillis" : 36.086752
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.execute",
+          "maxMillis" : 22.018632,
+          "totalMillis" : 22.018632
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.findIdempotency",
+          "maxMillis" : 16.574814,
+          "totalMillis" : 16.574814
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.ActorResolver.require",
+          "maxMillis" : 16.204316,
+          "totalMillis" : 16.204316
+        }, {
+          "count" : 1,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 2.692434,
+          "totalMillis" : 2.692434
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 95.30786275863647,
+          "meanJvmSystemPercent" : 1.1282536014914513,
+          "meanJvmUserPercent" : 0.939788424099485,
+          "meanMachineCpuPercent" : 68.22699030240376,
+          "samples" : 15
+        }
+      },
+      "quiet-stressed" : {
+        "topSampledWaits" : [ {
+          "count" : 237,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 149.177382,
+          "totalMillis" : 6242.270873
+        }, {
+          "count" : 27,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.lambda$execute$0",
+          "maxMillis" : 27.334749,
+          "totalMillis" : 397.987488
+        }, {
+          "count" : 15,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RequestBoundsFilter.doFilterInternal",
+          "maxMillis" : 40.578652,
+          "totalMillis" : 280.597319
+        }, {
+          "count" : 18,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.membership",
+          "maxMillis" : 24.623028,
+          "totalMillis" : 249.426877
+        }, {
+          "count" : 14,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RateLimitFilter.doFilterInternal",
+          "maxMillis" : 30.156466,
+          "totalMillis" : 235.287308
+        }, {
+          "count" : 15,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.findIdempotency",
+          "maxMillis" : 23.901951,
+          "totalMillis" : 203.326598
+        }, {
+          "count" : 14,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.room",
+          "maxMillis" : 24.27996,
+          "totalMillis" : 201.438699
+        }, {
+          "count" : 13,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.execute",
+          "maxMillis" : 25.552039,
+          "totalMillis" : 193.320091
+        }, {
+          "count" : 12,
+          "operation" : "jdk.SocketRead / org.postgresql.core.VisibleBufferedInputStream.readMore",
+          "maxMillis" : 30.146655,
+          "totalMillis" : 193.181412
+        }, {
+          "count" : 6,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.JdbcRateLimiter.mutationRetryAfter",
+          "maxMillis" : 27.360446,
+          "totalMillis" : 96.097741
+        }, {
+          "count" : 5,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.DatabaseTime.observeAdmitted",
+          "maxMillis" : 26.38174,
+          "totalMillis" : 91.543595
+        }, {
+          "count" : 14,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 22.009301,
+          "totalMillis" : 84.509996
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 100.0,
+          "meanJvmSystemPercent" : 2.257135869669063,
+          "meanJvmUserPercent" : 4.101392660023911,
+          "meanMachineCpuPercent" : 84.21852162906102,
+          "samples" : 14
+        }
+      }
+    },
+    "receiver2-private.jfr" : {
+      "benign" : {
+        "topSampledWaits" : [ {
+          "count" : 92,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 57.737577,
+          "totalMillis" : 1897.728095
+        }, {
+          "count" : 4,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 19.014516,
+          "totalMillis" : 31.035755
+        }, {
+          "count" : 2,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.lambda$execute$0",
+          "maxMillis" : 13.745251,
+          "totalMillis" : 24.72271
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.assignSlot",
+          "maxMillis" : 19.692967,
+          "totalMillis" : 19.692967
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.redeemHoldPermit",
+          "maxMillis" : 14.178572,
+          "totalMillis" : 14.178572
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.append",
+          "maxMillis" : 11.163355,
+          "totalMillis" : 11.163355
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.membership",
+          "maxMillis" : 10.957922,
+          "totalMillis" : 10.957922
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 99.45746064186096,
+          "meanJvmSystemPercent" : 1.942152762785554,
+          "meanJvmUserPercent" : 2.299626623945577,
+          "meanMachineCpuPercent" : 77.4005589740617,
+          "samples" : 14
+        }
+      },
+      "quiet-control" : {
+        "topSampledWaits" : [ {
+          "count" : 47,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 45.999472,
+          "totalMillis" : 828.077135
+        }, {
+          "count" : 1,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.membership",
+          "maxMillis" : 12.83465,
+          "totalMillis" : 12.83465
+        }, {
+          "count" : 2,
+          "operation" : "jdk.GCPhasePause / JDK/library",
+          "maxMillis" : 5.410707,
+          "totalMillis" : 9.027722
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 95.64253687858582,
+          "meanJvmSystemPercent" : 1.1817691971858342,
+          "meanJvmUserPercent" : 0.9691296021143595,
+          "meanMachineCpuPercent" : 68.19480220476787,
+          "samples" : 15
+        }
+      },
+      "quiet-stressed" : {
+        "topSampledWaits" : [ {
+          "count" : 236,
+          "operation" : "jdk.ThreadPark / io.github.gbalazsfalvi.slotkeeper.admission.IssuerClient.issue",
+          "maxMillis" : 98.99252,
+          "totalMillis" : 5953.014352
+        }, {
+          "count" : 43,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.lambda$execute$0",
+          "maxMillis" : 40.714997,
+          "totalMillis" : 719.336107
+        }, {
+          "count" : 31,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.membership",
+          "maxMillis" : 30.767957,
+          "totalMillis" : 472.727429
+        }, {
+          "count" : 30,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RateLimitFilter.doFilterInternal",
+          "maxMillis" : 28.198459,
+          "totalMillis" : 469.318062
+        }, {
+          "count" : 26,
+          "operation" : "jdk.SocketRead / org.postgresql.core.VisibleBufferedInputStream.readMore",
+          "maxMillis" : 52.813886,
+          "totalMillis" : 407.05292
+        }, {
+          "count" : 25,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.room",
+          "maxMillis" : 28.388179,
+          "totalMillis" : 401.460447
+        }, {
+          "count" : 23,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.RequestBoundsFilter.doFilterInternal",
+          "maxMillis" : 26.517428,
+          "totalMillis" : 368.272449
+        }, {
+          "count" : 24,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingTransaction.findIdempotency",
+          "maxMillis" : 28.955311,
+          "totalMillis" : 354.105398
+        }, {
+          "count" : 19,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.persistence.JdbcBookingUnitOfWork.execute",
+          "maxMillis" : 28.156865,
+          "totalMillis" : 344.405194
+        }, {
+          "count" : 17,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.JdbcRateLimiter.retryAfter",
+          "maxMillis" : 27.831085,
+          "totalMillis" : 251.221359
+        }, {
+          "count" : 12,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.JdbcRateLimiter.mutationRetryAfter",
+          "maxMillis" : 27.727236,
+          "totalMillis" : 188.182943
+        }, {
+          "count" : 9,
+          "operation" : "jdk.SocketRead / io.github.gbalazsfalvi.slotkeeper.security.ActorResolver.require",
+          "maxMillis" : 20.453199,
+          "totalMillis" : 124.548733
+        } ],
+        "cpu" : {
+          "maxMachineCpuPercent" : 100.0,
+          "meanJvmSystemPercent" : 1.9999010923008125,
+          "meanJvmUserPercent" : 4.129469033020238,
+          "meanMachineCpuPercent" : 84.5042069753011,
+          "samples" : 15
+        }
+      }
+    }
+  },
+  "scope" : "Private diagnostic only. Phase windows include untimed fixture preparation. Wait totals overlap concurrent threads and are not a critical path. No event payload or environment export."
+}

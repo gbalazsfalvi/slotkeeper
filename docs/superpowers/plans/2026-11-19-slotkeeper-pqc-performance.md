@@ -107,3 +107,12 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - [x] Coordinate admitted observations and shutdown with a shared lifecycle read guard, terminal shutdown-request flag and exclusive close guard. Preserve the semaphore, connection/query bounds, startup laziness and both concurrent SQL positions. Full clock class: 19/19 and Javadoc PASS.
 - [ ] Run a fresh whole verification (expected 223 Java cases), all eight browser cases and another complete unchanged fifteen-arm comparison under the post-review input identity. Retain the pre-review 54/54 evidence unchanged.
 - [ ] Finish canonical main adoption and preservation checks. Record the one deferred test-resource Minor and all reviewer-declined judgments. Do not request a second review or publish remotely.
+
+## Post-review residual investigation and external prerequisite
+
+- [x] Fresh whole verification (223 Java results, 18 React tests and 15 security categories) PASS; actual browser8/8 PASS, retries disabled, unchanged post-review input E976.
+- [x] Preserve the overnight ERROR46 PASS / 8 INCOMPLETE and the complete replacement45 PASS / 9 FAIL, all 15 executions, source drift false. No gate relaxation or selected recovery.
+- [x] Run one diagnostic-only Ed25519/budget-on, seed 2026111901 profile after the full comparison:100/100 quiet, end-to-end p95 2959.2083 ms, separate dispatch 2854.5003 ms/attempt 179.4187 ms. Record100 child-classpath JAR hashes, numeric/method-only JFR and100 msSQLsampling; raw recordings stay private.
+- [x] Record owner-confirmed concurrent development and the independently observed shared-host load. Keep every failure and the original resource ceilings. Do not change unrelated workloads or OS policy.
+- [ ] Close performance acceptance with a complete unchanged collection after the preregistered external readiness condition is met. A bounded observation without readiness leaves this prerequisite open; no repeat-until-green selection.
+- [ ] Finish canonical adoption/preservation after performance acceptance, then report final outcomes and the deferred Minor. Current main/runtime/history/material remain intact.
