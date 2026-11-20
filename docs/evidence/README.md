@@ -2,6 +2,7 @@
 
 | Collection | Status and interpretation |
 | --- | --- |
+| [Scoped mutation local main adoption](pqc-performance-local-adoption/README.md) | Normal launch, exact signed receipt replay across two receivers, cancellation, data and key preservation, and canonical source verification passed. |
 | [Scoped mutation admission comparison](pqc-scoped-mutation-performance/README.md) | 54 PASS. One checkout instead of two for the scoped rate limiter. 233 Java and eight browser cases passed at this input. |
 | [First scoped mutation verification](pqc-scoped-mutation-verification-attempt/README.md) | ERROR in the clock fixture before browser or benchmark execution. The rejected result is retained. |
 | [Previous complete timed-client comparison](pqc-timed-driver-complete-performance/README.md) | 48 PASS / 6 FAIL; 15 PASS, all fifteen combinations retained, exact A9 input. Current performance acceptance and adoption remain open. |

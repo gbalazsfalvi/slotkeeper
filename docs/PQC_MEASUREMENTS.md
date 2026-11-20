@@ -67,9 +67,11 @@ Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or inte
 
 The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](evidence/pqc-scoped-mutation-verification-attempt/README.md).
 
-The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. Local main adoption has its own runtime and preservation checks. [Current evidence](evidence/pqc-scoped-mutation-performance/README.md).
+The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. A separate local runtime exercise confirmed signed cross-receiver replay and history preservation. The reported timing belongs to the measured checkout. [Current evidence](evidence/pqc-scoped-mutation-performance/README.md).
 
 Absolute eligible completions in observed cohorts were benign: 3000/3000, quiet-control: 1500/1500, quiet-stressed: 1500/1500. Gate identities and thresholds matched the preceding comparison. Shared-host timing varied across sequential observations. The native checkout count shows the direct change in database work. The benchmark reports the resulting end-to-end behavior under its observed conditions. [Current breakdown](evidence/pqc-scoped-mutation-performance/comparison-summary.json).
+
+The largest positive paired ML-DSA-65 benign terminal p95 difference was 30.5940 ms against the frozen 150 ms limit. Actual driver peaks were 16 workers and 400 pending continuations across 45 physical cohorts. All queried physical invariants held. [Local runtime adoption](evidence/pqc-performance-local-adoption/README.md).
 
 ### Previous complete measurement
 

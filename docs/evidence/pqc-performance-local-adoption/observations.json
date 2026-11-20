@@ -1,0 +1,112 @@
+{
+  "schema": "slotkeeper.performance-local-adoption.v1",
+  "observedAt": "2026-11-20T15:24:38.984133+00:00",
+  "gitRevisionAtAdoption": "86a30efbe8b103bafd2783e83e83075c66d21e07",
+  "measuredExecutionInputSha256": "7c879772ba9f7564c8e282fa00c579761cf82911185e32d54ac9edc5fb28be5c",
+  "canonicalExecutionInputSha256": "eafb503cd8f0f9f4cff5355281efd0159431fdc82be679f06da641f43db99836",
+  "executionInputs": 265,
+  "byteIdenticalInputs": 260,
+  "lineEndingOnlyDifferences": [
+    {
+      "path": "application/src/main/resources/application.properties",
+      "measuredSha256": "3d48ce326b45361ce5c5a0dbbbea7f94ff6360f5f65e8a716d8fcebbb6263f35",
+      "canonicalSha256": "80e172e9412846559a74478bf038e288e7dc678e5baf8e377bb5760a94d0c70d",
+      "measuredCrlfCount": 50,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "c6215d17dd9e37287a200f630bd07c0f86c19ed7",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "application/src/main/resources/db/migration/V004__bounded_admission_retention.sql",
+      "measuredSha256": "291ce3f7b6a1144f7187e622685d70aae3d600d6821fe6d2ef26ca8fc8b1f5db",
+      "canonicalSha256": "f8bce63c8c18db95bb753a0dc723be16ed12b6c13cbe3669ec54efa660aa6edc",
+      "measuredCrlfCount": 1,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "a370b2f59600a5edf5cdb9979400e39d8dd7fba0",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "compose.yaml",
+      "measuredSha256": "81a20ea7a22ed0e59c8dc863dd984765f138869e960ccd39f58e59b37c556e20",
+      "canonicalSha256": "a7d4f7df80ac1f258cde0fe2cea4bf712f321fc79caa3a7fa4e6cf8502c8bde8",
+      "measuredCrlfCount": 250,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "418585fbc3b9cb7fffe91e1421562ed3472cf85f",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "gradle/verification-metadata.xml",
+      "measuredSha256": "9268eb6b5b4de545134e77282110f7da37c71bd722c811b76f37d83b09359a3c",
+      "canonicalSha256": "3e53d400fe93113a648e573bc51f135390117039019f4885462b7ea750d8fd80",
+      "measuredCrlfCount": 2259,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "fb9254d88e058ff5e19f8280fef7f291d7b51acc",
+      "equalAfterCrLfToLfOnly": true
+    },
+    {
+      "path": "settings-gradle.lockfile",
+      "measuredSha256": "6656e3aed66762d2f39666de089080c66a3224078aabdf27764b041da508df84",
+      "canonicalSha256": "e58bb2ed80db9f829601a658d7c33b9802eb7d2191c31e79c28e01f14c225926",
+      "measuredCrlfCount": 4,
+      "canonicalCrlfCount": 0,
+      "sameGitNormalizedBlob": "709a43f74f807462af96e6fa3dee48a1b4f9d7cb",
+      "equalAfterCrLfToLfOnly": true
+    }
+  ],
+  "qualification": "The normal LF checkout has identical Java and Git-normalized execution contents. Five existing non-Java files differ only by CRLF-to-LF conversion. Native performance observations remain assigned exclusively to their original measured byte identity. The normal local build and signed two-receiver HTTP/SQL proof are separate functional observations, not a repeated timed comparison or a Docker capacity claim.",
+  "normalLaunch": {
+    "outcome": "PASS",
+    "url": "http://127.0.0.1:4190",
+    "scope": "local only"
+  },
+  "historicalPreservation": {
+    "reservationIdsPreserved": 23,
+    "privateValuesPreserved": 17,
+    "outcome": "PASS",
+    "migrations": [
+      "001",
+      "002",
+      "003",
+      "004"
+    ],
+    "materialFilesUnchanged": 12,
+    "receiptRowsUnchanged": 30,
+    "eventRowsUnchanged": 50
+  },
+  "signedFlow": {
+    "sameReceiverImage": true,
+    "counts": {
+      "grants": 1,
+      "redemptions": 1,
+      "holds": 1,
+      "receipts": 1,
+      "events": 2
+    },
+    "outcome": "PASS",
+    "topology": "two separate Docker receiver JVMs, separate mTLS issuer, PostgreSQL",
+    "replayStatus": 200,
+    "receiverHasIssuerPrivateKey": false,
+    "ports": [
+      4190,
+      4192,
+      55419
+    ],
+    "httpAttempts": [
+      201
+    ],
+    "schemaObservation": "Existing V001 through V004 retained; no schema change",
+    "receiverImage": "sha256:43414a6bacde749f79460cc21ccd2f8b8beb5eec16211c62b30116211d42802d",
+    "roleBoundary": {
+      "migrations": [
+        "001",
+        "002",
+        "003",
+        "004"
+      ],
+      "issuerCanReadBookings": false,
+      "issuerCanWriteBookings": false,
+      "issuerCanUpdateClock": false,
+      "issuerCanObserveClock": true
+    }
+  }
+}

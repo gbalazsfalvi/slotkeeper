@@ -1,6 +1,10 @@
 # Signed-admission review and collection qualification
 
-## Current verified scope
+## Scoped mutation follow-up
+
+The verified receiver now checks membership and upserts the mutation counter with one connection checkout. A real PostgreSQL test observed two checkouts before the change and one after it, with no bucket written for a denied scope. A first fresh run exposed an error in the test fixture's clock update. The revised fixture advances from the stored fence and PostgreSQL wall time, with no production clock change. Fresh verification passed 233 Java tests and eight browser journeys. A complete source-matched collection passed all 54 gates in 15 runs. The local adoption passed the separate runtime and preservation checks. [Measurement and history](evidence/pqc-scoped-mutation-performance/README.md), [local runtime proof](evidence/pqc-performance-local-adoption/README.md).
+
+## Earlier timed-client verified scope
 
 The final timed-client input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290` passed 232 Java tests, 18 React tests, 15 security categories and eight browser cases. The complete replacement retained **48 PASS / 6 FAIL**, not performance acceptance: [original evidence](evidence/pqc-timed-driver-complete-performance/README.md). All fifteen scheduled combinations are retained, no source drift. The [first same-input 49/1/4](evidence/pqc-timed-driver-performance/README.md), its valid latency failure and actual bootstrap ERROR remain unchanged.
 
