@@ -78,3 +78,8 @@ The pre-fence Ed25519/budget-off seed `2026111902` observed 19 logical slot-minu
 - Exact historical executable reproduction remains an external SHA-pinned prerequisite, present in the author's local environment. Its cost is that a new clone needs those bytes for the identical five-arm comparison.
 
 The later prerequisite-only recovery is the tenth execution decision. Its rule preceded the supplemental observation, excluded nonempty/performance failures, and preserved the original ERROR. Its cost is additional time/order/shared-host variability. [The complete ordered decision record](DELIVERY.md#execution-decisions-and-their-costs) includes the five earlier implementation decisions, these four scope rulings and that recovery decision.
+
+
+## Observed-load start correction
+
+The owner repeatedly instructed continuation and explicitly prohibited intervention in an unrelated container. The implementer-added quiet-start preparation gate was replaced, before the next collection, by a declared numeric shared-host observation. All earlier NOT_READY points remain unchanged. This judgment's cost is the absence of a quiet-start, equal-load, algorithm-only or production-capacity claim; contention can still fail the original gates. The actual complete outcome was 49 PASS / 5 FAIL, all fifteen executions, retained in [its own snapshot](evidence/pqc-observed-load-comparison/README.md). Neither that outcome nor a later source optimization can rewrite an earlier result.

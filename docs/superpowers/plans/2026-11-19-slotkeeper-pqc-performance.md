@@ -116,3 +116,15 @@ The original default ML-DSA/budget-on seed-three benign p95 was 1061.101 ms. Its
 - [x] Record owner-confirmed concurrent development and the independently observed shared-host load. Keep every failure and the original resource ceilings. Do not change unrelated workloads or OS policy.
 - [ ] Close performance acceptance with a complete unchanged collection after the preregistered external readiness condition is met. A bounded observation without readiness leaves this prerequisite open; no repeat-until-green selection.
 - [ ] Finish canonical adoption/preservation after performance acceptance, then report final outcomes and the deferred Minor. Current main/runtime/history/material remain intact.
+
+
+## Declared observed-load comparison and transaction setup correction
+
+The additional complete E976 collection finished on 20 November with 49 PASS / 5 FAIL gates and all fifteen executions complete. It is retained in [observed-load evidence](../../evidence/pqc-observed-load-comparison/README.md). The [declared shared-host start](../../measurement/2026-11-20-observed-load-comparison.md) supersedes only the implementer-added quiet-start housekeeping prerequisite above. Every frozen acceptance gate remains binding; canonical adoption still requires a passing complete current-source collection.
+
+- [x] Preserve all fifteen executions, exact exporter bytes and the actual numeric start point, without replacing the previous 45/9 or any older result.
+- [ ] Reproduce two setup JDBC statement executions per business transaction in a focused actual-PostgreSQL regression. Pin real 5-second lock and 10-second statement settings and restoration of distinct session defaults after both commit and rollback on the same backend.
+- [ ] Configure the same two local limits with one SQL statement. Keep the 15-second Spring transaction timeout, business authorization, locks, clock, replay, approval policy and all resources unchanged.
+- [ ] Pass the focused regression, existing PostgreSQL booking suite, formatting and Javadoc, then fresh whole verification and eight real browser journeys.
+- [ ] Declare and run exactly one complete frozen fifteen-arm comparison for the new input. Preserve every result; do not repeat the unchanged implementation until green. A removed serial setup execution is an established source-level improvement, not evidence of the unique cause of every historical tail.
+- [ ] Curate the actual outcome, update the documentation and perform the already specified canonical preservation/adoption checks only after current-source performance acceptance.
