@@ -1,0 +1,71 @@
+package io.github.gbalazsfalvi.slotkeeper.measurement;
+
+import java.net.*;
+import java.io.*;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.concurrent.*;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Fixed ABAB opaque-stream diagnostic; never changes another process or acceptance fixture. */
+public final class RelayCoalescingProbe {
+  private static final int[][] PATTERNS={{1,4096},{128,512,4096},{256,4608}};
+  public static void main(String[] arguments) throws Exception {
+    var listener=new ServerSocket(0,1,InetAddress.getByName("127.0.0.1"));
+    var handler=Executors.newSingleThreadExecutor();
+    var accepted=new CountDownLatch(1);
+    Future<?> peer=handler.submit(() -> {
+      try(Socket socket=listener.accept()) {
+        socket.setTcpNoDelay(true);socket.setSoTimeout(5000);accepted.countDown();
+        int pattern;
+        while((pattern=socket.getInputStream().read())!=-1) {
+          for(int chunk:PATTERNS[pattern]) {
+            byte[] bytes=new byte[chunk];Arrays.fill(bytes,(byte)7);
+            socket.getOutputStream().write(bytes);socket.getOutputStream().flush();
+            Thread.sleep(2);
+          }
+        }
+      } catch(Exception failure) { throw new CompletionException(failure); }
+    });
+    try(var relay=new EncryptedByteMeter(listener.getLocalPort());var client=new Socket("127.0.0.1",relay.port())) {
+      client.setTcpNoDelay(true);client.setSoTimeout(5000);
+      if(!accepted.await(3,TimeUnit.SECONDS))throw new IllegalStateException("Owned peer was not ready.");
+      var field=EncryptedByteMeter.class.getDeclaredField("sockets");field.setAccessible(true);
+      @SuppressWarnings("unchecked") Set<Socket> sockets=(Set<Socket>)field.get(relay);
+      long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);
+      while((sockets.size()!=2||sockets.stream().anyMatch(s -> !s.isConnected()))&&System.nanoTime()<until)Thread.sleep(5);
+      if(sockets.size()!=2)throw new IllegalStateException("Expected exactly two owned relay sockets.");
+      var original=new ArrayList<Boolean>();for(var socket:sockets)original.add(socket.getTcpNoDelay());
+      var rows=new ArrayList<Map<String,Object>>();
+      for(int pattern=0;pattern<PATTERNS.length;pattern++) {
+        for(boolean noDelay:new boolean[]{false,true,false,true}) {
+          for(var socket:sockets)socket.setTcpNoDelay(noDelay);
+          if(sockets.stream().anyMatch(socket -> {try{return socket.getTcpNoDelay()!=noDelay;}catch(Exception failure){throw new CompletionException(failure);}}))throw new IllegalStateException("Owned TCP option did not match.");
+          for(int warm=0;warm<4;warm++)roundTrip(client,pattern);
+          var before=relay.snapshot();var elapsed=new ArrayList<Long>();
+          for(int sample=0;sample<16;sample++)elapsed.add(roundTrip(client,pattern));
+          var delta=relay.snapshot().minus(before);
+          int responseBytes=Arrays.stream(PATTERNS[pattern]).sum();
+          if(delta.upstreamBytes()!=16||delta.downstreamBytes()!=16L*responseBytes||delta.refusedConnections()!=0)throw new IllegalStateException("Opaque relay byte totals changed.");
+          var sorted=new ArrayList<>(elapsed);Collections.sort(sorted);
+          Map<String,Object> row=new TreeMap<>();row.put("pattern",pattern);row.put("responseChunks",PATTERNS[pattern]);row.put("tcpNoDelay",noDelay);row.put("elapsedNanos",elapsed);row.put("p50Millis",sorted.get(7)/1e6);row.put("p95Millis",sorted.get(15)/1e6);row.put("upstreamBytes",delta.upstreamBytes());row.put("downstreamBytes",delta.downstreamBytes());rows.add(row);
+        }
+      }
+      Map<String,Object> result=new TreeMap<>();result.put("scope","Controlled owned plaintext opaque-TCP diagnostic using the unchanged EncryptedByteMeter binary. Fixed three chunk patterns, four ABAB blocks each, four warmups then all16 samples per block; only the two owned relay sockets TCP_NODELAY values change. Not TLS/product/acceptance evidence or unique historical causation.");result.put("originalRelayTcpNoDelay",original);result.put("blocks",rows);
+      result.put("jarSha256",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("measurement/build/install/measurement/lib/measurement-0.1.0.jar")))));
+      System.out.println(JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(result));
+    } finally {
+      listener.close();handler.shutdown();if(!handler.awaitTermination(5,TimeUnit.SECONDS)){handler.shutdownNow();handler.awaitTermination(5,TimeUnit.SECONDS);}
+    }
+    peer.get(2,TimeUnit.SECONDS);
+  }
+  private static long roundTrip(Socket client,int pattern)throws Exception {
+    int expected=Arrays.stream(PATTERNS[pattern]).sum();long start=System.nanoTime();
+    client.getOutputStream().write(pattern);client.getOutputStream().flush();
+    byte[] body=client.getInputStream().readNBytes(expected);
+    if(body.length!=expected)throw new IllegalStateException("Owned response was truncated.");
+    for(byte value:body)if(value!=7)throw new IllegalStateException("Opaque content changed.");
+    return System.nanoTime()-start;
+  }
+}

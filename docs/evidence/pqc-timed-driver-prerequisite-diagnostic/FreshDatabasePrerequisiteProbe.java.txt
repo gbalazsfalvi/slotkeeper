@@ -1,0 +1,71 @@
+package io.github.gbalazsfalvi.slotkeeper.measurement;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Runs exactly two fresh, owned measurement database bootstraps without application traffic.
+ *
+ * <p>This private prerequisite diagnostic uses the installed fixture unchanged. It is not a
+ * performance gate, does not retry a failed bootstrap, and exports only allowlisted observations.
+ */
+public final class FreshDatabasePrerequisiteProbe {
+  private FreshDatabasePrerequisiteProbe() {}
+
+  /** Executes both predeclared checks and preserves errors before returning a failing exit code. */
+  public static void main(String[] args) throws Exception {
+    if (args.length != 1) throw new IllegalArgumentException("An unused output path is required.");
+    Path destination = Path.of(args[0]).toAbsolutePath();
+    if (Files.exists(destination)) throw new IllegalStateException("Do not overwrite a diagnostic.");
+    LocalDocker.requireLocal(Path.of("").toAbsolutePath());
+    List<Map<String, Object>> checks = new ArrayList<>();
+    for (int index = 1; index <= 2; index++) {
+      Map<String, Object> result = new LinkedHashMap<>();
+      result.put("index", index);
+      result.put("startedAt", Instant.now().toString());
+      long started = System.nanoTime();
+      try (FixtureDatabase database = new FixtureDatabase(ComparisonArm.ML_DSA_65_BUDGET_ON)) {
+        Integer one = database.owner().queryForObject("SELECT 1", Integer.class);
+        Integer version =
+            database.owner().queryForObject("SHOW server_version_num", Integer.class);
+        if (!Integer.valueOf(1).equals(one) || version == null || version < 180000) {
+          throw new IllegalStateException("The actual fixture query did not meet the prerequisite.");
+        }
+        result.put("queryResult", one);
+        result.put("serverVersionNumber", version);
+        result.put("outcome", "PASS");
+      } catch (Exception failure) {
+        List<String> causes = new ArrayList<>();
+        for (Throwable cause = failure; cause != null && causes.size() < 12; cause = cause.getCause()) {
+          causes.add(cause.getClass().getName());
+        }
+        result.put("outcome", "ERROR");
+        result.put("causeTypes", causes);
+      }
+      result.put("elapsedMilliseconds", (System.nanoTime() - started) / 1_000_000.0);
+      result.put("finishedAt", Instant.now().toString());
+      checks.add(result);
+    }
+    boolean passed = checks.stream().allMatch(check -> "PASS".equals(check.get("outcome")));
+    Map<String, Object> report = new LinkedHashMap<>();
+    report.put("schema", "slotkeeper.fresh-database-prerequisite.v1");
+    report.put("declaredChecks", 2);
+    report.put("completedChecks", checks.size());
+    report.put("checks", checks);
+    report.put("outcome", passed ? "PASS" : "ERROR");
+    Files.writeString(
+        destination,
+        JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(report)
+            + System.lineSeparator(),
+        StandardOpenOption.CREATE_NEW);
+    System.out.println("DATABASE_PREREQUISITE " + (passed ? "2/2 PASS" : "ERROR"));
+    if (!passed) throw new IllegalStateException("A fresh owned database bootstrap failed.");
+  }
+}
