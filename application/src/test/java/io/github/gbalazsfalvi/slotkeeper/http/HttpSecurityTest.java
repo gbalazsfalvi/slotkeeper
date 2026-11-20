@@ -7,14 +7,21 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.gbalazsfalvi.slotkeeper.SlotkeeperApplication;
+import io.github.gbalazsfalvi.slotkeeper.core.ProblemCode;
+import io.github.gbalazsfalvi.slotkeeper.core.RuleViolation;
 import io.github.gbalazsfalvi.slotkeeper.persistence.DemoSeed;
 import io.github.gbalazsfalvi.slotkeeper.security.ApiProblems;
+import io.github.gbalazsfalvi.slotkeeper.security.JdbcRateLimiter;
 import io.github.gbalazsfalvi.slotkeeper.support.FixtureOwners;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
 import org.slf4j.LoggerFactory;
@@ -22,6 +29,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
@@ -462,6 +470,31 @@ class HttpSecurityTest {
     }
     assertTrue(rejected > 0);
     assertEquals(1, sql.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+  }
+
+  @Test
+  void scopedMutationAdmissionBorrowsOnceAndRecordsOnlyAnAuthorizedAttempt() {
+    var borrows = new AtomicInteger();
+    var runtime =
+        new DelegatingDataSource(first.getBean(DataSource.class)) {
+          @Override
+          public Connection getConnection() throws SQLException {
+            borrows.incrementAndGet();
+            return super.getConnection();
+          }
+        };
+    var rates = new JdbcRateLimiter(new JdbcTemplate(runtime));
+    UUID actor = DemoSeed.id("alex");
+    assertEquals(0, rates.mutationRetryAfter(actor, HARBOR));
+    int authorizedBorrows = borrows.getAndSet(0);
+    assertEquals(
+        ProblemCode.NOT_FOUND,
+        assertThrows(RuleViolation.class, () -> rates.mutationRetryAfter(actor, STUDIO)).code());
+    assertEquals(1, borrows.get());
+    assertEquals(
+        List.of(Map.of("scope_id", actor + ":" + HARBOR, "attempts", 1)),
+        sql.queryForList("SELECT scope_id, attempts FROM rate_buckets WHERE kind='MUTATION'"));
+    assertEquals(1, authorizedBorrows, "A scoped mutation should borrow one real connection.");
   }
 
   @Test

@@ -2,14 +2,26 @@ package io.github.gbalazsfalvi.slotkeeper.security;
 
 import io.github.gbalazsfalvi.slotkeeper.core.ProblemCode;
 import io.github.gbalazsfalvi.slotkeeper.core.RuleViolation;
-import java.time.*;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
 /** Atomic fixed-minute admission shared by all product processes, with bounded row counters. */
 @Component
 public final class JdbcRateLimiter {
+  private static final int MUTATION_LIMIT = 60;
+  private static final String RECORD_ATTEMPT =
+      "INSERT INTO rate_buckets(kind,scope_id,window_start,attempts)\n";
+  private static final String UPDATE_BUCKET =
+      """
+      ON CONFLICT(kind,scope_id,window_start)
+      DO UPDATE SET attempts=least(rate_buckets.attempts+1,?+1)
+      RETURNING attempts, greatest(1,ceil(extract(epoch
+      FROM (window_start+interval '1 minute'-clock_timestamp())))) AS retry
+      """;
+  private static final RowMapper<Attempt> ATTEMPT =
+      (row, index) -> new Attempt(row.getInt("attempts"), row.getInt("retry"));
   private final JdbcTemplate sql;
 
   /**
@@ -33,17 +45,14 @@ public final class JdbcRateLimiter {
   public int retryAfter(String kind, String scope, int limit) {
     var result =
         sql.queryForObject(
-            """
-            INSERT INTO rate_buckets(kind,scope_id,window_start,attempts) VALUES(?,?,date_trunc('minute',clock_timestamp()),1) ON CONFLICT(kind,scope_id,window_start)
-            DO UPDATE SET attempts=least(rate_buckets.attempts+1,?+1)
-            RETURNING attempts, greatest(1,ceil(extract(epoch
-            FROM (window_start+interval '1 minute'-clock_timestamp())))) AS retry
-            """,
-            (r, n) -> new int[] {r.getInt("attempts"), r.getInt("retry")},
+            RECORD_ATTEMPT
+                + "VALUES(?,?,date_trunc('minute',clock_timestamp()),1)\n"
+                + UPDATE_BUCKET,
+            ATTEMPT,
             kind,
             scope,
             limit);
-    return result[0] > limit ? result[1] : 0;
+    return result.retryAfter(limit);
   }
 
   /**
@@ -54,21 +63,32 @@ public final class JdbcRateLimiter {
    * @return seconds until retry, or zero when admitted
    */
   public int mutationRetryAfter(UUID actor, UUID workspace) {
-    Boolean allowed =
-        sql.queryForObject(
-            """
-            SELECT EXISTS(SELECT 1
-            FROM workspace_memberships m
-            JOIN users u ON u.id=m.user_id
-            WHERE m.user_id=?
-            AND m.workspace_id=?
-            AND m.active
-            AND u.enabled)
-            """,
-            Boolean.class,
+    // The membership predicate supplies the insert row, so a denied scope never writes a bucket.
+    // Keeping it in the upsert also removes a second pool checkout from each authorized mutation.
+    var attempts =
+        sql.query(
+            RECORD_ATTEMPT
+                + """
+                SELECT 'MUTATION', ?, date_trunc('minute',clock_timestamp()), 1
+                WHERE EXISTS (
+                  SELECT 1 FROM workspace_memberships m
+                  JOIN users u ON u.id=m.user_id
+                  WHERE m.user_id=? AND m.workspace_id=? AND m.active AND u.enabled
+                )
+                """
+                + UPDATE_BUCKET,
+            ATTEMPT,
+            actor + ":" + workspace,
             actor,
-            workspace);
-    if (!Boolean.TRUE.equals(allowed)) throw new RuleViolation(ProblemCode.NOT_FOUND);
-    return retryAfter("MUTATION", actor + ":" + workspace, 60);
+            workspace,
+            MUTATION_LIMIT);
+    if (attempts.isEmpty()) throw new RuleViolation(ProblemCode.NOT_FOUND);
+    return attempts.getFirst().retryAfter(MUTATION_LIMIT);
+  }
+
+  private record Attempt(int count, int retrySeconds) {
+    int retryAfter(int limit) {
+      return count > limit ? retrySeconds : 0;
+    }
   }
 }
