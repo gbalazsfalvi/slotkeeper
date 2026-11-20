@@ -48,9 +48,10 @@ public final class JdbcBookingUnitOfWork implements BookingUnitOfWork, AutoClose
   public <T> T execute(Function<BookingTransaction, T> work) {
     return transactions.execute(
         status -> {
-          // LOCAL settings disappear on commit/rollback; no leaked pooled-connection state.
-          sql.execute("SET LOCAL lock_timeout='5s'");
-          sql.execute("SET LOCAL statement_timeout='10s'");
+          // One statement sets both transaction-local limits; commit/rollback restores the session.
+          sql.execute(
+              "SELECT set_config('lock_timeout','5s',true), "
+                  + "set_config('statement_timeout','10s',true)");
           return Objects.requireNonNull(work.apply(new JdbcBookingTransaction(sql, clock)));
         });
   }
