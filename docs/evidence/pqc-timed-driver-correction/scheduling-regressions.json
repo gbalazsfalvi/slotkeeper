@@ -1,0 +1,35 @@
+{
+  "schema": "slotkeeper.timed-driver-regression.v1",
+  "scope": "Actual owned loopback HTTP scheduling tests; not a product-capacity benchmark.",
+  "red": {
+    "tests": 6,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failedCase": "retryWaitingCannotStarveAnIndependentlyEligibleQuietRequest()",
+    "privateXmlSha256": "a7d0c10d0843ce4778588932b222b705b26a65a7300896c02776d117f3688cbd",
+    "blockingDriverSourceSha256": "0dfd4b0e04e5cf4205bb96ae65ba26dd0c94bcf4e12eec7de4e1e3b8e6f92e2b"
+  },
+  "green": {
+    "newCases": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "allMeasurementUnitTests": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "privateXmlSha256": "9c7c7da0725372784ee3a21433c5aa2a7335c072f27bb1e945995c48db57c9aa",
+    "javadoc": "PASS",
+    "formatting": "PASS",
+    "workerLimit": 16,
+    "pendingLimit": 512,
+    "offeredDeadlineMillis": 5000,
+    "attemptTimeoutMillis": 2000,
+    "model": "BOUNDED_READY_ATTEMPTS_V2"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "slotkeeper.timed-driver-review-regression.v1",
+  "scope": "Real HTTP, seventeen simultaneous nonretrying eligible offers and sixteen workers. Logical peak must include the original offered-to-completion interval, including first-dispatch queue waiting.",
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "expectedLogicalPeak": 17,
+    "observedLogicalPeak": 16,
+    "privateXmlSha256": "0821a15e2fdef5d9331ae240240ad28785783f652ddf35c22541f474955dae9d"
+  },
+  "green": {
+    "newCases": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "allMeasurementUnitTests": {
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "expectedAndObservedLogicalPeak": 17,
+    "workerLimit": 16,
+    "pendingLimit": 512,
+    "javadoc": "PASS",
+    "formatting": "PASS",
+    "privateXmlSha256": "bbd01703fc7d84e0fe5cba129d6afc38b40524d062a4664b98e8a078807ec104"
+  }
+}
