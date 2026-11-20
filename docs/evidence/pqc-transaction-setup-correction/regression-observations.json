@@ -1,0 +1,47 @@
+{
+  "schema": "slotkeeper.transaction-setup-regression.v1",
+  "scope": "Actual PostgreSQL; application-issued JDBC executions before the business callback; distinct session defaults restored on the same backend after both commit and rollback. Not a network packet count or isolated latency benchmark.",
+  "red": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "expectedSetupExecutions": 1,
+    "observedSetupExecutions": [
+      2,
+      2
+    ],
+    "privateXmlSha256": "f3baf8a46322276634bdd9f66fc6e576da6a8c617e12344e93ce9bb4c452e2f6"
+  },
+  "green": {
+    "reports": [
+      {
+        "class": "JdbcBookingUnitOfWorkTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXmlSha256": "42f661dac76447c8eb5ed52bd6da7537b5db86f62d4ee0846cd51e22e3b6b416"
+      },
+      {
+        "class": "PostgresBookingTest",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "privateXmlSha256": "db3a433e716ca10f5822fc32aa1ef679996f615e36d22730a0b18943cdab19cf"
+      }
+    ],
+    "totalTests": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "setupExecutionsPerTransaction": 1,
+    "lockTimeoutSeconds": 5,
+    "statementTimeoutSeconds": 10,
+    "springTransactionTimeoutSeconds": 15,
+    "sameBackendSessionDefaultsRestoredForCommitAndRollback": true,
+    "javadoc": "PASS",
+    "formatting": "PASS"
+  }
+}
