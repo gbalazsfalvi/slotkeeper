@@ -1,35 +1,16 @@
 # Local delivery record
 
-## Resumed closeout — host prerequisite still open
+## Current local correction — functional checks pass, performance remains open
 
-The resumed readiness audits ended NOT_READY; no additional acceptance collection started. [Numeric observations and checkout preflight](evidence/pqc-readiness-resumption/README.md) preserve each window and the read-only 262-input Git comparison. The predicted normal checkout differs only in the five already documented non-Java line endings. That prediction does not replace an actual canonical build or functional/preservation proof.
+Final measured input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290` passed **232 Java tests/43 new XML reports, 18 React tests, 15/15 security categories and 8/8 actual browser cases**, retries disabled. All seventy Gradle tasks executed. [Functional evidence](evidence/pqc-timed-driver-correction/README.md).
 
-The owner declined implementer intervention in another project's container. No external container operation occurred, and canonical main remains at `76c7f4e`. The latest complete performance result is still 45 PASS / 9 FAIL; current source, frozen workload, resource ceilings and all acceptance thresholds remain unchanged. A fresh actual available-capacity observation remains the prerequisite for the one additional complete comparison and subsequent local adoption.
+The complete replacement recorded **48 PASS / 6 FAIL**, execution outcomes **15 PASS**, all fifteen combinations retained and source drift false. [Original comparison and exact failures](evidence/pqc-timed-driver-complete-performance/README.md). Actual observed success totals: benign 2932/3000, quiet-stressed 1446/1500; queried invariant violations 0. Physical worker/pending peaks 16/400 remain within 16/512. These observations do not satisfy current performance acceptance.
 
-## Performance correction — post-review residual result
+The first same-input result remains [49 PASS / 1 FAIL / 4 INCOMPLETE](evidence/pqc-timed-driver-performance/README.md). Its PostgreSQL-bootstrap ERROR preceded application traffic. Two fresh owned database checks passed before the [one complete replacement declaration](measurement/2026-11-20-timed-driver-complete-repetition.md); no code, threshold, resource, workload, TCP option or timing value changed. The valid earlier latency FAIL remains. A [separate targeted diagnostic](evidence/pqc-timed-driver-wait-diagnostic/README.md) observes database state and owned-process JFR; it cannot replace any acceptance gate. No further unchanged performance repetition was run.
 
-The current input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2` has **223 Java results, 18 React tests, 15/15 security categories and 8/8 browser cases PASS**, but its latest complete comparison is **45 PASS / 9 FAIL**. All fifteen executions completed with no source drift. [Current original exports](evidence/pqc-admission-performance-residual/README.md) preserve that FAIL, the overnight ERROR, numeric check provenance and the selected waiting profile. The frozen workload, resources and thresholds remain unchanged.
+The client model changed earlier to BOUNDED_READY_ATTEMPTS_V2, with the same sixteen platform workers/512 admitted offers and every original offered deadline/retry/fence. The [real-HTTP control](evidence/pqc-load-driver-diagnostic/README.md) and [scoped review](PQC_TIMED_DRIVER_REVIEW.md) demonstrate that scheduling mechanism and the Important logical-peak fix. The original product clock/lifecycle/locking and transaction-round-trip corrections retain native regressions. None establishes the unique cause of every shared-host delay.
 
-Real PostgreSQL regressions establish clock connection reuse, owned/borrowed resource lifetimes, independent-slot concurrency with same-slot/room-update protection, and lazy-startup/shutdown coordination. The last Important review finding passed its nineteen-case clock class and complete fresh verification. One finite-test-JVM cleanup Minor remains deferred in [the review record](PQC_REVIEW.md).
-
-Other intensive development tasks were confirmed. The diagnostic measured substantial client dispatch queueing during high shared-host CPU; it does not uniquely attribute every failed request. The bounded [readiness rule](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY`. A failed gate is not bypassed: **canonical main remains at `76c7f4e`, and adoption of this correction and performance closeout are pending**. Existing local history, keys, configuration and normal runtime were not replaced. No GitHub, release or website operation occurred.
-
-The current comparison capture shows this source's actual FAIL. The [pre-review comparison](images/slotkeeper-pqc-comparison-pre-review.png) and [pre-review security](images/slotkeeper-pqc-security-pre-review.png) captures retain their own identity; original fenced captures remain available below.
-
-## Performance correction — verified final collection
-
-The frozen fifteen-arm comparison passed **54/54 gates** at input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`. All fifteen executions completed in one collection with no source drift or selective recovery. The original workload and thresholds remain unchanged. [Final evidence and portable snapshot](evidence/pqc-admission-performance/README.md), [all repetitions](evidence/pqc-admission-performance/comparison/analysis.md), and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the earlier 49/5 and 52/2 outcomes separately.
-
-| Fresh check | Observed result |
-| --- | --- |
-| Strict complete verification | 221 Java results, zero failures/errors/skips; 41 fresh XML files; 18 React tests; all 70 tasks executed in 9 minutes 4 seconds |
-| Security catalog | 15/15 PASS |
-| Admitted two-JVM race | 100 admissions; one effect; 99 slot conflicts; zero timeouts/invariant violations; 57 separate early rejections; 8 peak observed SQL waiters |
-| Same-grant replica race | Two admissions; one charge/effect and one replay |
-| Actual signed UI | 8/8; four desktop cases in 12.1 seconds and four mobile cases in 11.7 seconds; retries disabled |
-| Complete frozen comparison | 15/15 executions, 54 PASS / 0 FAIL; no input drift |
-
-Current report images are actual captures of this final collection. Earlier fenced captures keep their own filenames/source identity below. This is local work; no publication or portfolio deployment is part of this correction.
+**Canonical main adoption remains pending.** This correction has not replaced its normal runtime or changed existing history, keys or configuration. All earlier raw exports and source identities remain immutable in the [evidence index](evidence/README.md). The previous residual report/UI captures are preserved under their `-residual.png` names; current captures show the actual latest FAIL and fresh same-input security/browser observations. The owner prohibited foreign-container intervention; none occurred. No GitHub, release, website or machine-policy action occurred.
 
 ## Performance correction — local investigation
 

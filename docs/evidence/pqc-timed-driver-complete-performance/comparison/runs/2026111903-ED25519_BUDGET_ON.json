@@ -1,0 +1,4876 @@
+{
+  "seed" : 2026111903,
+  "arm" : "ED25519_BUDGET_ON",
+  "execution" : "PASS",
+  "failure" : "NONE",
+  "physical" : {
+    "benign" : {
+      "workload" : "benign",
+      "timeMode" : "PHYSICAL_MONOTONIC",
+      "maximumConcurrentIntents" : 16,
+      "driverScheduling" : {
+        "model" : "BOUNDED_READY_ATTEMPTS_V2",
+        "workerLimit" : 16,
+        "pendingLimit" : 512,
+        "maximumActiveWorkers" : 15,
+        "maximumPendingContinuations" : 200
+      },
+      "summaries" : {
+        "legitimate" : {
+          "offered" : 200,
+          "eligible" : 200,
+          "successes" : 200,
+          "falsePositives" : 0,
+          "falsePositiveRate" : 0.0,
+          "p50Millis" : 219.2144,
+          "p95Millis" : 1209.0927,
+          "p99Millis" : 1899.191,
+          "successfulP95Millis" : 1209.0927,
+          "terminalCounts" : {
+            "201_NONE" : 200
+          }
+        }
+      },
+      "samples" : {
+        "legitimate" : [ {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 103272200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 121949700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 117434200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 97978500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 104201500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 95390900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 82587100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 88112600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 83484200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 88694900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 87660100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 87826500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 97543400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 106192600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 72680100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 88343200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 93420700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 109718800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 170843000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 150533300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 118119800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 143122000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 149256700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 128398600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 110880400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 90769400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 87718600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 87061400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 94911700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 98530700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 200792800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 219461800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 167662100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 174429500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 151357500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 118060200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 88764400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 151114500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 153211200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 147824100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 278928500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 637309300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 923022400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2723691200,
+          "beforeDeadline" : true,
+          "attempts" : 7
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 938314500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1061408100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 906516400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1142108400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1469122500,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1208673500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2503143600,
+          "beforeDeadline" : true,
+          "attempts" : 8
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1642367700,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 669943600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 691369100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 616548400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 650362900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1566072900,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1899191000,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 643347000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1509091600,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1077494200,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 495266700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 597202300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 527696200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1209092700,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 521167100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 476903100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 812689200,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 941528200,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 863811700,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 448424600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1057237400,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 412251600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 796082300,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 375845700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 375020400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 639456200,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 438637900,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 235874900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 164229400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 154612000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1822371300,
+          "beforeDeadline" : true,
+          "attempts" : 7
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1554786200,
+          "beforeDeadline" : true,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 304451500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 359556000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 429365900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 757596800,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 350861100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1275152200,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 379325400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1126185600,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 649379300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 628474700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 576769600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 531040800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 690304300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 574890300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 845850900,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 415737300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 783446400,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 437106800,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 588272000,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 377021300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 175680800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 386484400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 118340500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 424022500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 191929900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 200256600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 258080300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 243876700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 257285600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 438714800,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 210456800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 186160000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 239010200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 292069400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 313092000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 275126000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 254764300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 198689700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 182643500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 141039500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 98532600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 93195100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 101389500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 155875600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 114566400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 138837900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 151462500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 187690100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 196599400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 189420700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 125947700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 151713300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 225995600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 203816600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 155411800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 102969800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 78806400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 77016700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 80749700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 91257000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 101660000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 101989200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 123452800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 101095200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 145740000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 142787400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 114317800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 91709500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 134122400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 163007400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 107366900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 126702400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 110298600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 78652700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 68397900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 79740400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 76732700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 88362200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 144822100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 109742600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 147240400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 207999900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 190544300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 267134700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 236894700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 263136100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 508825700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 202371900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 348138200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 394753000,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 273913800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 534833400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 176807000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 326377100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 699280900,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 343874600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 299876700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 316086400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 907620100,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 265143400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 213716500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 581965400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 144401900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 282190400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 507227600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 378108300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 468055300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 656805800,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 259970400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 477616300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 217737300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 218079700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 219214400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 260997000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 297171300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 256874200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 211151200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        } ]
+      },
+      "observations" : {
+        "stages" : {
+          "issuer" : {
+            "BOOKING" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "ISSUER_CALL" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "LEDGER" : {
+              "calls" : 200,
+              "failures" : 0,
+              "elapsedNanos" : 7762859400,
+              "callingThreadCpuNanos" : 796875000,
+              "callingThreadAllocatedBytes" : 2541648
+            },
+            "SIGN" : {
+              "calls" : 200,
+              "failures" : 0,
+              "elapsedNanos" : 494160600,
+              "callingThreadCpuNanos" : 281250000,
+              "callingThreadAllocatedBytes" : 5293440
+            },
+            "VERIFY" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            }
+          },
+          "receiver1" : {
+            "BOOKING" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 10708639300,
+              "callingThreadCpuNanos" : 546875000,
+              "callingThreadAllocatedBytes" : 4298888
+            },
+            "ISSUER_CALL" : {
+              "calls" : 112,
+              "failures" : 12,
+              "elapsedNanos" : 6317889400,
+              "callingThreadCpuNanos" : 46875000,
+              "callingThreadAllocatedBytes" : 1074352
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 397008700,
+              "callingThreadCpuNanos" : 265625000,
+              "callingThreadAllocatedBytes" : 7953568
+            }
+          },
+          "receiver2" : {
+            "BOOKING" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 9592347400,
+              "callingThreadCpuNanos" : 609375000,
+              "callingThreadAllocatedBytes" : 4234864
+            },
+            "ISSUER_CALL" : {
+              "calls" : 114,
+              "failures" : 14,
+              "elapsedNanos" : 6261919800,
+              "callingThreadCpuNanos" : 62500000,
+              "callingThreadAllocatedBytes" : 1089256
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 368341500,
+              "callingThreadCpuNanos" : 140625000,
+              "callingThreadAllocatedBytes" : 7949568
+            }
+          }
+        },
+        "permitSizes" : {
+          "issuer" : {
+            "envelopes" : 200,
+            "encodedBytes" : 168600,
+            "maximumEncodedBytes" : 843
+          },
+          "receiver1" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          },
+          "receiver2" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          }
+        },
+        "wholeProcessCpuNanos" : {
+          "issuer" : 5140625000,
+          "receiver1" : 6859375000,
+          "receiver2" : 7703125000
+        },
+        "encryptedBytes" : {
+          "upstreamBytes" : 198284,
+          "downstreamBytes" : 253646,
+          "refusedConnections" : 0
+        },
+        "browserRequestEntityBytes" : 23862,
+        "browserResponseEntityBytes" : 108382,
+        "boundary" : {
+          "mode" : "SERVER_FENCE",
+          "acknowledgedReceivers" : 2,
+          "acknowledgedIssuers" : 1
+        }
+      },
+      "invariantViolations" : 0
+    },
+    "quiet-control" : {
+      "workload" : "quiet-control",
+      "timeMode" : "PHYSICAL_MONOTONIC",
+      "maximumConcurrentIntents" : 5,
+      "driverScheduling" : {
+        "model" : "BOUNDED_READY_ATTEMPTS_V2",
+        "workerLimit" : 16,
+        "pendingLimit" : 512,
+        "maximumActiveWorkers" : 5,
+        "maximumPendingContinuations" : 100
+      },
+      "summaries" : {
+        "legitimate" : {
+          "offered" : 100,
+          "eligible" : 100,
+          "successes" : 100,
+          "falsePositives" : 0,
+          "falsePositiveRate" : 0.0,
+          "p50Millis" : 192.9071,
+          "p95Millis" : 552.4037,
+          "p99Millis" : 985.9431,
+          "successfulP95Millis" : 552.4037,
+          "terminalCounts" : {
+            "201_NONE" : 100
+          }
+        }
+      },
+      "samples" : {
+        "legitimate" : [ {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 278303200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 273569300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 376076500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 367723300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 288022300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 175052900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 114994100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 152614600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 117996900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 186045700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 174257300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 161703500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 265526200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 438561600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 536426700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 479852900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 575603800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 527244700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 467790300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 379450800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 358618300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 254068000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 475545900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 492094100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 651063500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 364102900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 528262400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 343356200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 985943100,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 423777800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 350937700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1035163600,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 552403700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 517091200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 453634500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 357619100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 858010700,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 274341300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 242410300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 192941800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 210425200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 197148600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 115330500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 113201600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 198937300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 192907100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 171026600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 305894300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 294531900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 293970700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 244462400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 162960600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 157732400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 355988700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 242929800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 182926400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 89016500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 119804000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 163074000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 177689600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 313184800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 276496100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 254026900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 173433600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 129982900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 155598100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 126194100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 109213900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 92447000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 140310300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 160614100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 247180500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 237816800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 167458200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 145740700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 190354100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 104726600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 185199800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 176908400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 133984300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 192993600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 183260300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 185983000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 108249100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 116869600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 114752300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 185901800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 104631800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 122112400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 158197000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 134152800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 108315200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 357437400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 244954100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 138012300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 112369000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 154145100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 126498400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 159199800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 132216000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        } ]
+      },
+      "observations" : {
+        "stages" : {
+          "issuer" : {
+            "BOOKING" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "ISSUER_CALL" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "LEDGER" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 3630006100,
+              "callingThreadCpuNanos" : 296875000,
+              "callingThreadAllocatedBytes" : 1271808
+            },
+            "SIGN" : {
+              "calls" : 100,
+              "failures" : 0,
+              "elapsedNanos" : 210583800,
+              "callingThreadCpuNanos" : 125000000,
+              "callingThreadAllocatedBytes" : 2626872
+            },
+            "VERIFY" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            }
+          },
+          "receiver1" : {
+            "BOOKING" : {
+              "calls" : 50,
+              "failures" : 0,
+              "elapsedNanos" : 4950664300,
+              "callingThreadCpuNanos" : 265625000,
+              "callingThreadAllocatedBytes" : 1994224
+            },
+            "ISSUER_CALL" : {
+              "calls" : 51,
+              "failures" : 1,
+              "elapsedNanos" : 2360158700,
+              "callingThreadCpuNanos" : 31250000,
+              "callingThreadAllocatedBytes" : 563792
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 50,
+              "failures" : 0,
+              "elapsedNanos" : 161896600,
+              "callingThreadCpuNanos" : 109375000,
+              "callingThreadAllocatedBytes" : 3907008
+            }
+          },
+          "receiver2" : {
+            "BOOKING" : {
+              "calls" : 50,
+              "failures" : 0,
+              "elapsedNanos" : 4888129000,
+              "callingThreadCpuNanos" : 234375000,
+              "callingThreadAllocatedBytes" : 1957752
+            },
+            "ISSUER_CALL" : {
+              "calls" : 52,
+              "failures" : 2,
+              "elapsedNanos" : 2746339800,
+              "callingThreadCpuNanos" : 31250000,
+              "callingThreadAllocatedBytes" : 575128
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 50,
+              "failures" : 0,
+              "elapsedNanos" : 165313700,
+              "callingThreadCpuNanos" : 125000000,
+              "callingThreadAllocatedBytes" : 3894544
+            }
+          }
+        },
+        "permitSizes" : {
+          "issuer" : {
+            "envelopes" : 100,
+            "encodedBytes" : 84300,
+            "maximumEncodedBytes" : 843
+          },
+          "receiver1" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          },
+          "receiver2" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          }
+        },
+        "wholeProcessCpuNanos" : {
+          "issuer" : 1843750000,
+          "receiver1" : 3250000000,
+          "receiver2" : 2515625000
+        },
+        "encryptedBytes" : {
+          "upstreamBytes" : 76618,
+          "downstreamBytes" : 110318,
+          "refusedConnections" : 0
+        },
+        "browserRequestEntityBytes" : 8938,
+        "browserResponseEntityBytes" : 45785,
+        "boundary" : {
+          "mode" : "SERVER_FENCE",
+          "acknowledgedReceivers" : 2,
+          "acknowledgedIssuers" : 1
+        }
+      },
+      "invariantViolations" : 0
+    },
+    "quiet-stressed" : {
+      "workload" : "quiet-stressed",
+      "timeMode" : "PHYSICAL_MONOTONIC",
+      "maximumConcurrentIntents" : 260,
+      "driverScheduling" : {
+        "model" : "BOUNDED_READY_ATTEMPTS_V2",
+        "workerLimit" : 16,
+        "pendingLimit" : 512,
+        "maximumActiveWorkers" : 16,
+        "maximumPendingContinuations" : 400
+      },
+      "summaries" : {
+        "attack" : {
+          "offered" : 300,
+          "eligible" : 289,
+          "successes" : 61,
+          "falsePositives" : 228,
+          "falsePositiveRate" : 0.7889273356401384,
+          "p50Millis" : 5049.6654,
+          "p95Millis" : 6633.5476,
+          "p99Millis" : 6778.2477,
+          "successfulP95Millis" : 4095.9152,
+          "terminalCounts" : {
+            "0_TRANSPORT_ERROR" : 54,
+            "201_NONE" : 61,
+            "409_QUOTA_EXCEEDED" : 10,
+            "409_SLOT_UNAVAILABLE" : 11,
+            "429_ADMISSION_LIMITED" : 4,
+            "503_RESOURCE_BUSY" : 125,
+            "503_SERVICE_UNAVAILABLE" : 35
+          }
+        },
+        "legitimate" : {
+          "offered" : 100,
+          "eligible" : 100,
+          "successes" : 98,
+          "falsePositives" : 2,
+          "falsePositiveRate" : 0.02,
+          "p50Millis" : 1772.7776,
+          "p95Millis" : 3945.4966,
+          "p99Millis" : 4999.2985,
+          "successfulP95Millis" : 3307.0661,
+          "terminalCounts" : {
+            "0_TRANSPORT_ERROR" : 2,
+            "201_NONE" : 98
+          }
+        }
+      },
+      "samples" : {
+        "attack" : [ {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 647457800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4004415400,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6962691300,
+          "beforeDeadline" : false,
+          "attempts" : 5
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5852861800,
+          "beforeDeadline" : false,
+          "attempts" : 4
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5003864400,
+          "beforeDeadline" : false,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3544384600,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2223295000,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 571494000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6031363600,
+          "beforeDeadline" : false,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2482201300,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6720920300,
+          "beforeDeadline" : false,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2737888600,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6295687500,
+          "beforeDeadline" : false,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1594209600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4969670900,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 622628600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5017661500,
+          "beforeDeadline" : false,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 718719800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1825356400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5532847700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 984792400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5766943200,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5751376700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5734982900,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1166469100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5950511700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5834893200,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5879933700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5773549300,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2125453300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2404170300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2722201000,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1340919300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2454709500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5013861300,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5095931000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5005076600,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5005439500,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5047552100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1322513900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5166739500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5092864200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5067664900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5145066600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5097267800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5066752200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5113422600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2931539700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5085949600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5214690400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5189994900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5166928400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5022310500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1385270100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2866852500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2988184600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1396255900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5156178800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5173560400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5166797400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5219947500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5255207700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5429953400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5333024400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1563875600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5234142500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5214128800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5257759700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5309937900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5403640200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5426166500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5249951500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5232172100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5501361800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1597008300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5720141800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5666168000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5826401700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5799342100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5640153800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4057567900,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3885074400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1577991200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5701818300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6220073300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4095915200,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5997178400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6177726900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1625605700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6420960200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6609674700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6437256400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1613743100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1669952300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6619527700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6760568800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6740744200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4093303100,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6713552900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6693537700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6673549400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6653542400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6633547600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1630932200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1669657900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 4185749800,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 4182495200,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6638332900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6618330100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6530085300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6510083000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 4148157300,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6541577600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6602455300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1728177400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6562452100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6617845000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6597837800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6577852400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6580355600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 4126805800,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4115721700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1735280600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1683153000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6480364400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6460490400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6440482400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1852542000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6551113600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6489391100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6469396200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6449393500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 1922951600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6409397900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6523384200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1881925900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6422365500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6402379100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6592332600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 1931971000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6644246400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2068915700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6563346800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6589061500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6682157100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2121887800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6559166200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6539162900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6602142900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2129955000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6581836600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4639756700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6639581700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6619602500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6797573700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 6778247700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6627447700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5009993700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4973622100,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4949950500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001188300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5007802900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001852300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5012767100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 2579225500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5012349100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2657263700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5027164700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5049665400,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2665934500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5167689300,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5015485500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5220753000,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5213523000,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 2688198700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5173540500,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5153544800,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5133546200,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5113563000,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2614675300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5073550900,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5073816500,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5070079500,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5033820600,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5013794000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5010062100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5058315900,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5004302500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5018342300,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001561000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5016117800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5034258800,
+          "beforeDeadline" : false,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5014149900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5002431500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5000724000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5012664900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2516679500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 4999688700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5000338500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 4999016000,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001184900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001045300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001410000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5009373200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 429,
+          "code" : "ADMISSION_LIMITED",
+          "elapsedNanos" : 2395190700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5011094500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001000800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5000600100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2512159900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5006707300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001974900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2542779500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5008054800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5004610200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5018721100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5006092200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5006304900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5004486800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2545326700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5009083100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5003326900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2607769100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5004225000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5000643700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 4999142500,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4983735600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 6137561700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2466925400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2660124400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4920140700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4980851000,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 4961818200,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 4978682900,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5997578600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5986304500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5001670200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2528803000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2632095900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5906314600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5886312900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5866311200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5871469200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5851491700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2645995500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 4999508700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5825148000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5805161300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5806112900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5765157000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 2562421300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5725159300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5726131900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5011155300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 2501594500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5666134400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5646138300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 429,
+          "code" : "ADMISSION_LIMITED",
+          "elapsedNanos" : 2491264500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5642754600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5586136700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5585259200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5582775500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5562778300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2641568300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5526285900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5502780300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5033026200,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5030024600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5446273300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2686448000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5406298600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5386295700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2821267800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5346294100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5326297500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 429,
+          "code" : "ADMISSION_LIMITED",
+          "elapsedNanos" : 4824061000,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5293164600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3047671000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5253151900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "SERVICE_UNAVAILABLE",
+          "elapsedNanos" : 5233172900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 4997550600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5255834700,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 3040735300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 429,
+          "code" : "ADMISSION_LIMITED",
+          "elapsedNanos" : 5000784100,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5006288000,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3153845000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 3279177500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5139814500,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5119798900,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 3415160500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5083118400,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5059810800,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5036860600,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 503,
+          "code" : "RESOURCE_BUSY",
+          "elapsedNanos" : 5019813300,
+          "beforeDeadline" : false,
+          "attempts" : 2
+        }, {
+          "status" : 409,
+          "code" : "QUOTA_EXCEEDED",
+          "elapsedNanos" : 4995817600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5011995700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5000077700,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 409,
+          "code" : "SLOT_UNAVAILABLE",
+          "elapsedNanos" : 4943098600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5004586100,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3412715300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4943732700,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        } ],
+        "legitimate" : [ {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 678806200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 601376900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 692243800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 884395600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1291091600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1296490800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1310648200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1386317700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1477501700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1558680600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1551184600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1469078600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1585406700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1718091100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1740902600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1683626400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1772777600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1846731100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1896354400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2129200200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2483581700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2666189600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2638933000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2581577300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2593879200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2570709200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2539440500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2485672700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2531410300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2558326200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2534973700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2536151200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2673203600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2590646700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2643876900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2775080500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2800945100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2859642400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3237784100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3307066100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 5005321200,
+          "beforeDeadline" : false,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3202314200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4948536400,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3065622300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 0,
+          "code" : "TRANSPORT_ERROR",
+          "elapsedNanos" : 4999298500,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2964338100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4758879600,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2844006100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2723413700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3945496600,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2687203000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 4111615200,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2633263800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2533507600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2492369100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3215896500,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2325132200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2840631100,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 3002468700,
+          "beforeDeadline" : true,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2013098900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2205093400,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1866218800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2276314600,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2187070200,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1503587900,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 2093930800,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1973804700,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1559086100,
+          "beforeDeadline" : true,
+          "attempts" : 4
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1775512800,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 781515100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1022750400,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 711662600,
+          "beforeDeadline" : true,
+          "attempts" : 2
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 997064200,
+          "beforeDeadline" : true,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 1079107500,
+          "beforeDeadline" : true,
+          "attempts" : 7
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 787602200,
+          "beforeDeadline" : true,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 240037000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 775002800,
+          "beforeDeadline" : true,
+          "attempts" : 6
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 372538600,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 578304100,
+          "beforeDeadline" : true,
+          "attempts" : 5
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 269027100,
+          "beforeDeadline" : true,
+          "attempts" : 3
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 77203200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 96580200,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 108227000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 97917700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 107209300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 135314500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 80974400,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 115547700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 181881000,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 110649300,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 157230800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 204378600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 261276600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 241275500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 181524100,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 202491800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 100396800,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 89588500,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 164498600,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        }, {
+          "status" : 201,
+          "code" : "NONE",
+          "elapsedNanos" : 144133700,
+          "beforeDeadline" : true,
+          "attempts" : 1
+        } ]
+      },
+      "observations" : {
+        "stages" : {
+          "issuer" : {
+            "BOOKING" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "ISSUER_CALL" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "LEDGER" : {
+              "calls" : 199,
+              "failures" : 6,
+              "elapsedNanos" : 12480930900,
+              "callingThreadCpuNanos" : 500000000,
+              "callingThreadAllocatedBytes" : 2506200
+            },
+            "SIGN" : {
+              "calls" : 193,
+              "failures" : 0,
+              "elapsedNanos" : 460382600,
+              "callingThreadCpuNanos" : 156250000,
+              "callingThreadAllocatedBytes" : 4806888
+            },
+            "VERIFY" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            }
+          },
+          "receiver1" : {
+            "BOOKING" : {
+              "calls" : 91,
+              "failures" : 12,
+              "elapsedNanos" : 15761382100,
+              "callingThreadCpuNanos" : 281250000,
+              "callingThreadAllocatedBytes" : 3771120
+            },
+            "ISSUER_CALL" : {
+              "calls" : 170,
+              "failures" : 79,
+              "elapsedNanos" : 11040877000,
+              "callingThreadCpuNanos" : 78125000,
+              "callingThreadAllocatedBytes" : 1709696
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 91,
+              "failures" : 0,
+              "elapsedNanos" : 369808700,
+              "callingThreadCpuNanos" : 125000000,
+              "callingThreadAllocatedBytes" : 7030616
+            }
+          },
+          "receiver2" : {
+            "BOOKING" : {
+              "calls" : 102,
+              "failures" : 13,
+              "elapsedNanos" : 18118400000,
+              "callingThreadCpuNanos" : 312500000,
+              "callingThreadAllocatedBytes" : 4225632
+            },
+            "ISSUER_CALL" : {
+              "calls" : 166,
+              "failures" : 64,
+              "elapsedNanos" : 11122265200,
+              "callingThreadCpuNanos" : 46875000,
+              "callingThreadAllocatedBytes" : 1679544
+            },
+            "LEDGER" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "SIGN" : {
+              "calls" : 0,
+              "failures" : 0,
+              "elapsedNanos" : 0,
+              "callingThreadCpuNanos" : 0,
+              "callingThreadAllocatedBytes" : 0
+            },
+            "VERIFY" : {
+              "calls" : 102,
+              "failures" : 0,
+              "elapsedNanos" : 362292500,
+              "callingThreadCpuNanos" : 203125000,
+              "callingThreadAllocatedBytes" : 7904744
+            }
+          }
+        },
+        "permitSizes" : {
+          "issuer" : {
+            "envelopes" : 193,
+            "encodedBytes" : 162699,
+            "maximumEncodedBytes" : 843
+          },
+          "receiver1" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          },
+          "receiver2" : {
+            "envelopes" : 0,
+            "encodedBytes" : 0,
+            "maximumEncodedBytes" : 0
+          }
+        },
+        "wholeProcessCpuNanos" : {
+          "issuer" : 6953125000,
+          "receiver1" : 9468750000,
+          "receiver2" : 9031250000
+        },
+        "encryptedBytes" : {
+          "upstreamBytes" : 439255,
+          "downstreamBytes" : 434168,
+          "refusedConnections" : 0
+        },
+        "browserRequestEntityBytes" : 61664,
+        "browserResponseEntityBytes" : 192815,
+        "boundary" : {
+          "mode" : "SERVER_FENCE",
+          "acknowledgedReceivers" : 2,
+          "acknowledgedIssuers" : 1
+        }
+      },
+      "invariantViolations" : 0
+    }
+  },
+  "logical" : {
+    "timeMode" : "LOGICAL_DECISION_TIME",
+    "expiry" : {
+      "decisionHorizonSeconds" : 600,
+      "attempts" : {
+        "offered" : 20,
+        "eligible" : 20,
+        "successes" : 2,
+        "falsePositives" : 18,
+        "falsePositiveRate" : 0.9,
+        "p50Millis" : 122.2884,
+        "p95Millis" : 307.7968,
+        "p99Millis" : 411.4073,
+        "successfulP95Millis" : 122.2884,
+        "terminalCounts" : {
+          "201_NONE" : 2,
+          "409_QUOTA_EXCEEDED" : 1,
+          "429_ADMISSION_LIMITED" : 17
+        }
+      },
+      "observedUnconfirmedSlotMinutes" : 4.0,
+      "chargedIntents" : 3,
+      "invariantViolations" : 0
+    },
+    "cancellation" : {
+      "attempts" : {
+        "offered" : 6,
+        "eligible" : 6,
+        "successes" : 3,
+        "falsePositives" : 3,
+        "falsePositiveRate" : 0.5,
+        "p50Millis" : 34.4944,
+        "p95Millis" : 58.215,
+        "p99Millis" : 58.215,
+        "successfulP95Millis" : 58.215,
+        "terminalCounts" : {
+          "201_NONE" : 3,
+          "429_ADMISSION_LIMITED" : 3
+        }
+      },
+      "cancelled" : 3,
+      "cancellationErrors" : 0,
+      "chargedIntents" : 3,
+      "invariantViolations" : 0
+    },
+    "competingSlots" : {
+      "knownOccupiedSlotAttempts" : [ {
+        "status" : 409,
+        "code" : "SLOT_UNAVAILABLE",
+        "elapsedNanos" : 68165000,
+        "beforeDeadline" : true,
+        "attempts" : 1
+      }, {
+        "status" : 409,
+        "code" : "SLOT_UNAVAILABLE",
+        "elapsedNanos" : 59923000,
+        "beforeDeadline" : true,
+        "attempts" : 1
+      }, {
+        "status" : 409,
+        "code" : "SLOT_UNAVAILABLE",
+        "elapsedNanos" : 62591400,
+        "beforeDeadline" : true,
+        "attempts" : 1
+      } ],
+      "eligibleFreeSlot" : {
+        "offered" : 1,
+        "eligible" : 1,
+        "successes" : 0,
+        "falsePositives" : 1,
+        "falsePositiveRate" : 1.0,
+        "p50Millis" : 40.3097,
+        "p95Millis" : 40.3097,
+        "p99Millis" : 40.3097,
+        "successfulP95Millis" : null,
+        "terminalCounts" : {
+          "429_ADMISSION_LIMITED" : 1
+        }
+      },
+      "legitimateChargedIntents" : 3,
+      "invariantViolations" : 0
+    },
+    "manyValidActors" : {
+      "actors" : 100,
+      "attempts" : {
+        "offered" : 200,
+        "eligible" : 200,
+        "successes" : 200,
+        "falsePositives" : 0,
+        "falsePositiveRate" : 0.0,
+        "p50Millis" : 89.202,
+        "p95Millis" : 173.4144,
+        "p99Millis" : 247.2694,
+        "successfulP95Millis" : 173.4144,
+        "terminalCounts" : {
+          "201_NONE" : 200
+        }
+      },
+      "peakObservedActiveHolds" : 200,
+      "activeAtEnd" : 200,
+      "invariantViolations" : 0
+    }
+  }
+}

@@ -63,19 +63,40 @@ The original frozen workload already required drained boundaries. The correction
 
 Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or interrupted observations remain ERROR/INCOMPLETE. Business gate failures differ from a broken measurement fixture. The security rehearsal separately exercises forged authority, expiry, replay, outage and trust replacement; a zero invariant count in a benign workload is not a universal attack-resistance claim.
 
-## Performance correction — complete unchanged comparison
+## Performance correction — current frozen-workload result
 
-The latest post-review [complete comparison](evidence/pqc-admission-performance-residual/README.md) is **45 PASS / 9 FAIL**, all fifteen completed executions, no source drift, input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2`. Fresh whole verification passed 223 Java results from 41 newly written XML reports, 18 React tests and all fifteen security categories; eight actual browser cases passed with retries disabled under that same input. The code's first-acquisition/shutdown fix is functionally verified, but performance acceptance is still open.
+The latest [complete comparison](evidence/pqc-timed-driver-complete-performance/README.md) is **48 PASS / 6 FAIL**, with **15 PASS** across fifteen scheduled combinations, no source drift and input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290`. Fresh same-input verification passed 232 Java results/43 new XML files, 18 React tests, 15 security categories and eight actual browser cases with retries disabled. Functional success does not replace failed performance acceptance.
 
-Seeds, five arms, schedules, resources, sixteen workers, 512 queue positions, warmup, offered deadlines, two-second attempts, retries, completion fences and every threshold are unchanged. All nine failed gates and their exact observations remain in the [current snapshot](evidence/pqc-admission-performance-residual/README.md#observed-failures). The overnight post-review interruption remains ERROR with 46 PASS / 8 INCOMPLETE gates; it is not a successful recovery assembly.
+| Seed | Arm | Gate | Actual | Original limit | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 2026111902 | ML_DSA_65_BUDGET_ON | BENIGN_FALSE_POSITIVES | 11.00% | 1.00% | FAIL |
+| 2026111902 | ML_DSA_65_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | 55.00% | 95.00% | FAIL |
+| 2026111902 | ML_DSA_65_BUDGET_ON | ML_DSA_LATENCY_OVERHEAD | 3931.7849 ms | 150.0000 ms | FAIL |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | 93.00% | 95.00% | FAIL |
+| 2026111903 | ML_DSA_65_BUDGET_ON | BENIGN_FALSE_POSITIVES | 23.00% | 1.00% | FAIL |
+| 2026111903 | ML_DSA_65_BUDGET_ON | ML_DSA_LATENCY_OVERHEAD | 4260.9991 ms | 150.0000 ms | FAIL |
 
-The owner confirmed other intensive development tasks were running. A selected instrumented waiting profile observed end-to-end quiet p95 2959.2083 ms, separate dispatch-lateness p95 2854.5003 ms and attempt p95 179.4187 ms. These percentiles cannot be added. The 100 ms database sampler observed no blocked room/slot lock; short waits may be missed. Driver-observed machine CPU averaged 84.6013% in phase windows that include preparation; sampled GC pauses were below 23 ms. This supports queue amplification in that diagnostic and an uncontrolled shared-host limitation, not a unique explanation for every earlier failure.
+| Arm | Benign success per seed | Benign p95 ms: median [min–max] | Quiet control per seed | Quiet under pressure per seed | Observed seeds |
+| --- | --- | --- | --- | --- | --- |
+| Historical v1 | 200–200 / 200 | 257.24 [90.69–335.36] | 100–100 / 100 | 100–100 / 100 | 3/3 |
+| Ed25519 / budget off | 200–200 / 200 | 111.92 [109.17–118.41] | 100–100 / 100 | 100–100 / 100 | 3/3 |
+| Ed25519 / budget on | 200–200 / 200 | 1075.45 [107.21–1209.09] | 100–100 / 100 | 98–100 / 100 | 3/3 |
+| ML-DSA-65 / budget off | 200–200 / 200 | 175.34 [116.04–215.35] | 100–100 / 100 | 93–100 / 100 | 3/3 |
+| ML-DSA-65 / budget on | 154–200 / 200 | 5007.24 [85.41–5470.09] | 95–100 / 100 | 55–100 / 100 | 3/3 |
 
-The [bounded readiness rule](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY` in its [recorded observations](evidence/pqc-admission-performance-residual/host-readiness.json). It permits at most one further full repetition after available capacity is independently observed. No unrelated workload, CPU affinity, power policy or resource limit was changed. Performance closeout and canonical adoption remain pending.
+Observed benign successes total 2932/3000 across 15/15 available cohorts; quiet-control successes total 1495/1500, and quiet-stressed successes total 1446/1500. Missing observations are not zero or PASS. Actual physical datasets report 0 queried invariant violations and worker/pending peaks 16/400, within the original 16/512 bounds.
 
-The [pre-review 54/54 collection](evidence/pqc-admission-performance/README.md) remains unchanged at its original input. The original 49/5 and first correction 52/2 observations remain inspectable. No earlier passing collection or selected diagnostic is substituted for this post-review failed result.
+The frozen headroom calculation is stressed successes divided by control successes, against the original 0.95 minimum. The ML-DSA/budget-on third-seed control completed 95/100 while its stressed cohort completed 100/100; the resulting 100/95 ratio passes that relative gate despite five missing control deadlines. All absolute denominators remain explicit. This is a limitation of the relative metric, not evidence of better performance under attack or permission to change a threshold after observation.
 
-## Fenced collection — final local observations
+The client is BOUNDED_READY_ATTEMPTS_V2. Scheduling arrival/retry waits within the same sixteen platform workers corrects the separately demonstrated [retry-sleep starvation mechanism](evidence/pqc-load-driver-diagnostic/README.md). This is a disclosed client execution-model change, not an unchanged-driver causal pair. The [review/fix record](PQC_TIMED_DRIVER_REVIEW.md) and [specification](superpowers/specs/2026-11-20-bounded-load-scheduling.md) retain the actual regressions and logical-peak correction. Full offered-to-completion latency still includes queue residence; all original offered schedules, seeds, keys, eight warmup pairs, 5000 ms deadlines, 2000 ms attempts, seeded 40–100 ms/Retry-After behavior, profiles, child/database ceilings, acknowledgement/epoch fences and all 54 gate calculations/thresholds remain binding.
+
+The unchanged benign false-positive gate requires a rate strictly below 1%; headroom requires at least 95%; the paired ML-DSA benign terminal-p95 allowance is at most 150 ms. Both the range table and latency gate use `p95Millis`, including all terminal outcomes. The gate subtracts the matching Ed25519 value from the ML-DSA value. The separately exported `successfulP95Millis` is descriptive and is not substituted into acceptance.
+
+The first collection at this same input retained [49 PASS / 1 FAIL / 4 INCOMPLETE](evidence/pqc-timed-driver-performance/README.md), including a valid 293.9637 ms paired-latency FAIL. A PostgreSQL fixture failed before application startup. After exactly two successful fresh owned database checks, the [single complete replacement](measurement/2026-11-20-timed-driver-complete-repetition.md) ran all fifteen combinations without any source or setting change. Preserve both counterexamples; no further unchanged acceptance repetition is authorized. The [separate wait diagnostic](evidence/pqc-timed-driver-wait-diagnostic/README.md) is not a replacement measurement or an independent causal proof.
+
+The start point records shared-host load without quiet/equal-load or reserved-capacity guarantees. Stage means and separate percentile distributions cannot be added or assigned as the unique cause of each old request. The earlier original 49/5, 52/2, pre-review 54/54, overnight ERROR, E976 45/9 and 49/5, and source371 51/3 retain their original identities in the [evidence index](evidence/README.md). Canonical main adoption remains blocked by actual current-source performance acceptance; no normal-runtime/source/preservation proof is claimed for this correction.
+
+## Original fenced collection — historical local observations
 
 **Historical collection:** this section records the original fenced implementation and its five failures; the current complete correction is above.
 

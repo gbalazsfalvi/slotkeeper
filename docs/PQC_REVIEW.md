@@ -1,8 +1,16 @@
 # Signed-admission review and collection qualification
 
-## Performance correction - pre-review verification
+## Current verified scope
 
-This follow-up addresses the five performance failures without changing the frozen experiment. Verified code `254f016`, input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`, passed 221 fresh Java results, 18 React tests, fifteen security categories and eight browser journeys. One complete fifteen-arm comparison passed **54/54 unchanged gates**, with no source drift or selective recovery. [Current evidence](evidence/pqc-admission-performance/README.md) and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the original 49/5 and first correction 52/2 outcomes.
+The final timed-client input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290` passed 232 Java tests, 18 React tests, 15 security categories and eight browser cases. The complete replacement retained **48 PASS / 6 FAIL**, not performance acceptance: [original evidence](evidence/pqc-timed-driver-complete-performance/README.md). All fifteen scheduled combinations are retained, no source drift. The [first same-input 49/1/4](evidence/pqc-timed-driver-performance/README.md), its valid latency failure and actual bootstrap ERROR remain unchanged.
+
+The earlier clock/lifecycle review and the single [timed-client method/code review](PQC_TIMED_DRIVER_REVIEW.md) have distinct scopes. Their Important findings were corrected through observed native/real-HTTP RED/GREEN regressions and fresh whole verification. No second fix-pass review was requested. Code review does not replace dynamic performance acceptance, host integrity or canonical adoption. The [selected database-state/JFR diagnostic](evidence/pqc-timed-driver-wait-diagnostic/README.md) is additional observation, never recovered acceptance.
+
+The same sixteen-worker/512-pending bounds and all original offered schedules, deadlines, retries and numerical gates remain binding. The changed scheduling model is disclosed; shared-host equal load, stable all-pass behavior, production capacity and unique historical causation are not established. Canonical adoption/preservation checks remain unperformed for this correction. The finite test-entrypoint owned-clock cleanup Minor remains deferred.
+
+## Historical pre-review verification
+
+This follow-up addresses the five performance failures without changing the frozen experiment. Verified code `254f016`, input `aa7085adeab6d06a2b164375e414446511a6b91f992f28ceb02ea8bc70cd2db0`, passed 221 fresh Java results, 18 React tests, fifteen security categories and eight browser journeys. One complete fifteen-arm comparison passed **54/54 unchanged gates**, with no source drift or selective recovery. [Pre-review evidence](evidence/pqc-admission-performance/README.md) and the [cause investigation](research/2026-11-19-pqc-performance-correction.md) retain the original 49/5 and first correction 52/2 outcomes.
 
 The review covers independent clock pooling/lifetimes, same-slot and room-update exclusion with shared room-read locks, unchanged completion fences/resources/policy, and honest attribution of service waits versus client dispatch delays. The implementation plan lists six explicit review-focus cases. The earlier completion-fence review and its decisions remain below as historical context.
 
@@ -18,20 +26,20 @@ The Important finding concerns lazy Hikari initialization racing with `DatabaseT
 
 The regression `closingDuringFirstPoolInitializationReleasesTheCreatedBackend` controls the actual Hikari initialization monitor and overlaps shutdown with the first real PostgreSQL observation. It observed **one surviving backend where zero was required** before the correction. The correction rejects new observations when shutdown is requested, permits admitted observations to share a lifecycle read guard, and waits for them under an exclusive shutdown guard before closing the source. Normal observations do not wait on shutdown or lose either existing semaphore position. `bothObservationPositionsReachSqlConcurrently` observes two actual PostgreSQL lock waiters while the clock row is held, preserving the two-position contract.
 
-Both new cases and the complete **19-case clock class** passed with zero failures/errors/skips, and application Javadoc passed. Full fresh verification, browser checks and an unchanged complete comparison are required for the post-review source before canonical adoption. The pre-review 54/54 collection remains an immutable historical observation, not a result reassigned to modified code. There is no second review; the fix is established through its failing regression and subsequent passing checks.
+Both new cases and the complete **19-case clock class** passed with zero failures/errors/skips, and application Javadoc passed. At that historical stage, fresh whole verification, browser checks and a complete comparison were required; subsequent exact-source outcomes are reported above. The pre-review 54/54 collection remains an immutable historical observation, not a result reassigned to modified code. There is no second review; the fix is established through its failing regression and subsequent passing checks.
 
 ### Deferred correction minor
 
 The parent same-grant rehearsal still creates one standalone unit of work without explicitly closing its owned clock; two short-lived child worker entry points also rely on JVM exit. Their temporary housekeeping/idle-connection resources belong to finite test JVMs rather than the normal product. This remains a Minor test-resource cleanup, with a cost of transient test-process resource retention until retirement or exit. It was not included in the Important fix pass.
 
 
-## Residual comparison while other work was running
+## Historical residual comparison while other work was running
 
 After the Important lifecycle fix, fresh verification passed 223 Java results, zero failures/errors/skips, 41 new XML reports, 18 React tests and all fifteen security categories. All seventy Gradle tasks executed. Eight actual desktop/mobile browser cases passed with retries disabled. Those observations share input `e97688eec5885f1e3f1491e93ddbd7968b2b1cef0c5415b6601061f49f2853a2`.
 
 The overnight comparison was interrupted during a PostgreSQL prerequisite and remains ERROR: thirteen completed executions, two errors, 46 PASS / 8 INCOMPLETE. The next preregistered complete repetition finished all fifteen executions at the same input, but has **45 PASS / 9 FAIL**. Both original exports and the selected waiting profile are preserved in the [residual evidence](evidence/pqc-admission-performance-residual/README.md). No result is converted to PASS or reassigned from the pre-review 54/54 collection. The owner confirmed other intensive work was running; diagnostic queueing/high machine CPU are qualified observations, not unique historical causation.
 
-The Important startup/shutdown finding is functionally corrected by its native RED/GREEN regression, complete nineteen-case clock class and full 223-case verification. The separate performance acceptance gate is still open. The [bounded host-readiness condition](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY`; canonical adoption remains pending. There is no second review and no unrelated process/container or OS configuration change.
+The Important startup/shutdown finding is functionally corrected by its native RED/GREEN regression, complete nineteen-case clock class and full 223-case verification. Performance acceptance was still open at that historical stage, and the later current-source result above remains failed. The [bounded host-readiness condition](measurement/2026-11-20-host-readiness-repetition.md) is `NOT_READY`; canonical adoption remains pending. There is no second review and no unrelated process/container or OS configuration change.
 
 ## Correction judgments and their costs
 
@@ -43,8 +51,21 @@ The Important startup/shutdown finding is functionally corrected by its native R
 
 6. **Bounded owner-managed readiness.** The owner requested continuation and undertook pausing other intensive work, then explicitly declined implementer intervention in another project. The readiness audit was extended by one bounded twenty-minute drain observation and a fresh bounded ten-minute owner-managed observation, with identical CPU/cadence criteria and still at most one subsequent complete acceptance collection. The costs are up to thirty extra observation minutes and small retained files, without a guarantee that shared-host capacity becomes available or remains available. Failed readiness is not a performance PASS or authority to change another workload.
 
-The one deferred correction Minor concerns explicit owned-clock cleanup in the finite parent rehearsal and two child worker entry points. Its cost is temporary test-JVM housekeeping/idle-connection retention until retirement or JVM exit; the normal product's clock ownership is explicit.
 
+
+
+7. **Observed-load start.** Replace only the implementer-added quiet-start preparation gate with the declared numeric shared-host start after repeated owner instructions and an explicit prohibition on external intervention. Preserve every NOT_READY and performance outcome. Cost: no quiet-start/equal-load/algorithm-only/production-capacity claim; unchanged acceptance can still fail. Actual additional complete collection 49 PASS / 5 FAIL, no external operation.
+
+
+8. **Bounded timed client model.** Controlled actual HTTP proved that sixteen workers sleeping for Retry-After could delay a ready eligible request beyond its original deadline. Move only arrival/retry waits to scheduled continuations within sixteen platform workers and 512 admitted offers. All thresholds, offered workloads, seeded retry choices, deadlines, acknowledgements and server fences remain unchanged. Cost: the client execution model and live-logical concurrency change, so old/new observations are not an unchanged-driver causal pair; preserve every source-specific FAIL and qualify timing. The new scoped model review leaves actual performance/host/adoption to fresh execution; it does not replace them.
+
+9. **One complete replacement after prerequisite ERROR.** Preserve the first A9 collection's 49 PASS / 1 valid latency FAIL / 4 INCOMPLETE and fourteen PASS / one database-bootstrap ERROR. Exactly two fresh owned database bootstraps must pass before exactly one complete fifteen-execution replacement at unchanged source, gates and resources. No selected arm recovery or further unchanged repetition after a complete FAIL. Cost: one extra full collection and retained files; the same-source counterexample prevents stability, equal-load or isolated-causation claims even if a later collection passes.
+
+10. **Correct curated metadata links without inventing provenance.** Four local comparison READMEs linked to a separate provenance file that was never exported. Point those links to the original report containing the real execution metadata and rehash only the outer curation inventories, with a [before/after record](evidence/README_LINK_CORRECTIONS.md). Every original exporter file, measured value, source identity and earlier ZIP stays byte-identical. Cost: these four curation-level README/inventory hashes change; their prior metadata remains in Git, and the correction must remain explicit rather than being presented as original exporter output.
+
+## Deferred Minor
+
+The one deferred correction Minor concerns explicit owned-clock cleanup in the finite parent rehearsal and two child worker entry points. Its cost is temporary test-JVM housekeeping/idle-connection retention until retirement or JVM exit; the normal product's clock ownership is explicit.
 
 ## Important finding and original evidence
 

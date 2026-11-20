@@ -2,7 +2,7 @@
 
 The complete collection `20261120T115629Z-7b20409b` is **FAIL**: {'PASS': 51, 'FAIL': 3}. Execution outcomes: {'PASS': 15} across fifteen arms. Source drift is false. This result is retained irrespective of acceptance; no failed arm is selectively recovered.
 
-Inspect the original exporter [HTML](comparison/report.html), [JSON](comparison/report.json), [source manifest](comparison/source-manifest.json), [workload](comparison/workload-plan.json), [provenance](comparison/provenance.json) and [numeric start observation](start-observation.json). The [declaration](../../measurement/2026-11-20-transaction-setup-comparison.md) preceded the collection. All original 54 gates, workloads, retries, deadlines, cryptographic profiles and resource ceilings remain binding.
+Inspect the original exporter [HTML](comparison/report.html), [JSON](comparison/report.json), [source manifest](comparison/source-manifest.json), [workload](comparison/workload-plan.json), [execution metadata in the original report](comparison/report.json) and [numeric start observation](start-observation.json). The [declaration](../../measurement/2026-11-20-transaction-setup-comparison.md) preceded the collection. All original 54 gates, workloads, retries, deadlines, cryptographic profiles and resource ceilings remain binding.
 
 The start point recorded Windows CPU 41% and total container CPU 372.34 core-percent on 16 logical engine processors. It is one observation, not a quiet-host guarantee, equal-load experiment, isolated algorithm comparison or production-capacity proof. No unrelated container or machine configuration was changed. Earlier NOT_READY observations remain unchanged.
 

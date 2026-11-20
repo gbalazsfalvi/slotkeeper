@@ -1,0 +1,59 @@
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import jdk.jfr.consumer.*;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Numeric, method-name-only private profile summary; never serializes JFR payloads or environments. */
+final class ResidualJfrWindows {
+  private static final Set<String> WAITS=Set.of("jdk.ThreadPark","jdk.JavaMonitorEnter","jdk.VirtualThreadPinned","jdk.SocketRead","jdk.SocketWrite","jdk.GCPhasePause","jdk.FileWrite","jdk.FileRead");
+  private static final class Sum { long count,nanos,max; }
+  private static final class Cpu { int count; double machine,user,system,maxMachine; }
+  public static void main(String[] args) throws Exception {
+    var json=JsonMapper.builder().build();
+    var observation=json.readTree(Files.readString(Path.of(args[0])));
+    var result=new TreeMap<String,Object>();
+    result.put("scope","Private diagnostic only. Phase windows include untimed fixture preparation. Wait totals overlap concurrent threads and are not a critical path. No event payload or environment export.");
+    var files=new TreeMap<String,Object>();result.put("files",files);
+    for(int index=1;index<args.length;index++) {
+      var grouped=new TreeMap<String,Map<String,Sum>>();
+      var cpus=new TreeMap<String,Cpu>();
+      try(var recording=new RecordingFile(Path.of(args[index]))) {
+        while(recording.hasMoreEvents()) {
+          var event=recording.readEvent();String type=event.getEventType().getName();
+          if(!WAITS.contains(type) && !type.equals("jdk.CPULoad")) continue;
+          String phase=null;
+          for(String name:List.of("benign","quiet-control","quiet-stressed")) {
+            var p=observation.path("workloads").path(name);
+            if(!event.getStartTime().isBefore(Instant.parse(p.path("startedAt").asString())) && !event.getStartTime().isAfter(Instant.parse(p.path("finishedAt").asString()))) {phase=name;break;}
+          }
+          if(phase==null) continue;
+          if(type.equals("jdk.CPULoad")) {
+            var c=cpus.computeIfAbsent(phase,ignored->new Cpu());c.count++;
+            double machine=event.getFloat("machineTotal");c.machine+=machine;c.maxMachine=Math.max(c.maxMachine,machine);
+            c.user+=event.getFloat("jvmUser");c.system+=event.getFloat("jvmSystem");continue;
+          }
+          var methods=new ArrayList<String>();
+          if(event.getStackTrace()!=null) for(var frame:event.getStackTrace().getFrames()) {
+            var m=frame.getMethod();methods.add(m.getType().getName()+"."+m.getName());
+          }
+          String joined=String.join(" ",methods);
+          if(type.equals("jdk.ThreadPark") && !joined.contains("BrowserActor.exchange") && !joined.contains("IssuerClient.issue") && !joined.contains("HikariPool.getConnection")) continue;
+          String method=methods.stream().filter(m->m.startsWith("io.github.gbalazsfalvi.slotkeeper.")).findFirst().orElseGet(()->methods.stream().filter(m->m.startsWith("org.postgresql.")||m.startsWith("com.zaxxer.")).findFirst().orElse("JDK/library"));
+          var sum=grouped.computeIfAbsent(phase,ignored->new TreeMap<>()).computeIfAbsent(type+" / "+method,ignored->new Sum());
+          long duration=event.getDuration().toNanos();sum.count++;sum.nanos+=duration;sum.max=Math.max(sum.max,duration);
+        }
+      }
+      var phases=new TreeMap<String,Object>();
+      for(String name:List.of("benign","quiet-control","quiet-stressed")) {
+        var rows=new ArrayList<Map<String,Object>>();
+        grouped.getOrDefault(name,Map.of()).entrySet().stream().sorted((a,b)->Long.compare(b.getValue().nanos,a.getValue().nanos)).limit(12).forEach(e->{var s=e.getValue();rows.add(Map.of("operation",e.getKey(),"count",s.count,"totalMillis",s.nanos/1e6,"maxMillis",s.max/1e6));});
+        var c=cpus.get(name);var metrics=new TreeMap<String,Object>();
+        if(c!=null && c.count>0) {metrics.put("samples",c.count);metrics.put("meanMachineCpuPercent",100*c.machine/c.count);metrics.put("maxMachineCpuPercent",100*c.maxMachine);metrics.put("meanJvmUserPercent",100*c.user/c.count);metrics.put("meanJvmSystemPercent",100*c.system/c.count);}
+        phases.put(name,Map.of("cpu",metrics,"topSampledWaits",rows));
+      }
+      files.put(Path.of(args[index]).getFileName().toString(),phases);
+    }
+    System.out.println(json.writerWithDefaultPrettyPrinter().writeValueAsString(result));
+  }
+}

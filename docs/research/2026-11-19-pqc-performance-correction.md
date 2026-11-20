@@ -1,5 +1,15 @@
 # Correcting the signed-admission performance failures
 
+## Current observed result
+
+The current exact input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290` passed 232 Java, 18 React, 15 security and eight browser checks. Its latest complete frozen-workload comparison retained **48 PASS / 6 FAIL**, with **15 PASS**, all fifteen scheduled combinations retained and no source drift. [Original exports and exact failed gates](../evidence/pqc-timed-driver-complete-performance/README.md). Performance acceptance and canonical main adoption remain open; functional success does not override this failure.
+
+The original connection storms, lifecycle race, unnecessary cross-slot room serialization, [two serial transaction setup statements](2026-11-20-transaction-setup-correction.md) and [idle retry-worker starvation](../evidence/pqc-load-driver-diagnostic/README.md) have separate native or real-HTTP regressions. The last mechanism led to the disclosed bounded ready-attempt client model, preserving sixteen workers, 512 admitted offers and every original offered deadline/retry/gate. The [scoped review](../PQC_TIMED_DRIVER_REVIEW.md) required offered-to-completion logical occupancy to include first-dispatch waiting; its Important fix was observed RED then GREEN and rerun in whole verification.
+
+The first same-input timed-client collection remains [49 PASS / 1 FAIL / 4 INCOMPLETE](../evidence/pqc-timed-driver-performance/README.md). After its actual PostgreSQL-bootstrap ERROR and exactly two successful fresh database checks, one complete replacement was declared and retained without a source or setting change. The valid 293.9637 ms earlier latency failure remains. No further unchanged acceptance repetition was run. A [separate selected wait diagnostic](../evidence/pqc-timed-driver-wait-diagnostic/README.md) examines current database states and owned-process JFR; observation overhead, short-wait visibility and lack of historical request correlation limit attribution. Its outcome never replaces a gate.
+
+All original thresholds, resources, offered schedules, cryptographic profiles, acknowledgements and server/epoch fences remain binding. Shared-host load was observed rather than reserved or established equal. Stage means and distinct p95 distributions cannot be added, and no single stage explains every historical tail. Neither the earlier pre-review 54/54 nor any selected diagnostic establishes stable acceptance for this current input, production capacity or isolated cryptographic cost.
+
 The original corrected collection had 49 PASS and five FAIL gates. The owner requested a real correction with the same thresholds. The [frozen experiment](../measurement/pqc-v0.2-plan.json) remains unchanged; this investigation does not increase resources, extend deadlines, remove late outcomes or alter approval/signature policy.
 
 ## What failed
@@ -77,7 +87,7 @@ After the room-lock correction, the selected pressure diagnostic observed **100/
 
 The pair is sequential, instrumented and selected, so it is not acceptance evidence or a complete causal decomposition of the historical failures. Its benign p95 was 135.58 ms before and 151.95 ms afterward: there is no blanket claim that every cohort became faster. The historical failed cohorts lack these complete dispatch timelines, so their individual delays cannot be uniquely reconstructed. Client queueing, retries, service contention and shared-host scheduling are distinct contributors; cryptographic stage averages alone do not explain them.
 
-The frozen driver still has sixteen workers, a 512-position queue and identical offered arrivals, deadlines and retry rules. No queue lateness is subtracted, no separate privileged quiet-worker pool is added, and no performance outcome is retried in isolation. The final gate remains a new complete, unchanged fifteen-arm collection under the final exact input identity, with both earlier failed collections retained.
+At that diagnostic stage, the blocking driver had sixteen workers, a 512-position queue and identical offered arrivals, deadlines and retry rules. No queue lateness is subtracted, no separate privileged quiet-worker pool is added, and no performance outcome is retried in isolation. The then-pending duty was a complete fifteen-arm collection at its actual source identity; subsequent inputs and model qualifications are reported above.
 
 ## Pre-review complete comparison - retained 54/54
 

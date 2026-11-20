@@ -1,0 +1,193 @@
+package io.github.gbalazsfalvi.slotkeeper.measurement;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Observes one preselected timed-client case without replacing any acceptance observation.
+ *
+ * <p>The installed driver, actor, fixture and child artifacts remain unchanged. PostgreSQL state
+ * sampling and owned-process JFR add diagnostic overhead, so this is never acceptance evidence.
+ */
+public final class TimedDriverWaitProbe {
+  private static final String INPUT =
+      "a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290";
+  private static final String JAR =
+      "a74ab40367ea795d55b8bef4c185953bc3d811593346c576e34db2514a700fa1";
+  private static final String ACTIVITY = """
+      SELECT usename AS role, state AS transaction_state,
+        CASE WHEN application_name='slotkeeper-clock' THEN 'CLOCK'
+             WHEN lower(query) LIKE '%from rooms r%' AND lower(query) LIKE '%join slots s%'
+               THEN 'ROOM_SLOT_LOCK'
+             WHEN lower(query) LIKE '%set_config%' THEN 'TRANSACTION_SETUP'
+             WHEN lower(query) LIKE '%spring_session%' THEN 'SESSION'
+             WHEN lower(query) LIKE '%for update%' THEN 'OTHER_LOCK'
+             WHEN lower(query) LIKE '%admission_%' THEN 'ADMISSION'
+             ELSE 'OTHER' END AS operation,
+        coalesce(wait_event_type,'RUNNABLE') AS wait_type,
+        coalesce(wait_event,'RUNNABLE') AS wait_event,
+        cardinality(pg_blocking_pids(pid)) AS blockers
+      FROM pg_stat_activity
+      WHERE datname=current_database() AND usename IN ('slotkeeper_app','slotkeeper_issuer')
+        AND state IN ('active','idle in transaction','idle in transaction (aborted)')
+      """;
+
+  private TimedDriverWaitProbe() {}
+
+  /** Runs exactly the chosen ML-DSA/budget-on seed and preserves all three physical workloads. */
+  public static void main(String[] args) throws Exception {
+    if (args.length != 1) throw new IllegalArgumentException("The explicit repository root is required.");
+    Path root = Path.of(args[0]).toRealPath();
+    LocalDocker.requireLocal(root);
+    if (!INPUT.equals(SourceSnapshot.capture(root).digest())) {
+      throw new IllegalStateException("The preselected diagnostic input changed.");
+    }
+    Path libraries = root.resolve("measurement/build/install/measurement/lib");
+    Path jar = libraries.resolve("measurement-0.1.0.jar").toRealPath();
+    if (!JAR.equals(hash(jar))) throw new IllegalStateException("The installed measurement JAR changed.");
+    for (Class<?> type : List.of(LoadDriver.class, BrowserActor.class, TimedHoldDriver.class,
+        MeasurementFixture.class)) {
+      Path actual = Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
+      if (!jar.equals(actual)) throw new IllegalStateException("A diagnostic class overrode the real driver.");
+    }
+    Path output = root.resolve(".local/pqc-performance-diagnostics/timed-driver-waits-" + UUID.randomUUID());
+    Files.createDirectory(output);
+    System.setProperty("slotkeeper.fixture.classpath", libraries + java.io.File.separator + "*");
+    Map<String, Object> report = new LinkedHashMap<>();
+    report.put("scope", "DIAGNOSTIC_ONLY: unchanged V2 driver; owned JFR and 100ms database-state sampling add overhead. Not acceptance or unique historical causation.");
+    report.put("startedAt", Instant.now().toString());
+    report.put("sourceSha256", INPUT);
+    report.put("measurementJarSha256", JAR);
+    Map<String, String> classpath = new TreeMap<>();
+    try (var jars = Files.list(libraries)) {
+      for (Path entry : jars.filter(path -> path.getFileName().toString().endsWith(".jar")).toList()) {
+        classpath.put(entry.getFileName().toString(), hash(entry));
+      }
+    }
+    report.put("childClasspathJarSha256", classpath);
+    report.put("seed", 2026111902L);
+    report.put("arm", ComparisonArm.ML_DSA_65_BUDGET_ON.name());
+    Map<String, Object> workloads = new LinkedHashMap<>();
+    report.put("workloads", workloads);
+    Map<String, Long> recordings = new TreeMap<>();
+    try (MeasurementFixture fixture =
+        new MeasurementFixture(root, output.resolve("fixture"), ComparisonArm.ML_DSA_65_BUDGET_ON)) {
+      fixture.warm();
+      Map<String, Long> processes = children(fixture);
+      processes.put("driver", ProcessHandle.current().pid());
+      try {
+        for (var process : processes.entrySet()) {
+          jcmd(output, process.getKey(), process.getValue(), "start", "JFR.start",
+              "name=slotkeeperTimedWaits", "settings=profile");
+          recordings.put(process.getKey(), process.getValue());
+        }
+        for (String workload : List.of("benign", "quiet-control", "quiet-stressed")) {
+          Map<String, LongAdder> counts = new ConcurrentHashMap<>();
+          AtomicInteger samples = new AtomicInteger();
+          AtomicInteger errors = new AtomicInteger();
+          Instant began = Instant.now();
+          try (var observer = Executors.newSingleThreadScheduledExecutor()) {
+            var scheduled = observer.scheduleWithFixedDelay(() -> {
+              try {
+                fixture.database().owner().query(ACTIVITY, row -> {
+                  String key = row.getString("role") + "/" + row.getString("transaction_state")
+                      + "/" + row.getString("operation") + "/" + row.getString("wait_type")
+                      + "/" + row.getString("wait_event") + "/blocked=" + (row.getInt("blockers") > 0);
+                  counts.computeIfAbsent(key, ignored -> new LongAdder()).increment();
+                });
+                samples.incrementAndGet();
+              } catch (RuntimeException failure) {
+                errors.incrementAndGet();
+              }
+            }, 0, 100, TimeUnit.MILLISECONDS);
+            var physical = LoadDriver.run(fixture, workload, 2026111902L);
+            scheduled.cancel(false);
+            observer.shutdown();
+            if (!observer.awaitTermination(5, TimeUnit.SECONDS)) {
+              throw new IllegalStateException("The owned observer did not drain.");
+            }
+            Map<String, Long> totals = new TreeMap<>();
+            counts.forEach((key, value) -> totals.put(key, value.sum()));
+            workloads.put(workload, Map.of("startedAt", began.toString(),
+                "finishedAt", Instant.now().toString(), "physical", physical,
+                "databaseStateCounts", totals, "observerSamples", samples.get(),
+                "observerErrors", errors.get()));
+            var legitimate = physical.summaries().get("legitimate");
+            System.out.printf("DIAGNOSTIC %s successes=%d/%d p95Millis=%.4f samples=%d observerErrors=%d%n",
+                workload, legitimate.successes(), legitimate.eligible(), legitimate.p95Millis(),
+                samples.get(), errors.get());
+          }
+        }
+        report.put("execution", "PASS");
+      } finally {
+        for (var process : recordings.entrySet()) {
+          jcmd(output, process.getKey(), process.getValue(), "stop", "JFR.stop",
+              "name=slotkeeperTimedWaits", "filename=" + output.resolve(process.getKey() + "-private.jfr"));
+        }
+      }
+    } catch (Exception failure) {
+      report.put("execution", "ERROR");
+      report.put("exceptionType", failure.getClass().getName());
+      throw failure;
+    } finally {
+      report.put("finishedAt", Instant.now().toString());
+      Files.writeString(output.resolve("observations.json"),
+          JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(report) + "\n");
+      System.out.println("Retained diagnostic: " + root.relativize(output));
+    }
+  }
+
+  /** Restricts attach operations to the three live, direct children of this diagnostic process. */
+  private static Map<String, Long> children(MeasurementFixture fixture) throws Exception {
+    var field = MeasurementFixture.class.getDeclaredField("children");
+    field.setAccessible(true);
+    Map<String, Long> result = new TreeMap<>();
+    for (Object child : (List<?>) field.get(fixture)) {
+      var role = child.getClass().getDeclaredMethod("role");
+      var process = child.getClass().getDeclaredMethod("process");
+      role.setAccessible(true);
+      process.setAccessible(true);
+      Process owned = (Process) process.invoke(child);
+      if (!owned.isAlive() || owned.toHandle().parent().orElseThrow().pid() != ProcessHandle.current().pid()) {
+        throw new IllegalStateException("Only direct owned fixture children may be profiled.");
+      }
+      result.put((String) role.invoke(child), owned.pid());
+    }
+    if (result.size() != 3) throw new IllegalStateException("Expected exactly three signed fixture processes.");
+    return result;
+  }
+
+  /** Uses a bounded attach helper; any terminated process is the jcmd helper created here. */
+  private static void jcmd(Path output, String role, long pid, String operation, String... args)
+      throws Exception {
+    List<String> command = new ArrayList<>(List.of(
+        Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString(), Long.toString(pid)));
+    command.addAll(List.of(args));
+    Process helper = new ProcessBuilder(command).redirectErrorStream(true)
+        .redirectOutput(output.resolve(role + "-jcmd-" + operation + "-private.log").toFile()).start();
+    if (!helper.waitFor(15, TimeUnit.SECONDS)) {
+      helper.destroyForcibly();
+      throw new IllegalStateException("The owned diagnostic attach helper timed out.");
+    }
+    if (helper.exitValue() != 0) throw new IllegalStateException("The owned diagnostic attach failed.");
+  }
+
+  private static String hash(Path path) throws Exception {
+    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)));
+  }
+}
