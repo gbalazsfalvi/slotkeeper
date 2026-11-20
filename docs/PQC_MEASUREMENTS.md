@@ -65,7 +65,15 @@ Every seed is evaluated. Failed gates remain FAIL; missing prerequisites or inte
 
 ## Performance correction — current frozen-workload result
 
-The latest [complete comparison](evidence/pqc-timed-driver-complete-performance/README.md) is **48 PASS / 6 FAIL**, with **15 PASS** across fifteen scheduled combinations, no source drift and input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290`. Fresh same-input verification passed 232 Java results/43 new XML files, 18 React tests, 15 security categories and eight actual browser cases with retries disabled. Functional success does not replace failed performance acceptance.
+The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](evidence/pqc-scoped-mutation-verification-attempt/README.md).
+
+The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. Local main adoption has its own runtime and preservation checks. [Current evidence](evidence/pqc-scoped-mutation-performance/README.md).
+
+Absolute eligible completions in observed cohorts were benign: 3000/3000, quiet-control: 1500/1500, quiet-stressed: 1500/1500. Gate identities and thresholds matched the preceding comparison. Shared-host timing varied across sequential observations. The native checkout count shows the direct change in database work. The benchmark reports the resulting end-to-end behavior under its observed conditions. [Current breakdown](evidence/pqc-scoped-mutation-performance/comparison-summary.json).
+
+### Previous complete measurement
+
+The preceding [complete comparison](evidence/pqc-timed-driver-complete-performance/README.md) was **48 PASS / 6 FAIL**, with **15 PASS** across fifteen scheduled combinations, no source drift and input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290`. Fresh same-input verification passed 232 Java results/43 new XML files, 18 React tests, 15 security categories and eight actual browser cases with retries disabled. Functional success does not replace failed performance acceptance.
 
 | Seed | Arm | Gate | Actual | Original limit | Outcome |
 | --- | --- | --- | --- | --- | --- |

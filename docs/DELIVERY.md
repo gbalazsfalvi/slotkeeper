@@ -1,6 +1,12 @@
 # Local delivery record
 
-## Current local correction — functional checks pass, performance remains open
+## Scoped mutation admission
+
+The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](evidence/pqc-scoped-mutation-verification-attempt/README.md).
+
+The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. Local main adoption has its own runtime and preservation checks. [Current evidence](evidence/pqc-scoped-mutation-performance/README.md).
+
+## Previous complete measurement — timed client
 
 Final measured input `a9c454448cea9a7bf1c05442005bdd5a8d2181ff2d77340daea1f845dbc9d290` passed **232 Java tests/43 new XML reports, 18 React tests, 15/15 security categories and 8/8 actual browser cases**, retries disabled. All seventy Gradle tasks executed. [Functional evidence](evidence/pqc-timed-driver-correction/README.md).
 
@@ -10,7 +16,7 @@ The first same-input result remains [49 PASS / 1 FAIL / 4 INCOMPLETE](evidence/p
 
 The client model changed earlier to BOUNDED_READY_ATTEMPTS_V2, with the same sixteen platform workers/512 admitted offers and every original offered deadline/retry/fence. The [real-HTTP control](evidence/pqc-load-driver-diagnostic/README.md) and [scoped review](PQC_TIMED_DRIVER_REVIEW.md) demonstrate that scheduling mechanism and the Important logical-peak fix. The original product clock/lifecycle/locking and transaction-round-trip corrections retain native regressions. None establishes the unique cause of every shared-host delay.
 
-**Canonical main adoption remains pending.** This correction has not replaced its normal runtime or changed existing history, keys or configuration. All earlier raw exports and source identities remain immutable in the [evidence index](evidence/README.md). The previous residual report/UI captures are preserved under their `-residual.png` names; current captures show the actual latest FAIL and fresh same-input security/browser observations. The owner prohibited foreign-container intervention; none occurred. No GitHub, release, website or machine-policy action occurred.
+At this earlier input, the performance result prevented local adoption. All earlier raw exports and source identities remain immutable in the [evidence index](evidence/README.md). The previous residual report/UI captures are preserved under their `-residual.png` names; current captures show the actual latest FAIL and fresh same-input security/browser observations. The owner prohibited foreign-container intervention; none occurred. No GitHub, release, website or machine-policy action occurred.
 
 ## Performance correction — local investigation
 

@@ -1,0 +1,117 @@
+# Slotkeeper signed-admission comparison
+
+Outcome: **PASS**
+
+Source SHA-256: `7c879772ba9f7564c8e282fa00c579761cf82911185e32d54ac9edc5fb28be5c`  
+Frozen workload SHA-256: `4502ed47d9a480609ffad4dde26b890439c6f57ed8183ef4a9403523a7faca4c`
+
+Native JVMs share a contended host; processor hints are not CPU quotas. PostgreSQL has an actual Docker quota. Three local repetitions do not establish production capacity.
+
+## Physical arrivals
+
+Latency includes bounded retries and lateness against offered arrival. Failed eligible intents keep their original five-second deadline. The legitimate slots are declared uncontended; genuine competing-slot attempts have a separate denominator.
+
+| Seed | Arm | Execution | Success / eligible | FPR | p95 ms | p99 ms | Quiet / control | TLS stream bytes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026111901 | ED25519_BUDGET_ON | PASS | 200 / 200 | 0.00% | 87.986 | 98.588 | 100 / 100 | 344758 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | PASS | 200 / 200 | 0.00% | 118.580 | 159.502 | 100 / 100 | 1210754 |
+| 2026111901 | V1_BASELINE | PASS | 200 / 200 | 0.00% | 130.436 | 164.597 | 100 / 100 | not applicable |
+| 2026111901 | ED25519_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 148.520 | 215.158 | 100 / 100 | 347623 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 85.237 | 104.877 | 100 / 100 | 1210756 |
+| 2026111902 | ED25519_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 89.849 | 104.570 | 100 / 100 | 344750 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 85.583 | 99.722 | 100 / 100 | 1210750 |
+| 2026111902 | V1_BASELINE | PASS | 200 / 200 | 0.00% | 72.893 | 88.476 | 100 / 100 | not applicable |
+| 2026111902 | ML_DSA_65_BUDGET_ON | PASS | 200 / 200 | 0.00% | 97.860 | 106.120 | 100 / 100 | 1210754 |
+| 2026111902 | ED25519_BUDGET_ON | PASS | 200 / 200 | 0.00% | 132.684 | 151.473 | 100 / 100 | 344754 |
+| 2026111903 | ED25519_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 93.764 | 102.594 | 100 / 100 | 344750 |
+| 2026111903 | V1_BASELINE | PASS | 200 / 200 | 0.00% | 71.218 | 79.565 | 100 / 100 | not applicable |
+| 2026111903 | ML_DSA_65_BUDGET_ON | PASS | 200 / 200 | 0.00% | 82.632 | 106.755 | 100 / 100 | 1210754 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | PASS | 200 / 200 | 0.00% | 92.774 | 119.046 | 100 / 100 | 1210756 |
+| 2026111903 | ED25519_BUDGET_ON | PASS | 200 / 200 | 0.00% | 98.694 | 123.331 | 100 / 100 | 344758 |
+
+## Logical decision time
+
+The drained fixture clock advances across 600 decision seconds. These slot-minutes are not elapsed physical time or throughput. Three occupied-slot approvals may consume the legitimate actor's budget before one genuinely free request; that usability cost remains visible. Many valid actors can still accumulate inventory.
+
+| Seed | Arm | Unconfirmed slot-minutes | Cancelled | Free-intent FPR after conflicts | Valid-actor peak holds |
+| --- | --- | --- | --- | --- | --- |
+| 2026111901 | ED25519_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+| 2026111901 | V1_BASELINE | 18.000 | 6 | 0.00% | 200 |
+| 2026111901 | ED25519_BUDGET_OFF | 18.000 | 6 | 0.00% | 200 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | 18.000 | 6 | 0.00% | 200 |
+| 2026111902 | ED25519_BUDGET_OFF | 20.000 | 6 | 0.00% | 200 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | 18.000 | 6 | 0.00% | 200 |
+| 2026111902 | V1_BASELINE | 18.000 | 6 | 0.00% | 200 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+| 2026111902 | ED25519_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+| 2026111903 | ED25519_BUDGET_OFF | 18.000 | 6 | 0.00% | 200 |
+| 2026111903 | V1_BASELINE | 18.000 | 6 | 0.00% | 200 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | 18.000 | 6 | 0.00% | 200 |
+| 2026111903 | ED25519_BUDGET_ON | 4.000 | 3 | 100.00% | 200 |
+
+## Frozen gates
+
+| Seed | Arm | Gate | Outcome | Observed | Threshold |
+| --- | --- | --- | --- | --- | --- |
+| 2026111901 | V1_BASELINE | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111901 | V1_BASELINE | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111901 | V1_BASELINE | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111901 | ED25519_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111901 | ED25519_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111901 | ED25519_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111901 | ED25519_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111901 | ED25519_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111901 | ED25519_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | EXPIRY_OCCUPANCY_REDUCTION | PASS | 0.778 | 0.500 |
+| 2026111901 | ML_DSA_65_BUDGET_OFF | ML_DSA_LATENCY_OVERHEAD | PASS | -63.283 | 150.000 |
+| 2026111901 | ML_DSA_65_BUDGET_ON | ML_DSA_LATENCY_OVERHEAD | PASS | 30.594 | 150.000 |
+| 2026111902 | V1_BASELINE | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111902 | V1_BASELINE | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111902 | V1_BASELINE | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111902 | ED25519_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111902 | ED25519_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111902 | ED25519_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111902 | ED25519_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111902 | ED25519_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111902 | ED25519_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | EXPIRY_OCCUPANCY_REDUCTION | PASS | 0.778 | 0.500 |
+| 2026111902 | ML_DSA_65_BUDGET_OFF | ML_DSA_LATENCY_OVERHEAD | PASS | -4.266 | 150.000 |
+| 2026111902 | ML_DSA_65_BUDGET_ON | ML_DSA_LATENCY_OVERHEAD | PASS | -34.824 | 150.000 |
+| 2026111903 | V1_BASELINE | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111903 | V1_BASELINE | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111903 | V1_BASELINE | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111903 | ED25519_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111903 | ED25519_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111903 | ED25519_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111903 | ED25519_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111903 | ED25519_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111903 | ED25519_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | ATOMIC_EFFECTS | PASS | 0.000 | 0.000 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | BENIGN_FALSE_POSITIVES | PASS | 0.000 | 0.010 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | QUIET_WORKSPACE_HEADROOM | PASS | 1.000 | 0.950 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | EXPIRY_OCCUPANCY_REDUCTION | PASS | 0.778 | 0.500 |
+| 2026111903 | ML_DSA_65_BUDGET_OFF | ML_DSA_LATENCY_OVERHEAD | PASS | -0.990 | 150.000 |
+| 2026111903 | ML_DSA_65_BUDGET_ON | ML_DSA_LATENCY_OVERHEAD | PASS | -16.062 | 150.000 |
+
+Gate units: effects <= 0; benign FPR < 0.01; quiet success/control >= 0.95; occupancy reduction >= 0.50; ML-DSA minus same-topology Ed25519 p95 <= 150 ms. Every seed must meet its gate. Missing values remain unobserved.
+
+CPU and allocation are aggregate calling-thread observations around ledger, signing, issuer call, verification and booking. Async threads are excluded. Whole-process CPU is separate in JSON; unsupported values are null. JWS length, browser entities and actual encrypted TLS stream bytes are separate fields. The bridge excludes TCP/IP headers and retransmissions. Maximum JWS length is cumulative since process start; per-workload count/byte totals are deltas.
+
+All v1 controls stay active. Alternative algorithms/policies exist only in the isolated measurement artifact. Original evidence and tags are unchanged. This is not a security certification or end-to-end post-quantum TLS.

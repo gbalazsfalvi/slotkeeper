@@ -2,7 +2,9 @@
 
 | Collection | Status and interpretation |
 | --- | --- |
-| [Latest complete timed-client comparison](pqc-timed-driver-complete-performance/README.md) | 48 PASS / 6 FAIL; 15 PASS, all fifteen combinations retained, exact A9 input. Current performance acceptance and adoption remain open. |
+| [Scoped mutation admission comparison](pqc-scoped-mutation-performance/README.md) | 54 PASS. One checkout instead of two for the scoped rate limiter. 233 Java and eight browser cases passed at this input. |
+| [First scoped mutation verification](pqc-scoped-mutation-verification-attempt/README.md) | ERROR in the clock fixture before browser or benchmark execution. The rejected result is retained. |
+| [Previous complete timed-client comparison](pqc-timed-driver-complete-performance/README.md) | 48 PASS / 6 FAIL; 15 PASS, all fifteen combinations retained, exact A9 input. Current performance acceptance and adoption remain open. |
 | [Targeted database-state/JFR diagnostic](pqc-timed-driver-wait-diagnostic/README.md) | One selected current-driver case; instrumentation adds overhead and never replaces acceptance. Raw JFR/logs remain private. |
 | [First same-input timed-client collection](pqc-timed-driver-performance/README.md) | 49 PASS / 1 valid latency FAIL / 4 INCOMPLETE; fourteen executions PASS, one PostgreSQL bootstrap ERROR before application traffic. |
 | [Fresh prerequisites and negative TCP control](pqc-timed-driver-prerequisite-diagnostic/README.md) | Exactly two owned real database bootstraps PASS; fixed ABAB TCP control did not support a source change. |
