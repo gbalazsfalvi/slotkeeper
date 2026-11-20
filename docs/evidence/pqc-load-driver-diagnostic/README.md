@@ -1,0 +1,7 @@
+# Controlled HTTP retry-queue diagnostic
+
+This is a real loopback HTTP counterexample for the previous blocking physical-driver pattern, using its actual BrowserActor binary and sixteen workers with a 512-entry queue. It is **not product, PostgreSQL or acceptance evidence**, and does not establish the unique cause of every historical failed request.
+
+The independently eligible quiet request completed with HTTP 201 in 1901.5222 ms. With sixteen pressure requests observed sleeping inside the actual retry helper, the quiet request waited 3770.7345 ms before worker dispatch and reached the owned server at 3773.1168 ms. Its attempt then exhausted the original five-second offered deadline, finishing after 5004.2735 ms. The server's quiet handler delay stayed 1800 ms; each HTTP attempt remained bounded at two seconds. Pressure responses used the ordinary one-second Retry-After path.
+
+[Numeric observations and exact source/artifact hashes](observations.json) retain the actual result. [Diagnostic reproducer](RetryQueueProbe.java) explicitly recreates the old blocking execution pattern; it is not the physical acceptance workload. No runtime identity, credential, actual permit or unrelated service was used. The [new scheduling design](../../superpowers/specs/2026-11-20-bounded-load-scheduling.md) moves idle waits out of the same bounded worker pool and requires a separate new-source complete comparison.
