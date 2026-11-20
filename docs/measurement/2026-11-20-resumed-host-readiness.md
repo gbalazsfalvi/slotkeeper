@@ -9,3 +9,9 @@ Before observing any new acceptance result, open a fresh ten-minute readiness wi
 Only after actual readiness may the one additional, complete fifteen-execution comparison begin. Keep the source, resource ceilings, seeds, offered arrivals, warmup, retries, attempt limits, deadlines, completion fences and all 54 acceptance gates unchanged. Preserve its complete outcome even if it fails or is interrupted. This remains at most one additional acceptance collection across the original and resumed readiness windows, with no repeat-until-green selection.
 
 After a complete passing comparison, verify the guarded local main fast-forward, normal build, signed hold, cross-receiver receipt recovery, cancellation and database/configuration/key preservation. Keep source-byte qualifications separate from native timing. Until those checks complete, performance closeout and canonical adoption remain open. No GitHub, release or website action is included.
+
+## Bounded drain observation after the owner's pause
+
+The owner subsequently confirmed that the other intensive jobs would be paused while the resumed ten-minute observation was already running. Independent points still showed active external work. If that observation ends without readiness, permit one additional, bounded twenty-minute drain observation in a fresh file. Keep the exact three-sample, thirty-second, 50% Windows CPU and 100% total container CPU conditions. Preserve both earlier NOT_READY results. This changes only how long read-only resource availability is observed; it does not change any performance gate or start a new acceptance attempt.
+
+The cost is up to twenty additional minutes and a retained small observation file, without a guarantee that shared-host capacity becomes available or remains available. This remains one possible additional acceptance collection in total, started only after actual readiness. No unrelated workload is stopped, paused or reconfigured by the implementer.
