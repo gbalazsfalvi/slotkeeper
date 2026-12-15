@@ -29,6 +29,19 @@ added a second navigation row. Both browser journeys passed again, including
 the admin navigation visibility check. See the [desktop](images/slotkeeper-alerts-desktop.png)
 and [mobile](images/slotkeeper-alerts-mobile.png) inboxes from that run.
 
+A separate integration test temporarily made PostgreSQL reject the inbox write.
+The cancellation succeeded. Kafka showed no committed progress until the write
+could succeed. The same record then produced one visible alert and one offset
+commit. The clean, uncached verification at `b0fa740` passed 248 Java tests,
+40 web tests and the independent 100-request contention check. The signed
+browser regression suite passed all eight cases. The report checker passed
+six tests, including malformed, incomplete and duplicate observations.
+
+The [local observation record](evidence/slot-alerts/README.md) separates
+the early broker recovery run from the completed product and the full
+restart drill. These checks do not replace the signed-path performance
+comparison or change its acceptance criteria.
+
 ## Packaging and regression checks · 15 December 2026
 
 After splitting the browser suites, a clean npm install passed all 21 focused

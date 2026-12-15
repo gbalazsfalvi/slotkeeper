@@ -14,7 +14,7 @@ The cancellation commits before any network call to Kafka. A PostgreSQL outbox r
 
 ![Slot alerts showing a newly released room in the desktop app](docs/images/slotkeeper-alerts-desktop.png)
 
-[View the mobile inbox](docs/images/slotkeeper-alerts-mobile.png)
+[View the mobile inbox](docs/images/slotkeeper-alerts-mobile.png) · [Inspect recovery and delivery observations](docs/evidence/slot-alerts/README.md)
 
 ## What the signed path demonstrates
 

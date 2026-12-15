@@ -73,6 +73,8 @@ The transport is at least once while the slot is relevant and the services recov
 
 ### Verification
 
+The [local evidence collection](evidence/slot-alerts/README.md) includes the observed broker interruption, consumer reassignment, full stack restart and separate JSON Lines files for both trials.
+
 Run the standard locked verification from a clean checkout with local Docker available. The real-broker tests start independent Kafka containers and verify the API across receivers. A second consumer reads the actual wire, then the test injects a malformed value followed by a duplicate and checks the delivery counters.
 
 The rollback test temporarily adds a constraint in disposable PostgreSQL that rejects inbox delivery. Cancellation still succeeds. The test reads the consumer group's offsets directly from Kafka and verifies zero progress, one queued release and a pending watch. After removing the constraint it expects one publication, one visible delivery, one committed offset and an empty outbox.

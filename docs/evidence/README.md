@@ -2,6 +2,7 @@
 
 | Collection | Status and interpretation |
 | --- | --- |
+| [Slot alerts](slot-alerts/README.md) | Local Kafka delivery, broker interruption, rebalancing, database rollback and restart observations. Includes two separate sets of client timings. |
 | [Scoped mutation local main adoption](pqc-performance-local-adoption/README.md) | Normal launch, exact signed receipt replay across two receivers, cancellation, data and key preservation, and canonical source verification passed. |
 | [Scoped mutation admission comparison](pqc-scoped-mutation-performance/README.md) | 54 PASS. One checkout instead of two for the scoped rate limiter. 233 Java and eight browser cases passed at this input. |
 | [First scoped mutation verification](pqc-scoped-mutation-verification-attempt/README.md) | ERROR in the clock fixture before browser or benchmark execution. The rejected result is retained. |
