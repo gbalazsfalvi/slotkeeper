@@ -1,3 +1,12 @@
+/** Convert one server observation to a local, monotonic deadline for display only. */
+export function holdDeadline(serverNow: string, expiresAt: string | null) {
+  if (!expiresAt) return null;
+  const duration = Date.parse(expiresAt) - Date.parse(serverNow);
+  return Number.isFinite(duration)
+    ? performance.now() + Math.max(0, duration)
+    : null;
+}
+
 export function workspaceDate(instant: string, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,

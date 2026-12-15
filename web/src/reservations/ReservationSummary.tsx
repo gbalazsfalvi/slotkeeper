@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { Reservation, Room, Slot, Workspace } from "../api/contracts";
 import { ErrorNotice, StatusBadge } from "../shared/Feedback";
-import { useHoldSeconds } from "../shared/hooks";
+import { useHoldTimer } from "../shared/hooks";
 import { instantDateLabel, timeLabel } from "../shared/time";
 import { Modal } from "../shared/Modal";
 
@@ -45,12 +45,14 @@ export function ReservationSummary({
   onExpired,
   onStartAgain,
 }: Props) {
-  const remaining = useHoldSeconds(
+  const { remaining, hasElapsed } = useHoldTimer(
     reservation?.serverNow ?? "",
-    reservation?.expiresAt ?? null,
+    reservation?.status === "HELD" ? reservation.expiresAt : null,
   );
   const announced = useRef("");
   const [cancelOpen, setCancelOpen] = useState(false);
+  const closeCancel = useCallback(() => setCancelOpen(false), []);
+  const chooseAnother = useRef<HTMLButtonElement>(null);
   const expired =
     reservation?.status === "EXPIRED" ||
     (reservation?.status === "HELD" && remaining === 0);
@@ -60,6 +62,13 @@ export function ReservationSummary({
       onExpired();
     }
   }, [expired, reservation, onExpired]);
+  useEffect(() => {
+    if (cancelOpen && expired) {
+      // The button that opened the dialog disappeared with the live hold.
+      closeCancel();
+      chooseAnother.current?.focus();
+    }
+  }, [cancelOpen, expired, closeCancel]);
   const room = reservation ? reservationRoom : selectedRoom;
   const time = reservation ?? selectedSlot;
   const isActiveHold = reservation?.status === "HELD" && !expired;
@@ -183,7 +192,9 @@ export function ReservationSummary({
               <button
                 className="button button-primary full-width"
                 disabled={blocked}
-                onClick={onConfirm}
+                onClick={() => {
+                  if (!hasElapsed()) onConfirm();
+                }}
               >
                 {busy ? "Saving your booking…" : "Confirm booking"}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -218,6 +229,7 @@ export function ReservationSummary({
           )}
           {(expired || reservation?.status === "CANCELLED") && (
             <button
+              ref={chooseAnother}
               className="button button-primary full-width"
               onClick={onStartAgain}
               disabled={busy}
@@ -260,11 +272,11 @@ export function ReservationSummary({
           booking does not reset the daily allowance.
         </p>
       </div>
-      {cancelOpen && (
+      {cancelOpen && (isActiveHold || confirmed) && (
         <Modal
           title={isActiveHold ? "Release this hold?" : "Cancel this booking?"}
           busy={busy}
-          onClose={() => setCancelOpen(false)}
+          onClose={closeCancel}
         >
           <p className="modal-description">
             {isActiveHold
@@ -283,7 +295,7 @@ export function ReservationSummary({
               className="button button-danger"
               disabled={blocked}
               onClick={() => {
-                onCancel();
+                if (confirmed || !hasElapsed()) onCancel();
                 setCancelOpen(false);
               }}
             >

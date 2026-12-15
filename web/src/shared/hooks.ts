@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { DependencyList } from "react";
 import { ApiError } from "../api/client";
+import { holdDeadline } from "./time";
 
 export function useResource<T>(
   load: (signal: AbortSignal) => Promise<T>,
@@ -58,33 +59,45 @@ export function useCooldown(error: unknown): number {
 }
 
 /** Advance the last server observation with elapsed monotonic time, never the wall clock. */
-export function useHoldSeconds(
-  serverNow: string,
-  expiresAt: string | null,
-): number {
-  const anchor = useMemo(
-    () => ({
-      observedAt: performance.now(),
-      duration: expiresAt
-        ? Math.max(0, Date.parse(expiresAt) - Date.parse(serverNow))
-        : 0,
-    }),
+export function useHoldTimer(serverNow: string, expiresAt: string | null) {
+  const deadline = useMemo(
+    () => holdDeadline(serverNow, expiresAt),
     [serverNow, expiresAt],
   );
-  const [, setFrame] = useState(0);
+  return {
+    remaining: useSecondsRemaining(deadline),
+    // A resumed tab can process the next input before its queued timer.
+    hasElapsed: () => deadline === null || performance.now() >= deadline,
+  };
+}
+
+/** Schedule a single repaint at the next visible change, without polling. */
+export function useWakeAt(next: number | null) {
+  const [, refresh] = useState(0);
   useEffect(() => {
-    if (anchor.duration <= 0) return;
-    const timer = window.setInterval(() => {
-      setFrame((value) => value + 1);
-      if (performance.now() - anchor.observedAt >= anchor.duration)
-        window.clearInterval(timer);
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, [anchor]);
-  return Math.max(
-    0,
-    Math.ceil(
-      (anchor.duration - (performance.now() - anchor.observedAt)) / 1000,
-    ),
+    if (next === null) return;
+    let timer: number;
+    const wake = () => {
+      // Recheck the monotonic clock if the browser delivered an early timer.
+      const delay = Math.ceil(next - performance.now());
+      if (delay > 0) timer = window.setTimeout(wake, delay);
+      else refresh((tick) => tick + 1);
+    };
+    wake();
+    return () => window.clearTimeout(timer);
+  }, [next]);
+}
+
+/** Reopening a dialog must not restart a countdown from the original response. */
+export function useSecondsRemaining(deadline: number | null): number {
+  const remaining =
+    deadline === null
+      ? 0
+      : Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+  useWakeAt(
+    deadline !== null && remaining > 0
+      ? deadline - (remaining - 1) * 1000
+      : null,
   );
+  return remaining;
 }

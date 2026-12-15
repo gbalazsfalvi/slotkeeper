@@ -1,6 +1,7 @@
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -66,6 +67,7 @@ interface FixtureOptions {
   anonymous?: boolean;
   conflict?: boolean;
   expired?: boolean;
+  expireOn?: "confirm" | "cancel";
   rateLimited?: boolean;
   admin?: boolean;
 }
@@ -194,6 +196,13 @@ function server(options: FixtureOptions = {}) {
         booking = options.expired ? { ...held, expiresAt: now } : { ...held };
         return json(booking, 201);
       }
+      if (options.expireOn && url.endsWith("/" + options.expireOn)) {
+        booking = { ...held, status: "EXPIRED", serverNow: held.expiresAt };
+        return json(
+          { status: 409, code: "HOLD_EXPIRED", requestId: "expiry" },
+          409,
+        );
+      }
       if (url.endsWith("/confirm")) {
         booking = { ...held, status: "CONFIRMED", confirmedAt: now };
         return json(booking);
@@ -243,6 +252,7 @@ function server(options: FixtureOptions = {}) {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -252,6 +262,33 @@ async function selectAvailableSlot() {
     name: /12:00.*12:30.*available/i,
   });
   await userEvent.click(slot);
+}
+
+// Keep the clock under test control while flushing HTTP promises through React.
+async function clickNow(button: HTMLElement) {
+  await act(async () => {
+    fireEvent.click(button);
+  });
+}
+
+async function openTimedHold(options: FixtureOptions = {}) {
+  vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+  const requests = server(options);
+  await act(async () => {
+    render(<App />);
+  });
+  await clickNow(
+    screen.getByRole("button", { name: /12:00.*12:30.*available/i }),
+  );
+  await clickNow(screen.getByRole("button", { name: "Hold this time" }));
+  expect(screen.getByRole("button", { name: "Confirm booking" })).toBeVisible();
+  return requests;
+}
+
+async function advanceHold(milliseconds: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(milliseconds);
+  });
 }
 
 describe("Slotkeeper product journeys with synthetic HTTP fixtures", () => {
@@ -336,6 +373,137 @@ describe("Slotkeeper product journeys with synthetic HTTP fixtures", () => {
       screen.queryByRole("button", { name: "Confirm booking" }),
     ).not.toBeInTheDocument();
   });
+
+  it("dismisses a release prompt at expiry without turning it into a cancellation", async () => {
+    const requests = await openTimedHold();
+    await clickNow(screen.getByRole("button", { name: "Release this hold" }));
+    expect(
+      screen.getByRole("dialog", { name: "Release this hold?" }),
+    ).toBeVisible();
+    await advanceHold(120_000);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText(/Your hold has expired/i)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Choose another time" }),
+    ).toHaveFocus();
+    expect(requests.some(({ url }) => url.endsWith("/cancel"))).toBe(false);
+  });
+
+  it("keeps keyboard focus on the selected release option as the countdown ticks", async () => {
+    await openTimedHold();
+    await clickNow(screen.getByRole("button", { name: "Release this hold" }));
+    const keep = screen.getByRole("button", { name: "Keep hold" });
+    keep.focus();
+    await advanceHold(1_000);
+    expect(keep).toHaveFocus();
+  });
+
+  it("keeps the original deadline while a release prompt covers the booking details", async () => {
+    await openTimedHold();
+    await clickNow(screen.getByRole("button", { name: "My bookings" }));
+    const card = screen.getByRole("article");
+    await clickNow(within(card).getByRole("button", { name: "View booking" }));
+    const detail = screen.getByRole("dialog", {
+      name: "Booking details",
+    });
+    await clickNow(
+      within(detail).getByRole("button", { name: "Release hold" }),
+    );
+    await advanceHold(110_000);
+    await clickNow(screen.getByRole("button", { name: "Keep hold" }));
+    const reopened = screen.getByRole("dialog", { name: "Booking details" });
+    expect(within(reopened).getByRole("status")).toHaveTextContent("0:10");
+    await advanceHold(10_000);
+    expect(
+      within(reopened).queryByRole("button", { name: "Confirm booking" }),
+    ).toBeNull();
+    expect(within(card).getByText("Expired")).toBeVisible();
+  });
+
+  it("retires a hold on its card and closes a pending release at the same deadline", async () => {
+    await openTimedHold();
+    await clickNow(screen.getByRole("button", { name: "My bookings" }));
+    const card = screen.getByRole("article");
+    await clickNow(within(card).getByRole("button", { name: "Release hold" }));
+    await advanceHold(119_750);
+    expect(
+      screen.getByRole("dialog", { name: "Release this hold?" }),
+    ).toBeVisible();
+    await advanceHold(250);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(within(card).getByText("Expired")).toBeVisible();
+    expect(
+      within(card).getByRole("button", { name: "View booking" }),
+    ).toHaveFocus();
+    expect(
+      within(card).queryByRole("button", { name: "Release hold" }),
+    ).toBeNull();
+  });
+
+  it.each(["confirm", "cancel"] as const)(
+    "uses a server expiry during %s in every booking view",
+    async (action) => {
+      await openTimedHold({ expireOn: action });
+      await clickNow(screen.getByRole("button", { name: "My bookings" }));
+      const card = screen.getByRole("article");
+      await clickNow(
+        within(card).getByRole("button", { name: "View booking" }),
+      );
+      const detail = screen.getByRole("dialog", {
+        name: "Booking details",
+      });
+      if (action === "cancel") {
+        await clickNow(
+          within(detail).getByRole("button", { name: "Release hold" }),
+        );
+        await clickNow(
+          within(screen.getByRole("dialog")).getByRole("button", {
+            name: "Release hold",
+          }),
+        );
+      } else {
+        await clickNow(
+          within(detail).getByRole("button", {
+            name: "Confirm booking",
+          }),
+        );
+      }
+      expect(screen.getByRole("alert")).toHaveTextContent(/expired/i);
+      expect(within(card).getByText("Expired")).toBeVisible();
+      const current = screen.getByRole("dialog", { name: "Booking details" });
+      expect(
+        within(current).queryByRole("button", { name: "Confirm booking" }),
+      ).toBeNull();
+      await clickNow(
+        within(current).getByRole("button", { name: "Close details" }),
+      );
+      await clickNow(screen.getByRole("button", { name: "Book a room" }));
+      expect(screen.getByText(/Your hold has expired/i)).toBeVisible();
+    },
+  );
+
+  it.each(["confirm", "cancel"] as const)(
+    "blocks a late %s click even if the summary timer has not fired",
+    async (action) => {
+      const requests = await openTimedHold();
+      if (action === "cancel") {
+        await clickNow(
+          screen.getByRole("button", { name: "Release this hold" }),
+        );
+      }
+      const button = screen.getByRole("button", {
+        name: action === "confirm" ? "Confirm booking" : "Release hold",
+      });
+      // A background tab can resume with an input event before a queued timer.
+      vi.spyOn(performance, "now").mockReturnValue(120_000);
+      fireEvent.click(button);
+      await advanceHold(1000);
+      expect(requests.some(({ url }) => url.endsWith("/" + action))).toBe(
+        false,
+      );
+      expect(screen.getByText(/Your hold has expired/i)).toBeVisible();
+    },
+  );
 
   it("completes hold, confirmation, personal booking inspection and cancellation", async () => {
     server();

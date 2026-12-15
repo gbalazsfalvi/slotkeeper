@@ -1,5 +1,22 @@
 # Local delivery record
 
+## Hold expiry in the browser · 15 December 2026
+
+Opening a release prompt no longer grants another two minutes on return to
+booking details. The booking card and its dialogs share a monotonic deadline
+from the last response. An expired prompt closes without issuing a cancellation.
+Late clicks are checked again before submission. A server `HOLD_EXPIRED` result
+updates the card, open details and matching booking summary immediately.
+PostgreSQL remains authoritative for transitions.
+
+The production frontend build, Prettier and all 28 web tests passed. A separate
+local Chromium check used synthetic HTTP responses and real 120-second timers
+at 1440 × 1024 and 390 × 844. All six journeys passed across the summary,
+booking card and details. Returning from the release prompt after 90 seconds
+showed 30 seconds remaining on both screens. Neither expiry nor dialog dismissal
+submitted a cancellation. See the [manual check](WALKTHROUGH.md#optional-expiry-check).
+This exercise did not repeat the signed admission benchmarks below.
+
 ## Scoped mutation admission
 
 The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](evidence/pqc-scoped-mutation-verification-attempt/README.md).

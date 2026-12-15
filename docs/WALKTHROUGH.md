@@ -16,6 +16,19 @@ All identities are synthetic and use the public fixture password `Slotkeeper-Loc
 4. Choose **Confirm booking**. Expect **Your room is booked.** Open **My bookings**, then **View booking** to inspect its reference and timestamps.
 5. Close the details, choose **Cancel booking**, and confirm the dialog. Expect **Cancelled** while the original booking remains in history. Sign out.
 
+### Optional expiry check
+
+Start a fresh hold on a future slot. Open **My bookings**, choose **View booking**,
+then **Release hold**. Wait ten seconds and choose **Keep hold**. The countdown
+should reflect those ten seconds. Opening a dialog cannot extend a hold.
+
+Open the release prompt again and leave it open until the deadline. The prompt
+closes, the card shows **Expired** and the details no longer offer confirmation.
+No cancellation is submitted. The same check works in **Book a room** using
+**Release this hold**. A confirmed booking remains cancellable after its original
+hold deadline. The browser estimates time from the server response. Reopen
+**View booking** for a fresh server observation.
+
 ## 1:30–2:30 · Inspect workspace administration
 
 1. Sign in as **morgan**, Harbor Works admin. Open **Manage rooms**.

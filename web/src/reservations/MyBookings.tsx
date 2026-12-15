@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -9,7 +9,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { Reservation, Room, Workspace } from "../api/contracts";
-import { operationKey } from "../api/client";
+import { ApiError, operationKey } from "../api/client";
 import { useSession } from "../session/SessionProvider";
 import {
   EmptyState,
@@ -17,8 +17,13 @@ import {
   Loading,
   StatusBadge,
 } from "../shared/Feedback";
-import { useCooldown, useHoldSeconds, useResource } from "../shared/hooks";
-import { instantDateLabel, timeLabel } from "../shared/time";
+import {
+  useCooldown,
+  useSecondsRemaining,
+  useResource,
+  useWakeAt,
+} from "../shared/hooks";
+import { holdDeadline, instantDateLabel, timeLabel } from "../shared/time";
 import { Modal } from "../shared/Modal";
 
 interface Props {
@@ -26,6 +31,35 @@ interface Props {
   rooms: Room[];
   onBook: () => void;
   onBookingChanged: (reservation: Reservation) => void;
+}
+
+// Keep the clock with the response, independent of which dialog is mounted.
+function observe(booking: Reservation) {
+  const deadline =
+    booking.status === "HELD"
+      ? holdDeadline(booking.serverNow, booking.expiresAt)
+      : null;
+  return { ...booking, deadline };
+}
+type ObservedBooking = ReturnType<typeof observe>;
+
+/** Repaint the list only at the next expiry, even when several holds are visible. */
+function useExpiryClock(items: ObservedBooking[]) {
+  const now = performance.now();
+  const next = Math.min(
+    ...items.map(({ deadline }) =>
+      deadline !== null && deadline > now ? deadline : Infinity,
+    ),
+  );
+  useWakeAt(Number.isFinite(next) ? next : null);
+  return now;
+}
+
+function expiredAt(booking: ObservedBooking, now: number) {
+  return (
+    booking.status === "HELD" &&
+    (booking.deadline === null || booking.deadline <= now)
+  );
 }
 
 function BookingDetails({
@@ -37,7 +71,7 @@ function BookingDetails({
   onConfirm,
   onCancel,
 }: {
-  reservation: Reservation;
+  reservation: ObservedBooking;
   roomName: string;
   workspace: Workspace;
   busy: boolean;
@@ -45,10 +79,7 @@ function BookingDetails({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const remaining = useHoldSeconds(
-    reservation.serverNow,
-    reservation.expiresAt,
-  );
+  const remaining = useSecondsRemaining(reservation.deadline);
   const expired =
     reservation.status === "EXPIRED" ||
     (reservation.status === "HELD" && remaining === 0);
@@ -141,19 +172,33 @@ export function MyBookings({
   const { api } = useSession();
   const [page, setPage] = useState(0);
   const bookings = useResource(
-    (signal) => api.myBookings(workspace.id, page, signal),
+    async (signal) => {
+      const result = await api.myBookings(workspace.id, page, signal);
+      return { ...result, items: result.items.map(observe) };
+    },
     [api, workspace.id, page],
   );
-  const [updates, setUpdates] = useState<Record<string, Reservation>>({});
+  const [updates, setUpdates] = useState<Record<string, ObservedBooking>>({});
   const [detailId, setDetailId] = useState<string>();
-  const [detail, setDetail] = useState<Reservation>();
+  const [detail, setDetail] = useState<ObservedBooking>();
   const [detailLoading, setDetailLoading] = useState(false);
-  const [cancelTarget, setCancelTarget] = useState<Reservation>();
+  const [cancelTarget, setCancelTarget] = useState<ObservedBooking>();
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
   const cooldown = useCooldown(error);
   const keys = useRef(new Map<string, string>());
   const detailGeneration = useRef(0);
+  const viewAfterExpiry = useRef<HTMLButtonElement>(null);
+  const items =
+    bookings.data?.items.map((item) => updates[item.id] ?? item) ?? [];
+  const now = useExpiryClock(items);
+  useEffect(() => {
+    if (cancelTarget && expiredAt(cancelTarget, now) && !busy) {
+      setCancelTarget(undefined);
+      // A reopened details dialog handles its own focus.
+      if (!detailId) viewAfterExpiry.current?.focus();
+    }
+  }, [cancelTarget, now, busy, detailId]);
   const closeDetails = useCallback(() => {
     detailGeneration.current += 1;
     setDetailId(undefined);
@@ -172,7 +217,7 @@ export function MyBookings({
     setError(undefined);
     setDetailLoading(true);
     try {
-      const current = await api.reservation(workspace.id, id);
+      const current = observe(await api.reservation(workspace.id, id));
       if (generation !== detailGeneration.current) return;
       setDetail(current);
       setUpdates((old) => ({ ...old, [id]: current }));
@@ -182,35 +227,49 @@ export function MyBookings({
       if (generation === detailGeneration.current) setDetailLoading(false);
     }
   };
+  const applyBooking = (result: Reservation) => {
+    const updated = observe(result);
+    setUpdates((old) => ({ ...old, [updated.id]: updated }));
+    setDetail((current) => (current?.id === updated.id ? updated : current));
+    setCancelTarget(undefined);
+    onBookingChanged(result);
+  };
+  const handleFailure = (failure: unknown, target: Reservation) => {
+    setError(failure);
+    // Only an explicit server expiry supersedes a still-running local timer.
+    if (failure instanceof ApiError && failure.code === "HOLD_EXPIRED") {
+      applyBooking({ ...target, status: "EXPIRED" });
+    }
+  };
   const cancel = async () => {
-    if (!cancelTarget || busy || cooldown > 0) return;
+    if (
+      !cancelTarget ||
+      busy ||
+      cooldown > 0 ||
+      expiredAt(cancelTarget, performance.now())
+    )
+      return;
     setBusy(true);
     setError(undefined);
     try {
-      const result = await api.cancel(workspace.id, cancelTarget.id);
-      setUpdates((old) => ({ ...old, [result.id]: result }));
-      setDetail((current) => (current?.id === result.id ? result : current));
-      setCancelTarget(undefined);
-      onBookingChanged(result);
+      applyBooking(await api.cancel(workspace.id, cancelTarget.id));
     } catch (failure) {
-      setError(failure);
+      handleFailure(failure, cancelTarget);
     } finally {
       setBusy(false);
     }
   };
   const confirm = async () => {
-    if (!detail || busy || cooldown > 0) return;
+    if (!detail || busy || cooldown > 0 || expiredAt(detail, performance.now()))
+      return;
     setBusy(true);
     setError(undefined);
     const key = keys.current.get(detail.id) ?? operationKey();
     keys.current.set(detail.id, key);
     try {
-      const result = await api.confirm(workspace.id, detail.id, key);
-      setUpdates((old) => ({ ...old, [result.id]: result }));
-      setDetail(result);
-      onBookingChanged(result);
+      applyBooking(await api.confirm(workspace.id, detail.id, key));
     } catch (failure) {
-      setError(failure);
+      handleFailure(failure, detail);
     } finally {
       setBusy(false);
     }
@@ -254,11 +313,10 @@ export function MyBookings({
         </div>
       ) : (
         <div className="booking-cards">
-          {bookings.data?.items.map((item) => {
-            const booking = updates[item.id] ?? item;
+          {items.map((booking) => {
             const name = roomName(booking.roomId);
-            const active =
-              booking.status === "HELD" || booking.status === "CONFIRMED";
+            const status = expiredAt(booking, now) ? "EXPIRED" : booking.status;
+            const active = status === "HELD" || status === "CONFIRMED";
             return (
               <article
                 key={booking.id}
@@ -274,7 +332,7 @@ export function MyBookings({
                     <h2>{name}</h2>
                     <span>{workspace.name}</span>
                   </div>
-                  <StatusBadge status={booking.status} />
+                  <StatusBadge status={status} />
                 </div>
                 <div className="booking-card-meta">
                   <span>
@@ -289,6 +347,11 @@ export function MyBookings({
                 </div>
                 <div className="booking-card-actions">
                   <button
+                    ref={
+                      cancelTarget?.id === booking.id
+                        ? viewAfterExpiry
+                        : undefined
+                    }
                     className="text-button"
                     onClick={() => {
                       void inspect(booking.id);
