@@ -281,7 +281,7 @@ class HttpSecurityTest {
   }
 
   @AfterAll
-  static void stop() {
+  static void stop() throws Exception {
     ((Logger) LoggerFactory.getLogger(ApiProblems.class)).detachAppender(FAILURE_TYPES);
     FAILURE_TYPES.stop();
     if (first != null) first.close();
@@ -289,6 +289,7 @@ class HttpSecurityTest {
     if (issuer != null) issuer.close();
     if (owner != null) owner.close();
     POSTGRES.stop();
+    if (issuer != null) issuer.removeTemporaryLog();
   }
 
   @BeforeEach

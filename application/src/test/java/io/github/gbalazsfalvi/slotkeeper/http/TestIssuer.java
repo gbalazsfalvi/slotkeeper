@@ -49,9 +49,7 @@ final class TestIssuer implements AutoCloseable {
             "-jar",
             System.getProperty("slotkeeper.test.issuerJar"),
             "--slotkeeper.admission.key-id=" + keyId);
-    builder
-        .redirectErrorStream(true)
-        .redirectOutput(material.resolve("process-private.log").toFile());
+    builder.redirectErrorStream(true).redirectOutput(logPath().toFile());
     var env = builder.environment();
     env.put("PORT", Integer.toString(port));
     env.put("SERVER_ADDRESS", "127.0.0.1");
@@ -111,6 +109,27 @@ final class TestIssuer implements AutoCloseable {
     };
   }
 
+  private Path logPath() {
+    return material.resolve("process-private.log");
+  }
+
+  /** Only the JUnit temporary fixture calls this. Rehearsals retain their diagnostic logs. */
+  void removeTemporaryLog() throws java.io.IOException, InterruptedException {
+    if (process != null && process.isAlive())
+      throw new IllegalStateException("Issuer still running");
+    // Windows may briefly retain a handle after the child exits. Keep persistent errors visible.
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+    while (true) {
+      try {
+        Files.deleteIfExists(logPath());
+        return;
+      } catch (FileSystemException busy) {
+        if (System.nanoTime() >= deadline) throw busy;
+        Thread.sleep(50);
+      }
+    }
+  }
+
   @Override
   public void close() {
     if (process == null || !process.isAlive()) return;
@@ -118,7 +137,8 @@ final class TestIssuer implements AutoCloseable {
     try {
       if (!process.waitFor(5, TimeUnit.SECONDS)) {
         process.destroyForcibly();
-        process.waitFor(5, TimeUnit.SECONDS);
+        if (!process.waitFor(5, TimeUnit.SECONDS))
+          throw new IllegalStateException("Test issuer did not stop");
       }
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
