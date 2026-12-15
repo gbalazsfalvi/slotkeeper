@@ -1,5 +1,18 @@
 # Local delivery record
 
+## Packaging and regression checks · 15 December 2026
+
+After splitting the browser suites, a clean npm install passed all 21 focused
+checks from the [README](../README.md#check-hold-expiry-and-retries-without-docker)
+and all 34 web tests. The full web suite also passed with the host time zone
+set to America/Los_Angeles and Asia/Tokyo. All seven files in the clean Vite
+build matched the Spring Boot JAR's static resources byte for byte.
+
+The Docker-independent checks ran 155 Java tests across six modules with
+no failures or skips. Docker was offline, so Testcontainers could not initialise
+`IssuerHttpsTest`. The PostgreSQL integration suite and full verification
+remain unverified for this build.
+
 ## Availability refresh and receipt recovery · 15 December 2026
 
 The booking UI now distinguishes an unsent selection from an attempt whose
@@ -12,8 +25,8 @@ bytes and the same idempotency key. These checks cover browser behavior only.
 
 ## Hold expiry in the browser · 15 December 2026
 
-Opening a release prompt no longer grants another two minutes on return to
-booking details. The booking card and its dialogs share a monotonic deadline
+Returning to booking details after a release prompt now preserves the displayed
+time remaining. The booking card and its dialogs share a monotonic deadline
 from the last response. An expired prompt closes without issuing a cancellation.
 Late clicks are checked again before submission. A server `HOLD_EXPIRED` result
 updates the card, open details and matching booking summary immediately.
@@ -31,7 +44,7 @@ This exercise did not repeat the signed admission benchmarks below.
 
 The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](evidence/pqc-scoped-mutation-verification-attempt/README.md).
 
-The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. The correction is running from local main. [Current evidence](evidence/pqc-scoped-mutation-performance/README.md).
+The November scoped mutation build passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. That build was adopted locally in November. [November evidence](evidence/pqc-scoped-mutation-performance/README.md).
 
 The normal Docker launch and signed cross-receiver flow passed. The first receiver created one hold with HTTP 201, and the second returned its exact committed receipt with HTTP 200. Cancellation completed. SQL observed one grant, one redemption, one hold, one receipt and two events for that exercise. The adoption preserved 23 preexisting reservation IDs, 30 receipts, 50 events, 17 configuration values and 12 key and transport material files. The resulting local checkout matched the measured Java sources, with five verified line-ending differences in non-Java files. [Local adoption and source evidence](evidence/pqc-performance-local-adoption/README.md).
 

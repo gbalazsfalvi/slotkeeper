@@ -50,11 +50,28 @@ The canonical local `main` launch was observed against the existing database, in
 
 The evidence commands use fresh, loopback-only disposable fixtures and preserve failures under ignored local paths. They do not reset the persistent product database, stop unrelated workloads, publish a repository or deploy a website. The Windows evidence launcher avoids CMD's generated-classpath length limit.
 
+## Check hold expiry and retries without Docker
+
+The browser uses an elapsed-time clock for the countdown. On a lost response,
+another click on the same slot must keep the original request identity. A fresh
+selection that someone else just booked should disappear instead.
+
+Run these checks from the repository root with Node 24 and npm.
+
+```sh
+npm ci --prefix web
+npm test --prefix web -- holdExpiry holdRecovery shared/hooks
+```
+
+The tests use synthetic HTTP responses. The [expiry walkthrough](docs/WALKTHROUGH.md#optional-expiry-check)
+shows the same interaction in the running product. See the [delivery record](docs/DELIVERY.md)
+for the scope of the December checks.
+
 ## Inspect results
 
 The **scoped mutation** change combines the membership check and fixed-minute rate-limit update into one PostgreSQL statement. The native test measured one connection checkout per authorized mutation admission after the change, down from two. The denied request created no bucket. The first full verification exposed a clock test fixture error. An atomic fixture update fixed it, and all 19 clock cases passed. [First verification attempt](docs/evidence/pqc-scoped-mutation-verification-attempt/README.md).
 
-The current source passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. The correction is running from local main. Two separate receivers completed the signed hold, exact receipt replay and cancellation. The upgrade preserved the existing database history and key material. [Current evidence](docs/evidence/pqc-scoped-mutation-performance/README.md) and [local adoption](docs/evidence/pqc-performance-local-adoption/README.md).
+The November scoped mutation build passed **233 Java tests, 18 React tests, 15 security categories and eight browser cases**. The full original benchmark recorded **54 PASS** across 15 scheduled combinations, of which 15 completed. Of the six gates that previously failed, 6 passed this time. 0 previously passing gates now have a nonpassing outcome. One source-specific run met every frozen gate. That build was adopted locally in November. Two separate receivers completed the signed hold, exact receipt replay and cancellation. The upgrade preserved the existing database history and key material. [November evidence](docs/evidence/pqc-scoped-mutation-performance/README.md) and [local adoption](docs/evidence/pqc-performance-local-adoption/README.md).
 
 The largest measured ML-DSA-65 minus Ed25519 benign p95 difference was **30.59 ms**, against a 150 ms limit. [Actual report capture](docs/images/slotkeeper-pqc-scoped-mutation-comparison.png).
 
