@@ -25,7 +25,9 @@ jobs:
           node-version: '24.14.0'
       - name: Verify official wrapper integrity
         run: echo '423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check --status
-      - name: Locked Java, PostgreSQL, process and frontend verification
+      - name: Slot alert report integrity
+        run: node --test scripts/tests/slot-alerts-report.test.mjs
+      - name: Locked Java, PostgreSQL, Kafka, process and frontend verification
         env:
           SLOTKEEPER_REVISION: ${{ github.sha }}
         run: ./gradlew --console=plain --no-daemon --dependency-verification=strict clean verify :application:bootJar :verification:installDist :training-target:installDist

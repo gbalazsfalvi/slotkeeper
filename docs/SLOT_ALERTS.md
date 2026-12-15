@@ -91,10 +91,14 @@ npm run test:alerts --prefix web
 For a longer observation use a separate disposable launch with its own untouched synthetic budgets. Run this command from the project root. It uses three separate HTTP sessions, registers each watch twice, checks both deliveries, dismisses both entries and verifies terminal reservation state. The first cycle is immediate. Further cycles start at five-minute intervals. With 21 cycles the last starts after 100 minutes. Outputs are bounded JSON lines without request bodies or session secrets.
 
 ```sh
-node scripts/slot-alerts-soak.mjs --run 21
+node scripts/slot-alerts-soak.mjs --run 21 > .local/alert-trial.jsonl 2>&1
+node scripts/slot-alerts-report.mjs 21 .local/alert-trial.jsonl
+node --test scripts/tests/slot-alerts-report.test.mjs
 ```
 
 The observation deliberately leaves normal admission and clock rules in place. It stops at the first error. Use a fresh fixture if a previous run has already consumed the allowance. Measurements include local HTTP and polling time. They are not broker throughput or an end-user latency guarantee.
+
+Use the same planned count in both commands and a new filename for each trial. The report checks for ordered pairs of watching and result rows, two client observations per cycle and the expected three-mode rotation. It returns a nonzero exit code for a failed, unreadable or incomplete trial. Its median covers all observations including any recovery delays. The file format check does not authenticate the source or prove a service level.
 
 ### Operations
 
