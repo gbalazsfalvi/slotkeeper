@@ -79,6 +79,12 @@ The Java and web suites ran locally at `b0fa740`. A clean strict Gradle run exec
 
 The isolated Kafka broker has replication factor one. The durable queue needs PostgreSQL to remain intact. The inbox displays current availability, and a member must still choose to book. No test establishes delivery before another member takes the time.
 
+### Clean archive recheck
+
+The additional Git archive check at `003ef89` **failed** during JUnit teardown. The 74 application integration cases had finished, but Windows still held a handle to the test issuer's temporary log. That run remains a failure. The test fixture now checks for process exit and retries deletion of its own temporary log for up to three seconds. A persistent error fails the suite.
+
+A fresh archive of `446751b` passed all 74 application integration cases and 15 application unit cases, with zero skips, errors or failures. All 22 Gradle tasks executed without the build cache. Packaging, Javadoc, formatting, both observation reports and six report checks passed. This was an application recheck. The earlier full multi-module result is listed separately above.
+
 ## Check the observations
 
 Run from the repository root with Node.js 24.14+. The two files contain only cycle numbers, modes, stage, outcome, timestamps and client durations. The checker verifies structure and completeness. It cannot certify provenance.

@@ -42,6 +42,11 @@ the early broker recovery run from the completed product and the full
 restart drill. These checks do not replace the signed-path performance
 comparison or change its acceptance criteria.
 
+The extra archive check at `003ef89` failed during cleanup of a Windows-locked
+issuer log. The [clean archive recheck](evidence/slot-alerts/README.md#clean-archive-recheck)
+at `446751b` passed 74 application integration and 15 application unit cases
+after a bounded fixture cleanup change. No booking or measurement threshold changed.
+
 ## Packaging and regression checks · 15 December 2026
 
 After splitting the browser suites, a clean npm install passed all 21 focused
