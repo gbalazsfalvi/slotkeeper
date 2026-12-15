@@ -13,6 +13,10 @@ flowchart LR
     App -->|pinned mutual TLS| Issuer[Independent issuer]
     Issuer -->|own ledger and clock capability| DB[(PostgreSQL)]
     App -->|booking transactions| DB
+    DB -->|leased release pointers| Relay[Receiver publisher]
+    Relay --> Kafka[Private Kafka topic]
+    Kafka --> Inbox[Receiver consumer group]
+    Inbox -->|apply alert and retire pointer| DB
     Measure[Isolated measurement artifact] -->|owned fixtures only| App
 ```
 
@@ -34,6 +38,12 @@ Normal local operation starts one booking receiver on `127.0.0.1:4190`, a privat
 A receiver receives its own TLS identity/trust and the signing public key. Only the issuer mounts the private signing key. The issuer database role can write its ledger and execute an argument-free fixed-search-path clock capability; it cannot read/write reservations or directly update the clock. The booking role retains booking authority. Neither receives schema-owner credentials. Existing volumes use owner-only role provisioning before additive V003/V004 migrations.
 
 The `measurement` artifact is intentionally a separate composition. It registers comparison beans before the normal conditional defaults; no request header, browser field or product configuration flag selects a classical algorithm or disabled budget. Its native JVM file paths are an owned-host fixture, while actual Docker mounts establish the product's key-file separation.
+
+## Slot alerts
+
+The [alert pipeline](SLOT_ALERTS.md) runs inside each booking receiver. Every receiver has a publisher and a consumer on dedicated threads. The slot lock orders subscription against release. V005 adds a release trigger to the existing append-only event table. It inserts an outbox entry in the same transaction only when a watch exists. The issuer, session and signed-hold contracts are unchanged.
+
+The Kafka topic partitions by slot. A consumer resolves membership and assignment from PostgreSQL, updates the matching private subscriptions and retires the outbox entry in one statement. The inbox always checks current availability. An independent time-based cleanup retires rows after their slot starts. The normal Compose launch includes a local broker with a persistent project volume. Isolated measurement fixtures without a bootstrap endpoint expose an empty disabled inbox and start no Kafka workers.
 
 ## Signed creation flow
 

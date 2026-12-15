@@ -53,6 +53,21 @@ The statuses below describe the specific validly formed scenario. Requests with 
 
 Supplementary checks cover daily allowance after cancellation, current membership after login/replay, malformed/duplicate/unknown fields, oversized bodies, login admission, literal display of hostile-looking room text, dependency failures and workspace-date/DST boundaries. These remain explicit release requirements, not implied successes from the case table.
 
+## Slot alert boundary
+
+Only the two booking receivers and the broker share the internal releases network. The local broker has no host port. Its single node uses plaintext inside this trusted local boundary. A host or broker administrator can observe slot and event UUIDs, interrupt delivery or replay records. A multi-tenant deployment would require broker authentication, transport protection and topic permissions.
+
+| Failure or misuse | Enforced boundary |
+| --- | --- |
+| Watch a different member's private data | The request accepts only a room and slot start. The response exposes no holder, subscriber or reservation ID. Current membership and owner scope apply to every inbox and dismissal. |
+| Claim capacity through a notification | Checking a time performs a fresh availability read. Holds still require the regular signed admission flow. |
+| Flood a member's inbox | Only the authenticated subscriber can register a watch. The actor guard serialises the eight-item cap. Retries reuse one watch and the existing mutation limit applies. |
+| Replay or misroute an event | Only a pair matching an outstanding committed event and slot can update the inbox. Recipients are read locally. Re-arming a watch changes its assignment binding and dismissal ID. |
+| Interrupt the consumer after its database commit | Replay cannot find the retired outbox entry. Other records from the same uncommitted batch can run again. |
+| Stop the broker | The database retains the release until consumption or time expiry. Publisher and consumer wait independently of the booking transaction. |
+
+This is a best-effort in-app alert. Access revocation prevents reads. A release delivered during revocation removes the inactive watch. No external contact details are collected. A prolonged outage can outlast the slot. There is no guarantee of notification before another member books.
+
 ## Resource and data controls
 
 The body cap is 16 KiB. Username/password lengths are bounded before password verification; Argon2id uses a 16-byte salt, 32-byte hash, 19,456 KiB memory, two iterations and parallelism one. A four-job semaphore bounds both encoding and verification per application process, including cold-provider dummy-hash initialization. Shared login admission is 20 attempts per actual peer per UTC fixed minute; anonymous CSRF creation is 60. Authenticated mutations use 60 per actor/workspace per UTC fixed minute. Fixed-window boundaries allow a burst spanning two windows. These controls do not universally limit reads, aggregate bandwidth, connection exhaustion or a distributed bot population.

@@ -22,6 +22,7 @@ x-product: &product
     SLOTKEEPER_DB_URL: jdbc:postgresql://database:5432/slotkeeper?currentSchema=slotkeeper&connectTimeout=3&socketTimeout=15
     SLOTKEEPER_DB_PASSWORD: ${SLOTKEEPER_APP_PASSWORD:?Missing runtime password}
     SLOTKEEPER_SECURE_COOKIE: "false"
+    SLOTKEEPER_ALERTS_BOOTSTRAP: kafka:9092
     SLOTKEEPER_ISSUER_ENDPOINT: https://issuer:4194/v1/hold-permits
     SLOTKEEPER_TLS_PASSWORD: ${SLOTKEEPER_TLS_PASSWORD:?Missing private store password}
     SLOTKEEPER_TLS_IDENTITY: /run/slotkeeper/identity.p12
@@ -29,6 +30,7 @@ x-product: &product
     SLOTKEEPER_SIGNING_PUBLIC_KEY: /run/slotkeeper/signing.pub
     SLOTKEEPER_ADMISSION_WORKSPACES: cdd527ad-73c4-3b63-b700-0f62d6c883fa,0e575fe7-03b6-330f-bb47-8120e3bb254d
   depends_on:
+    kafka: {condition: service_started}
     database: {condition: service_healthy}
     migrate: {condition: service_completed_successfully}
     issuer: {condition: service_healthy}
@@ -41,9 +43,39 @@ x-product: &product
   labels:
     io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
     io.slotkeeper.kind: product
-  networks: [private]
+  networks: [private, releases]
 
 services:
+  # A local, single-node KRaft broker. Only receivers join this internal network.
+  # Booking availability never depends on broker readiness.
+  kafka:
+    image: apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: "3"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx384m
+    volumes: [kafka-data:/var/lib/kafka/data]
+    mem_limit: 896m
+    cpus: 1.0
+    pids_limit: 256
+    labels:
+      io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
+      io.slotkeeper.kind: slot-releases
+    networks: [releases]
+
   database:
     image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
     environment:
@@ -153,6 +185,7 @@ services:
 
   migrate:
     <<: *product
+    networks: [private]
     command: [migrate]
     environment:
       JAVA_TOOL_OPTIONS: -Xms32m -Xmx256m
@@ -240,10 +273,15 @@ services:
     networks: [teaching]
 
 volumes:
+  kafka-data:
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
   database:
     labels:
       io.slotkeeper.owner: ${SLOTKEEPER_OWNER_ID}
 networks:
+  releases:
+    internal: true
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
   private:
     labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
   teaching:

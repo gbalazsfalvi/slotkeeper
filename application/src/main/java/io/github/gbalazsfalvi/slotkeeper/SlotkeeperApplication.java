@@ -12,6 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(
     scanBasePackages = {
       "io.github.gbalazsfalvi.slotkeeper.config",
+      "io.github.gbalazsfalvi.slotkeeper.alerts",
       "io.github.gbalazsfalvi.slotkeeper.http",
       "io.github.gbalazsfalvi.slotkeeper.security",
       "io.github.gbalazsfalvi.slotkeeper.persistence",

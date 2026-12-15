@@ -263,7 +263,8 @@ class HttpSecurityTest {
     ((Logger) LoggerFactory.getLogger(ApiProblems.class)).addAppender(FAILURE_TYPES);
   }
 
-  private static ConfigurableApplicationContext context(String jdbc, String identity) {
+  private static ConfigurableApplicationContext context(
+      String jdbc, String identity, String... extra) {
     var arguments =
         new java.util.ArrayList<String>(java.util.List.of(issuer.receiverArguments(identity)));
     arguments.addAll(
@@ -274,6 +275,7 @@ class HttpSecurityTest {
             "--spring.datasource.username=slotkeeper_app",
             "--spring.datasource.password=local-http-test-only",
             "--slotkeeper.maintenance-enabled=false"));
+    arguments.addAll(List.of(extra));
     return new SpringApplicationBuilder(SlotkeeperApplication.class)
         .run(arguments.toArray(String[]::new));
   }
@@ -295,6 +297,131 @@ class HttpSecurityTest {
         "TRUNCATE booking_events,idempotency_records,reservations,slots,rate_buckets,spring_session,admission_grants,admission_guards,admission_redemptions CASCADE");
     DemoSeed.provisionSlots(sql);
     browser = new Browser();
+  }
+
+  @Test
+  void kafkaDeliversWatchedReleasesAcrossReceiversWithoutExposingOwners() throws Exception {
+    try (var broker =
+        new org.testcontainers.kafka.KafkaContainer(
+                DockerImageName.parse(
+                        "apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9")
+                    .asCompatibleSubstituteFor("apache/kafka"))
+            .withCreateContainerCmdModifier(
+                command ->
+                    command
+                        .getHostConfig()
+                        .withPortBindings(
+                            new com.github.dockerjava.api.model.PortBinding(
+                                com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
+                                    "127.0.0.1", 0),
+                                new com.github.dockerjava.api.model.ExposedPort(9092))))) {
+      broker.start();
+      try (var enabled =
+          context(
+              POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper",
+              "receiver1",
+              "--slotkeeper.alerts.bootstrap=" + broker.getBootstrapServers())) {
+        String target =
+            "http://127.0.0.1:" + ((WebServerApplicationContext) enabled).getWebServer().getPort();
+        String path = "/api/workspaces/" + HARBOR;
+        String inbox = path + "/slot-alerts";
+        var watcher = new Browser();
+        watcher.login(origin, "morgan");
+        browser.login(origin, "alex");
+        assertEquals(409, watcher.post(target, inbox, holdBody(0), null, true).statusCode());
+        var hold = browser.post(origin, path + "/holds", holdBody(0), "alert-cross-receiver", true);
+        assertEquals(201, hold.statusCode(), hold.body());
+        String id = JSON.readTree(hold.body()).required("id").asString();
+        var date =
+            Instant.parse(JSON.readTree(hold.body()).required("startAt").asString())
+                .atZone(ZoneId.of("Europe/Budapest"))
+                .toLocalDate();
+        String availability = path + "/availability?roomId=" + OAK + "&date=" + date;
+        var guestSlot =
+            JSON.readTree(watcher.get(target, availability).body()).required("slots").get(2);
+        var ownSlot =
+            JSON.readTree(browser.get(target, availability).body()).required("slots").get(2);
+        assertTrue(guestSlot.required("watchable").asBoolean());
+        assertFalse(ownSlot.required("watchable").asBoolean());
+        assertFalse(guestSlot.has("ownerId"));
+        assertEquals(409, browser.post(target, inbox, holdBody(0), null, true).statusCode());
+        assertEquals(403, watcher.post(target, inbox, holdBody(0), null, false).statusCode());
+        assertEquals(
+            400,
+            watcher
+                .post(target, inbox, holdBody(0).replace("{", "{\"ownerId\":\"alex\","), null, true)
+                .statusCode());
+        var watch = watcher.post(target, inbox, holdBody(0), null, true);
+        assertEquals(200, watch.statusCode(), watch.body());
+        String watchId = JSON.readTree(watch.body()).required("id").asString();
+        String dismiss = inbox + "/" + watchId + "/dismiss";
+        assertEquals(404, browser.post(target, dismiss, "{}", null, true).statusCode());
+        assertEquals(
+            "WATCHING",
+            JSON.readTree(watcher.get(target, inbox).body())
+                .required("items")
+                .get(0)
+                .required("state")
+                .asString());
+        assertEquals(
+            200,
+            browser
+                .post(otherOrigin, path + "/reservations/" + id + "/cancel", "{}", null, true)
+                .statusCode());
+        long limit = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        while (true) {
+          var response = watcher.get(target, inbox);
+          assertEquals(200, response.statusCode());
+          var items = JSON.readTree(response.body()).required("items");
+          assertEquals(1, items.size());
+          assertFalse(response.body().contains(id));
+          assertFalse(response.body().contains(DemoSeed.id("alex").toString()));
+          if ("OPEN".equals(items.get(0).required("state").asString())) break;
+          assertTrue(System.nanoTime() < limit, "The watched release did not arrive via Kafka");
+          Thread.sleep(250);
+        }
+        assertEquals(
+            0, sql.queryForObject("SELECT count(*) FROM slot_alert_outbox", Integer.class));
+        var release =
+            sql.queryForMap(
+                """
+            SELECT r.slot_id, e.id FROM reservations r JOIN booking_events e
+            ON e.reservation_id=r.id AND e.workspace_id=r.workspace_id
+            WHERE r.id=? AND e.kind='CANCELLED'
+            """,
+                UUID.fromString(id));
+        AlertReplayProbe.verify(
+            broker.getBootstrapServers(),
+            enabled.getBean(io.micrometer.core.instrument.MeterRegistry.class),
+            release.get("slot_id").toString(),
+            release.get("id").toString());
+        assertEquals(
+            1,
+            sql.queryForObject(
+                "SELECT count(*) FROM slot_alerts WHERE released_at IS NOT NULL", Integer.class));
+        assertEquals(204, watcher.post(target, dismiss, "{}", null, true).statusCode());
+        assertTrue(JSON.readTree(watcher.get(target, inbox).body()).required("items").isEmpty());
+      }
+    }
+  }
+
+  @Test
+  void withoutAnAlertBrokerTheFeatureIsHiddenAndWritesFailClosed() throws Exception {
+    browser.login(origin, "alex");
+    String path = "/api/workspaces/" + HARBOR + "/slot-alerts";
+    var response = browser.get(origin, path);
+    assertEquals(200, response.statusCode());
+    var inbox = JSON.readTree(response.body());
+    assertFalse(inbox.required("enabled").asBoolean());
+    assertTrue(inbox.required("items").isEmpty());
+    assertEquals(503, browser.post(origin, path, holdBody(0), null, true).statusCode());
+    assertEquals(
+        503,
+        browser
+            .post(origin, path + "/" + UUID.randomUUID() + "/dismiss", "{}", null, true)
+            .statusCode());
+    assertEquals(
+        404, browser.get(origin, "/api/workspaces/" + STUDIO + "/slot-alerts").statusCode());
   }
 
   @Test
