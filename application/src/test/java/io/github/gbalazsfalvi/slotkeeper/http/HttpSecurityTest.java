@@ -299,28 +299,92 @@ class HttpSecurityTest {
     browser = new Browser();
   }
 
+  private static org.testcontainers.kafka.KafkaContainer alertBroker() {
+    return new org.testcontainers.kafka.KafkaContainer(
+            DockerImageName.parse(
+                    "apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9")
+                .asCompatibleSubstituteFor("apache/kafka"))
+        .withCreateContainerCmdModifier(
+            command ->
+                command
+                    .getHostConfig()
+                    .withPortBindings(
+                        new com.github.dockerjava.api.model.PortBinding(
+                            com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
+                                "127.0.0.1", 0),
+                            new com.github.dockerjava.api.model.ExposedPort(9092))));
+  }
+
+  private static ConfigurableApplicationContext alertReceiver(String bootstrap) {
+    return context(
+        POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper",
+        "receiver1",
+        "--slotkeeper.alerts.bootstrap=" + bootstrap);
+  }
+
+  @Test
+  void kafkaRetriesTheSameRecordWhenTheInboxWriteRollsBack() throws Exception {
+    try (var broker = alertBroker()) {
+      broker.start();
+      try (var receiver = alertReceiver(broker.getBootstrapServers())) {
+        var metrics = receiver.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+        String target =
+            "http://127.0.0.1:" + ((WebServerApplicationContext) receiver).getWebServer().getPort();
+        String path = "/api/workspaces/" + HARBOR;
+        String inbox = path + "/slot-alerts";
+        var watcher = new Browser();
+        watcher.login(origin, "morgan");
+        browser.login(origin, "alex");
+        var hold = browser.post(origin, path + "/holds", holdBody(0), "alert-recovery", true);
+        assertEquals(201, hold.statusCode(), hold.body());
+        String id = JSON.readTree(hold.body()).required("id").asString();
+        assertEquals(200, watcher.post(target, inbox, holdBody(0), null, true).statusCode());
+
+        // Only this disposable PostgreSQL fixture rejects the last step of inbox delivery.
+        // The cancellation and the publication must still succeed.
+        sql.execute(
+            "ALTER TABLE slot_alerts ADD CONSTRAINT block_delivery CHECK (released_at IS NULL)");
+        try {
+          assertEquals(
+              200,
+              browser
+                  .post(otherOrigin, path + "/reservations/" + id + "/cancel", "{}", null, true)
+                  .statusCode());
+          AlertReplayProbe.assertNoProgressAfterWriteFailure(broker.getBootstrapServers(), metrics);
+          assertEquals(
+              1, sql.queryForObject("SELECT count(*) FROM slot_alert_outbox", Integer.class));
+          assertEquals("PENDING", alertState(watcher, target, inbox));
+        } finally {
+          sql.execute("ALTER TABLE slot_alerts DROP CONSTRAINT block_delivery");
+        }
+
+        long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        while (!"OPEN".equals(alertState(watcher, target, inbox))) {
+          assertTrue(System.nanoTime() < deadline, "The original release was not retried");
+          Thread.sleep(250);
+        }
+        AlertReplayProbe.assertSingleCommitAfterRecovery(broker.getBootstrapServers());
+        assertEquals(1, metrics.counter("slotkeeper.alerts.published").count());
+        assertEquals(1, metrics.counter("slotkeeper.alerts.delivered").count());
+        assertEquals(
+            0, sql.queryForObject("SELECT count(*) FROM slot_alert_outbox", Integer.class));
+      }
+    }
+  }
+
+  private static String alertState(Browser watcher, String target, String path) throws Exception {
+    var response = watcher.get(target, path);
+    assertEquals(200, response.statusCode());
+    var items = JSON.readTree(response.body()).required("items");
+    assertEquals(1, items.size());
+    return items.get(0).required("state").asString();
+  }
+
   @Test
   void kafkaDeliversWatchedReleasesAcrossReceiversWithoutExposingOwners() throws Exception {
-    try (var broker =
-        new org.testcontainers.kafka.KafkaContainer(
-                DockerImageName.parse(
-                        "apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9")
-                    .asCompatibleSubstituteFor("apache/kafka"))
-            .withCreateContainerCmdModifier(
-                command ->
-                    command
-                        .getHostConfig()
-                        .withPortBindings(
-                            new com.github.dockerjava.api.model.PortBinding(
-                                com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort(
-                                    "127.0.0.1", 0),
-                                new com.github.dockerjava.api.model.ExposedPort(9092))))) {
+    try (var broker = alertBroker()) {
       broker.start();
-      try (var enabled =
-          context(
-              POSTGRES.getJdbcUrl() + "&currentSchema=slotkeeper",
-              "receiver1",
-              "--slotkeeper.alerts.bootstrap=" + broker.getBootstrapServers())) {
+      try (var enabled = alertReceiver(broker.getBootstrapServers())) {
         String target =
             "http://127.0.0.1:" + ((WebServerApplicationContext) enabled).getWebServer().getPort();
         String path = "/api/workspaces/" + HARBOR;
