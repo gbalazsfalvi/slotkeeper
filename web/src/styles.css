@@ -805,6 +805,151 @@ button svg,
 .slot-unavailable .slot-dot {
   background: #b7bfc8;
 }
+/* A bell marks an action on an occupied time. Open times retain the booking treatment. */
+.slot-watch .slot-state {
+  color: var(--blue-hover);
+  font-weight: 600;
+  line-height: 1.4;
+  flex-wrap: wrap;
+}
+.slot-watch .slot-times,
+.slot-watch .slot-times > span {
+  color: var(--ink);
+}
+.slot-watch[aria-pressed="true"],
+.slot-watch:hover:not(:disabled) {
+  background: var(--blue-pale);
+  border-color: #9cb4e6;
+}
+.slot-highlight {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.alert-message:not(:empty) {
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-left: 3px solid var(--blue);
+  background: var(--blue-pale);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.alert-count {
+  color: white;
+  background: var(--green);
+  border-radius: 12px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.alert-toolbar,
+.alert-actions,
+.alert-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.alert-toolbar {
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+.alert-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alert-sheet li {
+  display: grid;
+  grid-template-columns:
+    minmax(150px, 1fr) minmax(135px, 1fr) minmax(130px, 1fr)
+    minmax(215px, auto);
+  gap: 20px;
+  align-items: center;
+  padding: 22px 24px;
+  border-top: 1px solid var(--line);
+}
+.alert-when,
+.alert-room {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.alert-when {
+  font-variant-numeric: tabular-nums;
+}
+.alert-when span,
+.alert-room span,
+.alert-guidance,
+.alert-sheet p[role="alert"] {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.alert-state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.alert-open {
+  background: #f3faf6;
+  box-shadow: inset 3px 0 var(--green);
+}
+.alert-open .alert-state {
+  color: #265a40;
+}
+.alert-actions {
+  justify-content: flex-end;
+  gap: 18px;
+}
+.alert-actions .button {
+  min-height: 40px;
+  padding: 10px 15px;
+  font-size: 13px;
+}
+.alert-guidance,
+.alert-sheet p[role="alert"] {
+  margin: 0;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 860px) {
+  .alert-sheet li {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+  .alert-toolbar,
+  .alert-guidance {
+    padding: 16px 20px;
+  }
+  .alert-actions {
+    gap: 12px;
+  }
+}
+@media (max-width: 510px) {
+  .alert-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .alert-state {
+    grid-column: 1 / -1;
+  }
+  .alert-sheet li {
+    padding: 16px;
+    gap: 14px;
+  }
+  .alert-toolbar,
+  .alert-guidance {
+    padding: 16px;
+  }
+  .alert-when strong,
+  .alert-room strong {
+    font-size: 14px;
+  }
+}
 .availability-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2568,6 +2713,44 @@ button svg,
   }
   .primary-navigation {
     gap: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .primary-navigation.with-alerts {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+    gap: 0;
+  }
+  .primary-navigation.with-alerts button {
+    grid-column: span 2;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 0;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .primary-navigation.with-alerts .navigation-divider {
+    display: none;
+  }
+  .primary-navigation.with-alerts .navigation-divider ~ button {
+    grid-column: span 3;
+    border-top: 1px solid var(--line);
+  }
+  .alert-count {
+    padding: 2px 6px;
+  }
+  .alert-count span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 389px) {
+  .primary-navigation.with-alerts button svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

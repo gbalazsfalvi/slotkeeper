@@ -1,6 +1,7 @@
 import type {
   ActivityEvent,
   Availability,
+  AlertInbox,
   CsrfToken,
   Page,
   Problem,
@@ -190,6 +191,22 @@ export class ApiClient {
       `/workspaces/${encodeURIComponent(workspaceId)}/holds`,
       { roomId, startAt },
       { key },
+    );
+
+  alerts = (workspaceId: string, signal?: AbortSignal) =>
+    this.request<AlertInbox>(
+      `/workspaces/${encodeURIComponent(workspaceId)}/slot-alerts`,
+      { signal },
+    );
+  watchSlot = (workspaceId: string, roomId: string, startAt: string) =>
+    this.mutate<{ id: string }>(
+      `/workspaces/${encodeURIComponent(workspaceId)}/slot-alerts`,
+      { roomId, startAt },
+    );
+  dismissAlert = (workspaceId: string, id: string) =>
+    this.mutate<void>(
+      `/workspaces/${encodeURIComponent(workspaceId)}/slot-alerts/${encodeURIComponent(id)}/dismiss`,
+      {},
     );
   confirm = (workspaceId: string, reservationId: string, key: string) =>
     this.mutate<Reservation>(

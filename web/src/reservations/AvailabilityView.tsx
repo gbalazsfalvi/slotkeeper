@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
+  Bell,
+  BellRing,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -8,7 +10,14 @@ import {
   Plus,
   RefreshCw,
 } from "lucide-react";
-import type { Reservation, Room, Slot, Workspace } from "../api/contracts";
+import type {
+  Reservation,
+  Room,
+  Slot,
+  Workspace,
+  SlotAlert,
+} from "../api/contracts";
+import type { SlotAlerts } from "./useSlotAlerts";
 import { ApiError, operationKey } from "../api/client";
 import { useSession } from "../session/SessionProvider";
 import { EmptyState, ErrorNotice, Loading } from "../shared/Feedback";
@@ -23,6 +32,8 @@ import {
 import { ReservationSummary } from "./ReservationSummary";
 
 interface Props {
+  alerts: SlotAlerts;
+  review?: SlotAlert;
   workspace: Workspace;
   rooms: Room[];
   serverNow: string;
@@ -38,6 +49,8 @@ interface HoldSelection {
 }
 
 export function AvailabilityView({
+  alerts,
+  review,
   workspace,
   rooms,
   serverNow,
@@ -58,6 +71,10 @@ export function AvailabilityView({
   const [error, setError] = useState<unknown>();
   const [availabilityVersion, setAvailabilityVersion] = useState(0);
   const confirmKeys = useRef(new Map<string, string>());
+  const reviewed = useRef<SlotAlert | undefined>(undefined);
+  const focusTime = useRef<HTMLButtonElement>(null);
+  const [highlight, setHighlight] = useState<string>();
+  const [reviewNote, setReviewNote] = useState("");
   const room = rooms.find((item) => item.id === roomId);
   const cooldown = useCooldown(error);
   const availability = useResource(
@@ -80,6 +97,40 @@ export function AvailabilityView({
   const stale = intent && !intent.uncertain && !busy && offered === false;
   const holdMode = intent?.uncertain ? "retry" : offered ? "new" : "waiting";
   useEffect(() => {
+    if (!review || reviewed.current === review) return;
+    reviewed.current = review;
+    // Never discard an in-flight hold or the key needed to recover an uncertain one.
+    if (busy || intent?.uncertain || reservation?.status === "HELD") {
+      setReviewNote("Finish your current hold before checking another time.");
+      return;
+    }
+    if (!rooms.some((r) => r.id === review.roomId && r.enabled)) {
+      setReviewNote("This room is no longer available.");
+      return;
+    }
+    setRoomId(review.roomId);
+    setDate(workspaceDate(review.startAt, workspace.timeZone));
+    setSelection(undefined);
+    setReservation(undefined);
+    setHighlight(review.startAt);
+    setReviewNote("Check the highlighted time. Availability can change.");
+    refreshAvailability();
+  }, [
+    review,
+    busy,
+    intent?.uncertain,
+    reservation?.status,
+    rooms,
+    workspace.timeZone,
+    refreshAvailability,
+  ]);
+
+  useEffect(() => {
+    if (highlight && availability.data && !availability.loading) {
+      focusTime.current?.focus();
+    }
+  }, [highlight, availability.data, availability.loading]);
+  useEffect(() => {
     if (stale) setSelection("unavailable");
   }, [stale]);
 
@@ -97,12 +148,16 @@ export function AvailabilityView({
     }
   }, [rooms, roomId]);
 
-  const clearSelectionError = () =>
+  const clearSelectionError = () => {
+    setHighlight(undefined);
+    setReviewNote("");
+    alerts.clear();
     setError((current: unknown) =>
       current instanceof ApiError && current.status === 429 && cooldown > 0
         ? current
         : undefined,
     );
+  };
   const chooseDate = (next: string) => {
     if (next === date) return;
     setDate(next);
@@ -399,14 +454,36 @@ export function AvailabilityView({
                   const selected =
                     item.availability === "AVAILABLE" &&
                     intent?.slot.startAt === item.startAt;
+                  const watched = alerts.inbox?.items.find(
+                    (w) =>
+                      w.roomId === roomId &&
+                      w.startAt === item.startAt &&
+                      (w.state === "WATCHING" || w.state === "PENDING"),
+                  );
+                  const canWatch = Boolean(
+                    alerts.inbox?.enabled &&
+                    item.watchable &&
+                    (item.availability === "BOOKED" ||
+                      item.availability === "HELD"),
+                  );
+                  const watchLabel = watched ? "Watching" : "Notify me";
                   return (
                     <button
                       key={item.startAt}
-                      className={`slot-option slot-${item.availability.toLowerCase()} ${selected ? "is-selected" : ""}`}
-                      disabled={item.availability !== "AVAILABLE" || busy}
-                      aria-pressed={selected}
-                      onClick={() => chooseSlot(item)}
-                      aria-label={`${timeLabel(item.startAt, workspace.timeZone)} to ${timeLabel(item.endAt, workspace.timeZone)}, ${label}`}
+                      ref={highlight === item.startAt ? focusTime : undefined}
+                      className={`slot-option slot-${item.availability.toLowerCase()} ${selected ? "is-selected" : ""} ${canWatch ? "slot-watch" : ""} ${highlight === item.startAt ? "slot-highlight" : ""}`}
+                      disabled={
+                        busy ||
+                        (!canWatch && item.availability !== "AVAILABLE") ||
+                        (canWatch && alerts.busy)
+                      }
+                      aria-pressed={canWatch ? Boolean(watched) : selected}
+                      onClick={() => {
+                        if (!canWatch) chooseSlot(item);
+                        else if (watched) void alerts.dismiss(watched.id);
+                        else void alerts.watch(roomId, item.startAt);
+                      }}
+                      aria-label={`${timeLabel(item.startAt, workspace.timeZone)} to ${timeLabel(item.endAt, workspace.timeZone)}, ${label}${canWatch ? ", " + watchLabel : ""}`}
                     >
                       <span className="slot-times">
                         {timeLabel(item.startAt, workspace.timeZone)}
@@ -415,7 +492,16 @@ export function AvailabilityView({
                         </span>
                       </span>
                       <span className="slot-state">
-                        {selected ? (
+                        {canWatch ? (
+                          <>
+                            {watched ? (
+                              <BellRing size={12} aria-hidden="true" />
+                            ) : (
+                              <Bell size={12} aria-hidden="true" />
+                            )}
+                            {label} · {watchLabel}
+                          </>
+                        ) : selected ? (
                           <>
                             <Check size={12} aria-hidden="true" />
                             Selected
@@ -456,9 +542,10 @@ export function AvailabilityView({
           )}
         </div>
         <div className="availability-footnote" role="status">
-          {selection === "unavailable"
-            ? "Your selected time is no longer available. Choose another time."
-            : "Availability can change. Your time is reserved when you place a hold."}
+          {reviewNote ||
+            (selection === "unavailable"
+              ? "Your selected time is no longer available. Choose another time."
+              : "Availability can change. Your time is reserved when you place a hold.")}
         </div>
       </section>
       <ReservationSummary

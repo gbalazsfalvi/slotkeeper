@@ -132,6 +132,8 @@ export function server(options: FixtureOptions = {}) {
       if (url === "/api/workspaces/harbor/rooms" && method === "GET")
         return json({ items: rooms });
       if (url === "/api/workspaces/studio/rooms") return json({ items: [ash] });
+      if (url.endsWith("/slot-alerts"))
+        return json({ enabled: false, limit: 8, items: [] });
       if (
         url.startsWith("/api/workspaces/") &&
         url.includes("/availability?")

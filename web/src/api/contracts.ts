@@ -31,6 +31,21 @@ export interface Slot {
   endAt: string;
   availability: "AVAILABLE" | "HELD" | "BOOKED" | "UNAVAILABLE";
   holdExpiresAt: string | null;
+  watchable: boolean;
+}
+export interface SlotAlert {
+  id: string;
+  roomId: string;
+  roomName: string;
+  startAt: string;
+  endAt: string;
+  state: "WATCHING" | "PENDING" | "OPEN" | "TAKEN" | "UNAVAILABLE";
+  releasedAt: string | null;
+}
+export interface AlertInbox {
+  enabled: boolean;
+  limit: number;
+  items: SlotAlert[];
 }
 export interface Availability {
   date: string;

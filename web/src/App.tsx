@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  Bell,
   Building2,
   CalendarDays,
   Check,
@@ -11,7 +12,9 @@ import {
   PanelTop,
 } from "lucide-react";
 import type { FormEvent } from "react";
-import type { Reservation, Workspace } from "./api/contracts";
+import type { Reservation, Workspace, SlotAlert } from "./api/contracts";
+import { SlotAlertsView } from "./reservations/SlotAlertsView";
+import { useSlotAlerts } from "./reservations/useSlotAlerts";
 import { SessionProvider, useSession } from "./session/SessionProvider";
 import { WorkspacePicker } from "./workspaces/WorkspacePicker";
 import { AvailabilityView } from "./reservations/AvailabilityView";
@@ -206,11 +209,20 @@ function SignIn() {
   );
 }
 
-type View = "book" | "bookings" | "rooms" | "activity";
+type View = "book" | "bookings" | "rooms" | "activity" | "alerts";
 
 function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
   const { api, session } = useSession();
   const [view, setView] = useState<View>("book");
+  const alerts = useSlotAlerts(workspace.id);
+  const [review, setReview] = useState<SlotAlert>();
+  const openings =
+    alerts.inbox?.items.filter((item) => item.state === "OPEN").length ?? 0;
+  const showAlerts = () => {
+    alerts.clear();
+    setView("alerts");
+    void alerts.refresh();
+  };
   const [latestReservation, setLatestReservation] = useState<Reservation>();
   const rooms = useResource(
     (signal) => api.rooms(workspace.id, signal),
@@ -219,6 +231,7 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
   const admin = workspace.role === "WORKSPACE_ADMIN";
   const titles: Record<View, [string, string]> = {
     book: ["Book a room", "A room and a time, with a moment to make it yours."],
+    alerts: ["Slot alerts", "Keep an eye on times that fit your day."],
     bookings: [
       "My bookings",
       "Your plans in this workspace, all in one place.",
@@ -232,7 +245,10 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
   return (
     <>
       <div className="navigation-band">
-        <nav className="primary-navigation" aria-label="Workspace navigation">
+        <nav
+          className={`primary-navigation ${alerts.inbox?.enabled ? "with-alerts" : ""}`}
+          aria-label="Workspace navigation"
+        >
           <button
             aria-current={view === "book" ? "page" : undefined}
             onClick={() => setView("book")}
@@ -247,6 +263,20 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
             <ListChecks size={17} aria-hidden="true" />
             My bookings
           </button>
+          {(alerts.inbox?.enabled || view === "alerts") && (
+            <button
+              aria-current={view === "alerts" ? "page" : undefined}
+              onClick={showAlerts}
+            >
+              <Bell size={17} aria-hidden="true" /> Slot alerts
+              {openings > 0 && !alerts.readError && (
+                <span className="alert-count">
+                  {openings}
+                  <span> open</span>
+                </span>
+              )}
+            </button>
+          )}
           {admin && (
             <>
               <span className="navigation-divider" aria-hidden="true" />
@@ -286,6 +316,18 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
             </span>
           </div>
         </div>
+        <div role="status" aria-live="polite" className="alert-message">
+          {alerts.notice && <span>{alerts.notice}</span>}
+          {openings > 0 && view !== "alerts" && !alerts.readError && (
+            <button className="text-button" onClick={showAlerts}>
+              <Bell size={15} aria-hidden="true" />
+              {openings === 1
+                ? "One watched time is open"
+                : openings + " watched times are open"}{" "}
+              · View alerts
+            </button>
+          )}
+        </div>
         {rooms.error ? (
           <ErrorNotice error={rooms.error} onRetry={rooms.refresh} />
         ) : rooms.loading ? (
@@ -295,6 +337,8 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
             <div hidden={view !== "book"}>
               <AvailabilityView
                 workspace={workspace}
+                alerts={alerts}
+                review={review}
                 rooms={rooms.data?.items ?? []}
                 serverNow={session!.serverNow}
                 latestReservation={latestReservation}
@@ -302,6 +346,18 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
                 onManageRooms={admin ? () => setView("rooms") : undefined}
               />
             </div>
+            {view === "alerts" && (
+              <SlotAlertsView
+                alerts={alerts}
+                zone={workspace.timeZone}
+                onBrowse={() => setView("book")}
+                onReview={(item) => {
+                  alerts.clear();
+                  setReview({ ...item });
+                  setView("book");
+                }}
+              />
+            )}
             {view === "bookings" && (
               <MyBookings
                 workspace={workspace}
