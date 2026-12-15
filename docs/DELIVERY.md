@@ -1,5 +1,34 @@
 # Local delivery record
 
+## Slot alerts · 15 December 2026
+
+The [implementation and reviewer walkthrough](SLOT_ALERTS.md) describe the
+assignment-scoped inbox, PostgreSQL outbox and Kafka delivery group. The first
+HTTP contract check returned 404 before the endpoint existed. The first
+two-receiver integration test timed out waiting for an event before the Kafka
+workers were connected. Adding the publisher and consumer made the same
+observation pass. A separate Kafka group checked the UUID bytes and empty
+headers. A malformed record followed by a duplicate did not cause an extra
+delivery. The disabled dismissal case initially returned 404 and now returns
+503 consistently with disabled registration.
+
+The early Compose run used a separate private project and a real single-node
+broker. During one confirmed cancellation the broker was stopped. The database
+showed one queued event and two undelivered subscriptions while the booking
+was already cancelled. After restarting the broker, the two clients observed
+the opening in **31,030 ms** and **30,828 ms** from the cancellation response.
+The next database snapshot found zero pending events and zero undelivered
+subscriptions. This is an observed recovery example, not a latency threshold.
+
+The client suite initially failed to find the watch action. A later idle-tab
+regression showed that polling would keep touching an inactive session. Both
+cases are covered in the passing 40-test web suite. The first desktop and mobile
+Playwright run passed on an independent Compose fixture. Visual review found
+the mobile admin navigation required horizontal scrolling. The follow-up
+added a second navigation row. Both browser journeys passed again, including
+the admin navigation visibility check. See the [desktop](images/slotkeeper-alerts-desktop.png)
+and [mobile](images/slotkeeper-alerts-mobile.png) inboxes from that run.
+
 ## Packaging and regression checks · 15 December 2026
 
 After splitting the browser suites, a clean npm install passed all 21 focused

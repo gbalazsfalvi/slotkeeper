@@ -39,7 +39,7 @@ All configured receiver writers and the issuer are stopped before the upgrade.
 An owner-only provisioning container installs the restricted issuer login for a
 fresh **or existing** PostgreSQL volume. The migration process receives only the
 migrator identity, validates the original migration checksums and applies additive
-V003/V004. It never receives the database owner password. The issuer starts next;
+V003/V004 for admission and V005 for slot alerts. It never receives the database owner password. The issuer starts next;
 the primary receiver starts only after the issuer's authenticated health check.
 The second receiver is an explicit rehearsal service.
 
@@ -50,7 +50,14 @@ The second receiver is an explicit rehearsal service.
 | Issuer | Grant ledger and fixed clock/retention capabilities | Issuer TLS key and ML-DSA-65 key; health-only probe identity |
 | Receiver one | Existing booking/session role and nonce redemption | Its own TLS key and signing **public** key |
 | Receiver two | Same scoped booking role, separate process | Its own different TLS key and signing **public** key |
+| KRaft broker | No database role or database network membership | No booking, session or signing keys |
 | Teaching fixture | No product database/network membership | No product keys or credentials |
+
+Compose starts Kafka on the internal `releases` network. The receivers join
+both networks. No Kafka or controller port is published. Each receiver runs an
+independent publisher and a member of the shared delivery group. The broker
+has its own labelled volume. Ordinary shutdown preserves that volume alongside
+the database. See [Slot alerts](SLOT_ALERTS.md) for a two-session walkthrough.
 
 The issuer role cannot select or mutate booking tables or directly access/update
 the clock table. Runtime cleanup uses fixed argument-free functions and bounded

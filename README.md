@@ -2,9 +2,19 @@
 
 A room-reservation product where ownership, retries and abuse controls can be inspected in code and in actual database observations. Java owns the decisions, PostgreSQL coordinates shared state, and React provides the member and administrator experience.
 
-**This checkout includes the local signed-admission milestone.** Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redemption. It has not been published in this milestone. The [published v0.1.0 release](https://github.com/gbalazsfalvi/slotkeeper/releases/tag/v0.1.0), [original evidence](docs/evidence/v0.1.0/README.md) and existing [English](https://balazsfalvi.hu/work/slotkeeper/) / [Hungarian](https://balazsfalvi.hu/hu/munkak/slotkeeper/) portfolio pages remain historical records of the earlier product.
+Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redemption. [Slot alerts](docs/SLOT_ALERTS.md) use Apache Kafka to notify members when a time opens up. The [v0.1.0 release](https://github.com/gbalazsfalvi/slotkeeper/releases/tag/v0.1.0), [original evidence](docs/evidence/v0.1.0/README.md) and existing [English](https://balazsfalvi.hu/work/slotkeeper/) / [Hungarian](https://balazsfalvi.hu/hu/munkak/slotkeeper/) portfolio pages describe earlier milestones.
 
 ![Actual signed-path Slotkeeper booking interface](docs/images/slotkeeper-pqc-desktop.png)
+
+## Watch a booked time
+
+Select **Notify me** on an occupied time. When the current booking is cancelled or the hold expires, **Slot alerts** shows whether that time is still free. **Check time** opens the live calendar. Booking remains an explicit decision.
+
+The cancellation commits before any network call to Kafka. A PostgreSQL outbox retains the event until a consumer has applied it. Two receivers can share the workload, and replaying a message cannot create another alert. The broker carries only two UUIDs. The [walkthrough](docs/SLOT_ALERTS.md) covers the failure cases, the wire format and the real two-browser test.
+
+![Slot alerts showing a newly released room in the desktop app](docs/images/slotkeeper-alerts-desktop.png)
+
+[View the mobile inbox](docs/images/slotkeeper-alerts-mobile.png)
 
 ## What the signed path demonstrates
 
@@ -27,6 +37,10 @@ flowchart LR
   I -->|Bound, short-lived permit| R
   I -->|Approval ledger role| D[(PostgreSQL)]
   R -->|Atomic redemption, hold and receipt| D
+  D -->|Pending releases| P[Outbox publisher]
+  P -->|Slot and event IDs| K[Apache Kafka]
+  K --> C[Alert consumers]
+  C -->|Apply release to matching watches| D
 ```
 
 ## Run locally
