@@ -18,6 +18,7 @@ interface Props {
   workspace: Workspace;
   selectedRoom?: Room;
   selectedSlot?: Slot;
+  holdMode: "new" | "retry" | "waiting";
   reservation?: Reservation;
   reservationRoom?: Room;
   busy: boolean;
@@ -34,6 +35,7 @@ export function ReservationSummary({
   workspace,
   selectedRoom,
   selectedSlot,
+  holdMode,
   reservation,
   reservationRoom,
   busy,
@@ -167,19 +169,18 @@ export function ReservationSummary({
           {!reservation && (
             <>
               <p className="summary-action-hint">
-                Place a hold to keep this time for up to two minutes while you
-                confirm.
+                {holdMode === "retry"
+                  ? "Try again to send the same request, or check My bookings before choosing another time."
+                  : holdMode === "waiting"
+                    ? "Check availability before placing a new hold."
+                    : "Place a hold to keep this time for up to two minutes while you confirm."}
               </p>
               <button
                 className="button button-primary full-width"
-                disabled={blocked}
+                disabled={blocked || holdMode === "waiting"}
                 onClick={onHold}
               >
-                {busy
-                  ? "Placing your hold…"
-                  : cooldown > 0
-                    ? "Hold this time"
-                    : "Hold this time"}
+                {busy ? "Placing your hold…" : "Hold this time"}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </>

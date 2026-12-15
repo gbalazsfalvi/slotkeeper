@@ -31,6 +31,12 @@ interface Props {
   onManageRooms?: () => void;
 }
 
+interface HoldSelection {
+  slot: Slot;
+  key: string;
+  uncertain: boolean;
+}
+
 export function AvailabilityView({
   workspace,
   rooms,
@@ -45,12 +51,12 @@ export function AvailabilityView({
   const [roomId, setRoomId] = useState(
     rooms.find((room) => room.enabled)?.id ?? "",
   );
-  const [slot, setSlot] = useState<Slot>();
+  const [selection, setSelection] = useState<HoldSelection | "unavailable">();
+  const intent = selection === "unavailable" ? undefined : selection;
   const [reservation, setReservation] = useState<Reservation>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [availabilityVersion, setAvailabilityVersion] = useState(0);
-  const holdKey = useRef(operationKey());
   const confirmKeys = useRef(new Map<string, string>());
   const room = rooms.find((item) => item.id === roomId);
   const cooldown = useCooldown(error);
@@ -64,6 +70,19 @@ export function AvailabilityView({
     [],
   );
 
+  // Availability cannot tell us whether a hold belongs to the caller. A lost
+  // response can only be resolved by replaying the original intent.
+  const offered = availability.data?.slots.some(
+    (item) =>
+      item.startAt === intent?.slot.startAt &&
+      item.availability === "AVAILABLE",
+  );
+  const stale = intent && !intent.uncertain && !busy && offered === false;
+  const holdMode = intent?.uncertain ? "retry" : offered ? "new" : "waiting";
+  useEffect(() => {
+    if (stale) setSelection("unavailable");
+  }, [stale]);
+
   useEffect(() => {
     if (latestReservation)
       setReservation((current) =>
@@ -74,7 +93,7 @@ export function AvailabilityView({
   useEffect(() => {
     if (roomId && !rooms.some((item) => item.id === roomId && item.enabled)) {
       setRoomId(rooms.find((item) => item.enabled)?.id ?? "");
-      setSlot(undefined);
+      setSelection(undefined);
     }
   }, [rooms, roomId]);
 
@@ -85,24 +104,26 @@ export function AvailabilityView({
         : undefined,
     );
   const chooseDate = (next: string) => {
+    if (next === date) return;
     setDate(next);
-    setSlot(undefined);
+    setSelection(undefined);
     clearSelectionError();
   };
   const chooseRoom = (next: string) => {
+    if (next === roomId) return;
     setRoomId(next);
-    setSlot(undefined);
+    setSelection(undefined);
     clearSelectionError();
   };
   const chooseSlot = (next: Slot) => {
-    setSlot(next);
+    if (intent?.slot.startAt === next.startAt) return;
+    setSelection({ slot: next, key: operationKey(), uncertain: false });
     clearSelectionError();
-    holdKey.current = operationKey();
   };
   const handleFailure = (failure: unknown) => {
     setError(failure);
     if (failure instanceof ApiError && [404, 409].includes(failure.status)) {
-      setSlot(undefined);
+      setSelection(undefined);
       refreshAvailability();
       if (failure.code === "HOLD_EXPIRED")
         setReservation((current) =>
@@ -111,21 +132,30 @@ export function AvailabilityView({
     }
   };
   const hold = async () => {
-    if (!slot || !room || busy || cooldown > 0) return;
+    if (!intent || holdMode === "waiting" || !room || busy || cooldown > 0)
+      return;
     setBusy(true);
     setError(undefined);
     try {
       const result = await api.hold(
         workspace.id,
         room.id,
-        slot.startAt,
-        holdKey.current,
+        intent.slot.startAt,
+        intent.key,
       );
       setReservation(result);
-      setSlot(undefined);
+      setSelection(undefined);
       refreshAvailability();
       onBookingChanged(result);
     } catch (failure) {
+      if (
+        failure instanceof ApiError &&
+        (failure.status === 0 || failure.status >= 500)
+      ) {
+        setSelection((current) =>
+          current === intent ? { ...intent, uncertain: true } : current,
+        );
+      }
       handleFailure(failure);
     } finally {
       setBusy(false);
@@ -165,7 +195,7 @@ export function AvailabilityView({
   };
   const startAgain = () => {
     setReservation(undefined);
-    setSlot(undefined);
+    setSelection(undefined);
     setError(undefined);
     refreshAvailability();
   };
@@ -366,7 +396,9 @@ export function AvailabilityView({
                       ? "On hold"
                       : item.availability.charAt(0) +
                         item.availability.slice(1).toLowerCase();
-                  const selected = slot?.startAt === item.startAt;
+                  const selected =
+                    item.availability === "AVAILABLE" &&
+                    intent?.slot.startAt === item.startAt;
                   return (
                     <button
                       key={item.startAt}
@@ -423,14 +455,17 @@ export function AvailabilityView({
             </>
           )}
         </div>
-        <div className="availability-footnote">
-          Availability can change. Your time is reserved when you place a hold.
+        <div className="availability-footnote" role="status">
+          {selection === "unavailable"
+            ? "Your selected time is no longer available. Choose another time."
+            : "Availability can change. Your time is reserved when you place a hold."}
         </div>
       </section>
       <ReservationSummary
         workspace={workspace}
         selectedRoom={room}
-        selectedSlot={slot}
+        selectedSlot={stale ? undefined : intent?.slot}
+        holdMode={holdMode}
         reservation={reservation}
         reservationRoom={rooms.find((item) => item.id === reservation?.roomId)}
         busy={busy}

@@ -1,5 +1,15 @@
 # Local delivery record
 
+## Availability refresh and receipt recovery · 15 December 2026
+
+The booking UI now distinguishes an unsent selection from an attempt whose
+response was lost. See [the retry policy](ADMISSION.md#nonrefundable-policy-and-recovery).
+The frontend build, Prettier and all 34 web tests passed. A production-bundle
+Chromium check used synthetic HTTP at 1440 × 1024 and 390 × 844. Both widths
+passed all three cases. A stale selection submitted no request. A connection
+reset and an HTTP 503 each recovered on manual retry with identical request
+bytes and the same idempotency key. These checks cover browser behavior only.
+
 ## Hold expiry in the browser · 15 December 2026
 
 Opening a release prompt no longer grants another two minutes on return to

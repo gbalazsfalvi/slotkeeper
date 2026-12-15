@@ -83,6 +83,15 @@ an ambiguous response. A changed key is a new intent. There is no automatic
 unbounded retry loop. Policy rejection is HTTP 429 with a bounded `Retry-After`
 hint; expired authority is HTTP 409; unavailable dependencies fail closed as 503.
 
+The browser keeps the key with the selected time in memory. An availability
+refresh blocks a first submission while pending and clears an unsent selection
+if the time is no longer offered. After a network or server error, the same
+time may already be held by the caller. The grid still shows the returned
+availability, and the summary allows an explicit retry with the original key
+and body. Reselecting the same room, day or time keeps the pending intent.
+Choosing a different room, day, time or workspace replaces it. After a page
+reload, check **My bookings** for the authoritative result.
+
 Redemption rows are protected for at least ten decision minutes after redemption.
 A fixed, argument-free capability removes at most 200 eligible rows per minute,
 with locked rows skipped. Issuer grants have a 24-decision-hour retention target,
