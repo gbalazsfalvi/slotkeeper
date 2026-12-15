@@ -355,6 +355,191 @@ class PostgresBookingTest {
     if (sharedClock != null) sharedClock.close();
   }
 
+  @Nested
+  class SlotAlerts {
+    private final Actor morgan = new Actor(DemoSeed.id("morgan"));
+    private final Actor jordan = new Actor(DemoSeed.id("jordan"));
+    private SlotAlertStore alerts;
+    private ReleaseOutbox queue;
+
+    @BeforeEach
+    void connect() {
+      alerts = new SlotAlertStore(runtime, sharedClock);
+      queue = new ReleaseOutbox(runtime);
+    }
+
+    private ReservationView hold(String key) {
+      return service.createHold(
+          alex,
+          workspace,
+          room,
+          start,
+          key,
+          TestPermits.issue(owner, alex, workspace, room, start, key));
+    }
+
+    private String state(Actor member) {
+      return alerts.inbox(member, workspace).getFirst().state().name();
+    }
+
+    @Test
+    void twoWorkersCanRecoverOneExpiredLeaseWithOnlyOneVisibleEffect() throws Exception {
+      var booking = hold("expired-lease");
+      alerts.watch(morgan, workspace, room, start);
+      sql.update(
+          "UPDATE decision_clock SET last_observed=?",
+          booking.expiresAt().atOffset(ZoneOffset.UTC));
+      assertEquals(1, new ExpiryWorker(runtime, sharedClock).expireBatch());
+      var original = queue.claim().orElseThrow();
+      assertTrue(queue.claim().isEmpty());
+      sql.update(
+          "UPDATE slot_alert_outbox SET next_attempt_at=clock_timestamp()-interval '1 second'");
+      try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+        var one = pool.submit(queue::claim);
+        var two = pool.submit(queue::claim);
+        assertEquals(
+            java.util.List.of(original),
+            java.util.stream.Stream.concat(
+                    one.get(5, java.util.concurrent.TimeUnit.SECONDS).stream(),
+                    two.get(5, java.util.concurrent.TimeUnit.SECONDS).stream())
+                .toList());
+        var first = pool.submit(() -> queue.deliver(original.slotId(), original.eventId()));
+        var second = pool.submit(() -> queue.deliver(original.slotId(), original.eventId()));
+        assertEquals(
+            1,
+            first.get(5, java.util.concurrent.TimeUnit.SECONDS)
+                + second.get(5, java.util.concurrent.TimeUnit.SECONDS));
+      }
+      assertEquals("OPEN", state(morgan));
+      sql.update("UPDATE decision_clock SET last_observed=?", start.atOffset(ZoneOffset.UTC));
+      assertTrue(alerts.inbox(morgan, workspace).isEmpty());
+      assertEquals(1, queue.retirePast(sharedClock.now()));
+      assertEquals(0, sql.queryForObject("SELECT count(*) FROM slot_alerts", Integer.class));
+    }
+
+    @Test
+    void offlineBrokerDoesNotRetainDeadAlertsOrDiscardLiveOnes() {
+      var booking = hold("offline-broker");
+      alerts.watch(morgan, workspace, room, start);
+      service.cancel(alex, workspace, booking.id());
+      assertEquals(0, queue.retirePast(start.minusSeconds(1)));
+      assertEquals("PENDING", state(morgan));
+      assertEquals(2, queue.retirePast(start));
+      assertTrue(queue.claim().isEmpty());
+      assertEquals(2, sql.queryForObject("SELECT count(*) FROM booking_events", Integer.class));
+    }
+
+    @Test
+    void concurrentSubscriptionsShareOneIdAndCannotExceedThePerMemberLimit() throws Exception {
+      var slotTime = start;
+      for (int i = 0; i < 9; i++) {
+        String key = "alert-limit-" + i;
+        service.createHold(
+            alex,
+            workspace,
+            room,
+            slotTime,
+            key,
+            TestPermits.issue(owner, alex, workspace, room, slotTime, key));
+        if (i < 7) alerts.watch(morgan, workspace, room, slotTime);
+        slotTime = slotTime.plusSeconds(1800);
+        // Keep the original hold cap. Simulate the passage of booking time in this isolated
+        // fixture.
+        if (i < 7)
+          sql.update(
+              "UPDATE decision_clock SET last_observed=last_observed+interval '121 seconds'");
+      }
+      try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+        Instant last = start.plusSeconds(1800L * 8);
+        var a = pool.submit(() -> alerts.watch(morgan, workspace, room, last));
+        var b = pool.submit(() -> alerts.watch(morgan, workspace, room, last));
+        assertEquals(
+            a.get(5, java.util.concurrent.TimeUnit.SECONDS),
+            b.get(5, java.util.concurrent.TimeUnit.SECONDS));
+      }
+      assertEquals(8, alerts.inbox(morgan, workspace).size());
+      assertEquals(
+          ProblemCode.QUOTA_EXCEEDED,
+          assertThrows(
+                  RuleViolation.class,
+                  () -> alerts.watch(morgan, workspace, room, start.plusSeconds(1800L * 7)))
+              .code());
+      assertEquals(8, sql.queryForObject("SELECT count(*) FROM slot_alerts", Integer.class));
+    }
+
+    @Test
+    void onlyOneDeliveryPerWatcherEvenAfterDuplicateRequestsAndBrokerReplay() {
+      var booking = hold("watched-assignment");
+      var id = alerts.watch(morgan, workspace, room, start);
+      assertEquals(id, alerts.watch(morgan, workspace, room, start));
+      alerts.watch(jordan, workspace, room, start);
+      assertEquals("WATCHING", state(morgan));
+      assertTrue(queue.claim().isEmpty());
+      service.confirm(alex, workspace, booking.id(), "keep-watched-assignment");
+      assertTrue(queue.claim().isEmpty());
+      service.cancel(alex, workspace, booking.id());
+      assertEquals("PENDING", state(morgan));
+      var release = queue.claim().orElseThrow();
+      assertTrue(queue.claim().isEmpty(), "A second publisher must respect the first lease");
+      assertEquals(0, queue.deliver(UUID.randomUUID(), release.eventId()));
+      assertEquals(2, queue.deliver(release.slotId(), release.eventId()));
+      assertEquals(0, queue.deliver(release.slotId(), release.eventId()));
+      assertEquals("OPEN", state(morgan));
+      assertEquals("OPEN", state(jordan));
+      assertTrue(queue.claim().isEmpty());
+      assertEquals(1, alerts.inbox(morgan, workspace).size());
+      assertTrue(alerts.inbox(alex, workspace).isEmpty());
+      hold("taken-before-click");
+      assertEquals("TAKEN", state(morgan));
+      assertNotEquals(id, alerts.watch(morgan, workspace, room, start));
+      assertEquals("WATCHING", state(morgan));
+      assertEquals(0, queue.deliver(release.slotId(), release.eventId()));
+      assertEquals("WATCHING", state(morgan));
+    }
+
+    @Test
+    void lateReleaseCannotNotifyAReplacementWatchOrARevokedMember() {
+      var booking = hold("first-watched-assignment");
+      alerts.watch(morgan, workspace, room, start);
+      alerts.watch(jordan, workspace, room, start);
+      service.cancel(alex, workspace, booking.id());
+      var release = queue.claim().orElseThrow();
+      hold("second-watched-assignment");
+      alerts.watch(morgan, workspace, room, start);
+      sql.update(
+          "UPDATE workspace_memberships SET active=false WHERE workspace_id=? AND user_id=?",
+          workspace,
+          jordan.userId());
+      assertEquals(0, queue.deliver(release.slotId(), release.eventId()));
+      assertEquals("WATCHING", state(morgan));
+      assertThrows(RuleViolation.class, () -> alerts.inbox(jordan, workspace));
+      assertEquals(0, sql.queryForObject("SELECT count(*) FROM slot_alert_outbox", Integer.class));
+    }
+
+    @Test
+    void rollbackCannotLeakAReleaseAndDismissalCannotCrossAnOwnerBoundary() {
+      var booking = hold("rolled-back-assignment");
+      var id = alerts.watch(morgan, workspace, room, start);
+      assertThrows(RuleViolation.class, () -> alerts.watch(alex, workspace, room, start));
+      assertThrows(RuleViolation.class, () -> alerts.dismiss(alex, workspace, id));
+      assertThrows(RuleViolation.class, () -> alerts.dismiss(morgan, DemoSeed.id("studio"), id));
+      var tx =
+          new org.springframework.transaction.support.TransactionTemplate(
+              new org.springframework.jdbc.support.JdbcTransactionManager(runtime));
+      tx.executeWithoutResult(
+          status -> {
+            service.cancel(alex, workspace, booking.id());
+            assertTrue(queue.claim().isPresent());
+            status.setRollbackOnly();
+          });
+      assertTrue(queue.claim().isEmpty());
+      assertEquals("WATCHING", state(morgan));
+      alerts.dismiss(morgan, workspace, id);
+      service.cancel(alex, workspace, booking.id());
+      assertTrue(queue.claim().isEmpty(), "Releases with no audience stay off Kafka");
+    }
+  }
+
   @Test
   void durableRetryConflictAndNonRefundableQuota() {
     ReservationView first =

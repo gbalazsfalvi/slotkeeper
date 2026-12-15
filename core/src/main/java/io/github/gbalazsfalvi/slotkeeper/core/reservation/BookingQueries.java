@@ -89,9 +89,14 @@ public interface BookingQueries {
    * @param endAt exclusive instant
    * @param availability effective availability category
    * @param holdExpiresAt current hold deadline, or null when no live hold exists
+   * @param watchable true only for another member's occupied future slot
    */
   record SlotView(
-      Instant startAt, Instant endAt, AvailabilityStatus availability, Instant holdExpiresAt) {}
+      Instant startAt,
+      Instant endAt,
+      AvailabilityStatus availability,
+      Instant holdExpiresAt,
+      boolean watchable) {}
 
   /**
    * Minimal selected-room context.

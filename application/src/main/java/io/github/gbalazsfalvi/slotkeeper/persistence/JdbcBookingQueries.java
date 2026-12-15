@@ -86,7 +86,7 @@ public final class JdbcBookingQueries implements BookingQueries, AutoCloseable {
     List<SlotView> slots =
         sql.query(
             """
-            SELECT s.start_at,s.end_at,r.status,r.expires_at
+            SELECT s.start_at,s.end_at,r.status,r.expires_at,r.owner_id<>? AS other_member
             FROM slots s
             LEFT JOIN reservations r ON r.workspace_id=s.workspace_id
             AND r.id=s.assigned_reservation_id
@@ -109,8 +109,16 @@ public final class JdbcBookingQueries implements BookingQueries, AutoCloseable {
                       : "CONFIRMED".equals(state)
                           ? AvailabilityStatus.BOOKED
                           : held ? AvailabilityStatus.HELD : AvailabilityStatus.AVAILABLE;
-              return new SlotView(start, end, available, held ? expiry : null);
+              boolean occupied =
+                  available == AvailabilityStatus.HELD || available == AvailabilityStatus.BOOKED;
+              return new SlotView(
+                  start,
+                  end,
+                  available,
+                  held ? expiry : null,
+                  occupied && r.getBoolean("other_member"));
             },
+            actor.userId(),
             workspace,
             roomId,
             JdbcRows.timestamp(date.atStartOfDay(member.timeZone()).toInstant()),

@@ -20,14 +20,17 @@ public final class DatabaseMaintenance {
   private final ExpiryWorker expiry;
   private final JdbcTemplate sql;
   private final DatabaseTime clock;
+  private final ReleaseOutbox alerts;
 
   /**
    * Creates bounded calendar, retry and expiry maintenance.
    *
    * @param source runtime-role database
    * @param clock shared independent decision time
+   * @param alerts bounded cleanup for past slot alerts
    */
-  public DatabaseMaintenance(DataSource source, DatabaseTime clock) {
+  public DatabaseMaintenance(DataSource source, DatabaseTime clock, ReleaseOutbox alerts) {
+    this.alerts = alerts;
     this.clock = clock;
     expiry = new ExpiryWorker(source, clock);
     sql = new JdbcTemplate(source);
@@ -52,6 +55,7 @@ public final class DatabaseMaintenance {
       sql.update(
           "DELETE FROM rate_buckets WHERE window_start<clock_timestamp()-interval '2 minutes'");
       sql.update("DELETE FROM idempotency_records WHERE retained_until<clock_timestamp()");
+      alerts.retirePast(clock.now());
     } catch (org.springframework.dao.DataAccessException
         | io.github.gbalazsfalvi.slotkeeper.core.RuleViolation failure) {
       LOG.warn("Calendar/retention maintenance deferred: database temporarily unavailable.");

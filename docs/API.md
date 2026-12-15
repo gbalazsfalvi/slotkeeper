@@ -26,11 +26,37 @@ GET /api/workspaces/{workspaceId}/availability?roomId={uuid}&date=YYYY-MM-DD ret
   "timeZone": "Europe/Budapest",
   "serverNow": "2026-11-18T10:00:00Z",
   "room": {"id":"uuid","name":"Oak","enabled":true},
-  "slots": [{"startAt":"2026-11-18T11:00:00Z","endAt":"2026-11-18T11:30:00Z","availability":"AVAILABLE","holdExpiresAt":null}]
+  "slots": [{"startAt":"2026-11-18T11:00:00Z","endAt":"2026-11-18T11:30:00Z","availability":"AVAILABLE","holdExpiresAt":null,"watchable":false}]
 }
 ~~~
 
 Availability values: AVAILABLE, HELD, BOOKED, UNAVAILABLE. It exposes no other user's identity. Dates are today through today+6 in the workspace zone. Local schedule is09:00–17:00, daily, at30minute boundaries. Existing past slots remain unavailable. The durable database decision time is authoritative; the client countdown is advisory. `serverNow` is a nondecreasing booking timestamp, advanced from wall time through a persisted singleton fence. During a backward clock adjustment it may pause until wall time catches up;120timestamp seconds are not an unconditional physical-elapsed-time promise. See decisions/0005-durable-booking-time.md.
+
+## Slot alerts
+
+The availability field `watchable` is true only for another member's live hold or booking in an open room with a future start. It never contains an owner or reservation ID. Show the watch action only when the inbox also reports `enabled: true`.
+
+All paths below start with `/api/workspaces/{workspace}`. The server derives the subscriber from the session. Both mutations require CSRF and count against the normal per-workspace mutation budget.
+
+| Request | Successful result |
+| --- | --- |
+| `GET slot-alerts` | 200 with `enabled`, `limit` (8) and the caller's future `items`, ordered by start |
+| `POST slot-alerts` with `{"roomId":"<uuid>","startAt":"<UTC instant>"}` | 200 with `{"id":"<watch uuid>"}`. Repeating the request for the same assignment returns the same ID |
+| `POST slot-alerts/{id}/dismiss` with `{}` | 204. A missing, foreign, previously dismissed or replaced watch returns 404 |
+
+Each item has `id`, `roomId`, `roomName`, `startAt`, `endAt`, `state` and nullable `releasedAt`. Times use UTC instants. The release time records the original booking event, not the consumer's processing time.
+
+| State | Meaning |
+| --- | --- |
+| `WATCHING` | The original assignment still owns the slot |
+| `PENDING` | That assignment ended and the alert is awaiting delivery |
+| `OPEN` | The release was delivered and this read found a free slot |
+| `TAKEN` | The release was delivered and another live assignment now owns the slot |
+| `UNAVAILABLE` | The room is closed |
+
+A new watch on a replacement assignment gets a new identity. At most eight future items count toward the limit, including delivered ones. A full inbox returns 409 `QUOTA_EXCEEDED`. Watching an available time, one's own assignment or a closed room returns 409 `INVALID_STATE`. Outside the booking window the normal schedule validation applies. No watch grants priority or consumes a signed booking approval.
+
+Without a configured broker the feature reports disabled with an empty list and rejects writes with 503. A temporary outage with a configured broker leaves watch creation and booking available. See [delivery and recovery](SLOT_ALERTS.md).
 
 ## Reservation views and mutations
 
