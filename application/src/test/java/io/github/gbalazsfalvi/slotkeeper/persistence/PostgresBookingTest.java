@@ -467,6 +467,61 @@ class PostgresBookingTest {
       assertEquals(8, sql.queryForObject("SELECT count(*) FROM slot_alerts", Integer.class));
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    void subscriptionAndReleaseSerializeOnTheSameSlot(boolean watchFirst) throws Exception {
+      var booking = hold("watch-release-serialization");
+      var application = "slotkeeper-watch-race";
+      var competitor = namedRuntime(application);
+      var otherInbox = new SlotAlertStore(competitor, sharedClock);
+      var boundary =
+          new org.springframework.transaction.support.TransactionTemplate(
+              new org.springframework.jdbc.support.JdbcTransactionManager(runtime));
+      try (var otherUnit = new JdbcBookingUnitOfWork(competitor, sharedClock);
+          var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+        var otherService = new ReservationService(otherUnit, BookingPolicy.defaults());
+        // Hold the first transaction open until PostgreSQL itself observes the second waiting.
+        var pending =
+            boundary.execute(
+                status -> {
+                  if (watchFirst) alerts.watch(morgan, workspace, room, start);
+                  else service.cancel(alex, workspace, booking.id());
+                  var next =
+                      pool.submit(
+                          () -> {
+                            if (watchFirst) otherService.cancel(alex, workspace, booking.id());
+                            else
+                              assertEquals(
+                                  ProblemCode.INVALID_STATE,
+                                  assertThrows(
+                                          RuleViolation.class,
+                                          () -> otherInbox.watch(morgan, workspace, room, start))
+                                      .code());
+                          });
+                  long deadline =
+                      System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+                  while (!lockWait(application)) {
+                    assertFalse(
+                        next.isDone(), "A release and registration crossed without serializing");
+                    assertTrue(
+                        System.nanoTime() < deadline,
+                        "The second transaction did not reach the slot");
+                    java.util.concurrent.locks.LockSupport.parkNanos(10_000_000L);
+                  }
+                  return next;
+                });
+        pending.get(5, java.util.concurrent.TimeUnit.SECONDS);
+      }
+      if (watchFirst) {
+        var release = queue.claim().orElseThrow();
+        assertEquals(1, queue.deliver(release.slotId(), release.eventId()));
+        assertEquals("OPEN", state(morgan));
+      } else {
+        assertTrue(alerts.inbox(morgan, workspace).isEmpty());
+        assertTrue(queue.claim().isEmpty());
+      }
+    }
+
     @Test
     void onlyOneDeliveryPerWatcherEvenAfterDuplicateRequestsAndBrokerReplay() {
       var booking = hold("watched-assignment");
