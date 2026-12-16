@@ -8,6 +8,7 @@ import {
   History,
   ListFilter,
   Files,
+  ListOrdered,
 } from "lucide-react";
 import { useSession } from "../session/SessionProvider";
 import type { Room, Workspace } from "../api/contracts";
@@ -17,6 +18,7 @@ import { ErrorNotice, Loading, EmptyState } from "../shared/Feedback";
 import { timeLabel, instantDateLabel } from "../shared/time";
 import { ActivityView } from "./ActivityView";
 import "./intelligence.css";
+import { Comparison } from "./Comparison";
 
 type Props = { workspace: Workspace; rooms: Room[] };
 const title = (text: string) =>
@@ -32,6 +34,7 @@ const views = [
   ["Intelligence", ChartNoAxesCombined],
   ["Event explorer", Search],
   ["Investigations", Files],
+  ["Model comparison", ListOrdered],
 ] as const;
 
 export function ActivityHub(props: Props) {
@@ -98,6 +101,20 @@ export function ActivityHub(props: Props) {
               )}
               {view === 2 && <Explorer {...props} />}
               {view === 3 && <Investigations {...props} />}
+              {view === 4 && (
+                <Comparison
+                  key={props.workspace.id}
+                  workspace={props.workspace}
+                  timeline={(row) => (
+                    <Explorer
+                      {...props}
+                      key={row.member}
+                      member={row.member}
+                      at={row.observed}
+                    />
+                  )}
+                />
+              )}
             </>
           )}
         </div>

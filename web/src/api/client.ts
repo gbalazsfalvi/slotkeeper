@@ -233,6 +233,11 @@ export class ApiClient {
       `/workspaces/${encodeURIComponent(workspaceId)}/my-bookings?page=${page}&size=20`,
       { signal },
     );
+  rankings = (id: string, day: string, budget: number, signal: AbortSignal) =>
+    this.request<import("./intelligence").Rankings>(
+      `/workspaces/${encodeURIComponent(id)}/analytics/rankings?budget=${budget}${day ? "&date=" + encodeURIComponent(day) : ""}`,
+      { signal },
+    );
   overview = (id: string, signal: AbortSignal) =>
     this.request<import("./intelligence").Overview>(
       `/workspaces/${encodeURIComponent(id)}/analytics`,

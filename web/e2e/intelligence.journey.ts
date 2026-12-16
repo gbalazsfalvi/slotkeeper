@@ -37,6 +37,28 @@ for (const width of [1440, 390]) {
       };
       await expect(page.getByText("Hourly activity")).toBeVisible();
       await shot("overview");
+      await button("Model comparison").click();
+      await expect(page.getByText("Review budget")).toBeVisible();
+      await page.getByLabel("Review budget").selectOption("5");
+      await expect(
+        page.getByRole("heading", { name: "Four rankings, one shortlist" }),
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: /^Inspect member/ })
+        .first()
+        .click();
+      await expect(page.getByText("Hybrid breakdown")).toBeVisible();
+      await expect(
+        page.getByText("Hour leading to this assessment"),
+      ).toBeVisible();
+      await expect(page.locator(".intel-event").first()).toBeVisible();
+      await page.locator(".compare").screenshot({
+        path: "../.local/illustrations/ranks-" + width + ".png",
+        animations: "disabled",
+      });
+      await shot("comparison");
+      await page.getByLabel("Review budget").selectOption("10");
+      await expect(page.getByText("Hybrid breakdown")).toHaveCount(0);
       await button("Investigations").click();
       await expect(
         page.getByText("Isolation Forest", { exact: true }),

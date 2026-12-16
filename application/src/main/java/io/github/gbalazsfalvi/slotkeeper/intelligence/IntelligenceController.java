@@ -94,6 +94,64 @@ final class IntelligenceController {
     return info;
   }
 
+  @GetMapping("/analytics/rankings")
+  Object rankings(
+      Authentication auth,
+      @PathVariable UUID workspace,
+      @RequestParam(required = false) LocalDate date,
+      @RequestParam(defaultValue = "20") int budget) {
+    admin(auth, workspace);
+    enabled();
+    if (!List.of(5, 10, 20, 50).contains(budget))
+      throw new RuleViolation(ProblemCode.VALIDATION_ERROR);
+    var zone =
+        ZoneId.of(
+            db.queryForObject(
+                "SELECT time_zone FROM workspaces WHERE id=?", String.class, workspace));
+    var asOf = Instant.now();
+    var today = asOf.atZone(zone).toLocalDate();
+    var day = date == null ? today : date;
+    if (day.isAfter(today) || day.isBefore(today.minusDays(29)))
+      throw new RuleViolation(ProblemCode.VALIDATION_ERROR);
+    // Pick the latest row before checking eligibility. Falling back to an older
+    // enriched row would compare models at different observation times.
+    var input =
+        db.query(
+            """
+ SELECT DISTINCT ON (member) member,observed,(evidence->>'rules')::float8,
+ (evidence->'fuzzy'->>'score')::float8,
+ CASE WHEN forest->>'version'='if-v2-seed-721' THEN (forest->>'score')::float8 END
+ FROM analytics_assessments
+ WHERE workspace=? AND observed>=? AND observed<? AND observed<=?
+ ORDER BY member,observed DESC,id LIMIT 50001
+ """,
+            (r, n) ->
+                new Ranking.Input(
+                    r.getString(1),
+                    r.getTimestamp(2).toInstant(),
+                    r.getDouble(3),
+                    r.getDouble(4),
+                    r.getObject(5, Double.class)),
+            workspace,
+            java.sql.Timestamp.from(day.atStartOfDay(zone).toInstant()),
+            java.sql.Timestamp.from(day.plusDays(1).atStartOfDay(zone).toInstant()),
+            java.sql.Timestamp.from(asOf));
+    if (input.size() > 50000) throw new RuleViolation(ProblemCode.SERVICE_UNAVAILABLE);
+    return Map.of(
+        "snapshot",
+        asOf,
+        "date",
+        day,
+        "today",
+        today,
+        "zone",
+        zone.getId(),
+        "budget",
+        budget,
+        "comparison",
+        Ranking.compare(input, budget));
+  }
+
   @GetMapping("/events")
   Object events(
       Authentication auth,

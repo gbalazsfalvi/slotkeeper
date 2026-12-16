@@ -6,6 +6,31 @@ type Bucket = {
   key_as_string: string;
 };
 type Series = { buckets: Bucket[] };
+export type RankedMember = {
+  member: string;
+  observed: string;
+  scores: number[];
+  percentiles: number[];
+  ranks: number[];
+};
+export type Rankings = {
+  date: string;
+  zone: string;
+  today: string;
+  snapshot: string;
+  budget: number;
+  comparison: {
+    eligible: number;
+    pending: number;
+    common: number;
+    version: string;
+    forestVersion: string;
+    unique: number[];
+    overlaps: number[][];
+    weights: number[];
+    rows: RankedMember[];
+  };
+};
 export type Overview = {
   enabled: boolean;
   open: number;
