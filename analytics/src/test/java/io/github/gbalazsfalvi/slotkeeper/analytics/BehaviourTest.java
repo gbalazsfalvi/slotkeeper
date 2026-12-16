@@ -30,6 +30,50 @@ class BehaviourTest {
   }
 
   @Test
+  void chronologicalFeaturesIgnoreRepeatedTransitionsAndOutOfWindowHolds() {
+    var events =
+        List.of(
+            event(90, "HOLD_CREATED", "third"),
+            event(78, "CANCELLED", "second"),
+            event(4, "HOLD_CREATED", "old"),
+            event(68, "EXPIRED", "old"),
+            event(50, "HOLD_CREATED", "second"),
+            event(50, "HOLD_CREATED", "second"),
+            event(10, "HOLD_CREATED", "first"),
+            event(78, "CANCELLED", "second"),
+            new Event(60, "ADMISSION_LIMITED", "", "", "", 5));
+    var features = Behaviour.window(events, 100, 95);
+    assertEquals(new Features(3, 0, 0, 1, 2, 1, 5, 40, 0), features);
+    assertEquals(features, Behaviour.window(events.reversed(), 100, 95));
+  }
+
+  @Test
+  void modelInputsAndExplanationsMatchThePublishedExample() {
+    var f = new Features(7, 4, 0, 3, 6, 1, 0, 225, 0);
+    assertArrayEquals(new double[] {7, 4, 0, 3, 6, 1, 0, 225, 0}, f.vector());
+    assertEquals(100, Behaviour.rules(f));
+    var inference = Behaviour.fuzzy(f);
+    assertEquals(88, inference.score(), 0.00001);
+    assertEquals(0.5, inference.weights().get("churn"));
+  }
+
+  @Test
+  void movingFromTenMinutesToOneDayOnlyAdmitsEarlierObservations() {
+    var events =
+        List.of(
+            event(1, "HOLD_CREATED", "a"),
+            event(2000, "HOLD_CREATED", "b"),
+            event(4000, "HOLD_CREATED", "c"),
+            event(4001, "HOLD_CREATED", "future"));
+    assertEquals(1, Behaviour.window(events, 4000, 600).holds());
+    assertEquals(2, Behaviour.window(events, 4000, 3600).holds());
+    assertEquals(3, Behaviour.window(events, 4000, 86400).holds());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Behaviour.window(List.of(event(4000, "OTHER", "x")), 4000, 600));
+  }
+
+  @Test
   void noAccusationForContentionOrOneAbandonment() {
     var x = new Features(1, 1, 0, 0, 0, 1, 60, 0, 0);
     assertTrue(Behaviour.rules(x) < 70);

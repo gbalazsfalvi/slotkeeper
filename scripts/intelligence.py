@@ -143,13 +143,17 @@ def benchmark():
     command(*run, "test")
     output = command(*run, "benchmark", capture=True, timeout=1800)
     require(json.loads(output)["status"] == "COMPLETE", "Incomplete benchmark")
-    save("benchmark", json.loads(output))
+    from intelligence_report import build
+    report = json.loads(output)
+    target = save("benchmark", report)
+    build(target.with_suffix(".html"), {"Irregular gaps": report})
 
 
 def save(kind, report):
     path = LOCAL / (kind+"-"+str(time.time_ns())+".json")
     path.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf-8")
     print(path, hashlib.sha256(path.read_bytes()).hexdigest())
+    return path
 
 
 class Session:

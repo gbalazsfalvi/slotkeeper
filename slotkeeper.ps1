@@ -313,7 +313,7 @@ try {
             Build-Product
             Ensure-PqcMaterial $configuration
         }
-        Invoke-Checked 'python' @('scripts/intelligence.py', $Action)
+        Invoke-Checked 'python' @('-B', 'scripts/intelligence.py', $Action)
         return
     }
     Invoke-Compose @('config','--quiet')

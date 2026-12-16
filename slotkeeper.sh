@@ -207,7 +207,7 @@ if [[ "$ACTION" == intelligence-* ]]; then
   if [[ "$ACTION" != intelligence-down ]]; then
     toolchains; build_product; ensure_material
   fi
-  python3 scripts/intelligence.py "$ACTION"
+  python3 -B scripts/intelligence.py "$ACTION"
   exit $?
 fi
 compose config --quiet
