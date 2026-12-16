@@ -33,7 +33,7 @@ const date = (v: string, w: Workspace) =>
 // Only the local distributed gateway runs alongside the read-only observer.
 const distributedDemo = window.location.origin === "http://127.0.0.1:4208";
 const kafkaLive =
-  "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING";
+  "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-events.v2/messages?limit=100&mode=TAILING";
 
 const views = [
   ["History", History],
@@ -327,7 +327,7 @@ function Explorer({
       <h2>{member ? "Hour leading to this assessment" : "Event explorer"}</h2>
       {distributedDemo && !member && (
         <p className="intel-trace-hint">
-          Open Watch Kafka live before booking. Match the message value to the
+          Open Watch Kafka live before booking. Match the JSON eventId to the
           event ID below after refreshing this view.
         </p>
       )}

@@ -9,7 +9,7 @@ public publication or volume deletion is performed. Failed verification is never
 #>
 param(
     [Parameter(Position=0)]
-    [ValidateSet('up','verify','rehearse','pqc-rehearse','pqc-measure','pqc-browser','down','status','intelligence-demo','intelligence-benchmark','intelligence-verify','intelligence-measure','intelligence-down','distributed-demo','distributed-down','distributed-verify','distributed-benchmark','resilience-test','ranking-research')]
+    [ValidateSet('up','verify','rehearse','pqc-rehearse','pqc-measure','pqc-browser','down','status','intelligence-demo','intelligence-benchmark','intelligence-verify','intelligence-measure','intelligence-down','distributed-demo','distributed-down','events-verify','distributed-verify','distributed-benchmark','resilience-test','ranking-research')]
     [string]$Action = 'up',
     [ValidateRange(1024,65530)][int]$Port = 4190,
     [ValidateRange(1024,65535)][int]$DatabasePort = 55419
@@ -307,7 +307,7 @@ try {
     if ($Action -eq 'verify') { Assert-Toolchains; Verify-Product; Write-Host 'Locked local verification passed.'; return }
     $configuration = Read-LocalConfiguration
     Assert-OwnedResources $configuration
-    if ($Action.StartsWith('distributed-') -or $Action -in @('resilience-test','ranking-research')) {
+    if ($Action.StartsWith('distributed-') -or $Action -in @('resilience-test','ranking-research','events-verify')) {
         if ($Action -ne 'distributed-down') {
             Assert-Toolchains
             Build-Product

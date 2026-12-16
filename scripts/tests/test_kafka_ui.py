@@ -11,7 +11,7 @@ import kafka_ui
 class KafkaUiTest(unittest.TestCase):
     def setUp(self):
         self.cluster = {"name": "slotkeeper", "status": "ONLINE", "readOnly": True}
-        self.topic = {"name": "slotkeeper.booking-analytics.v1", "partitionCount": 3}
+        self.topic = {"name": "slotkeeper.booking-events.v2", "partitionCount": 3}
 
     def test_requires_an_owned_read_only_cluster(self):
         for clusters in (

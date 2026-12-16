@@ -104,7 +104,7 @@ for (const width of [1440, 390]) {
         await expect(kafka).toHaveAttribute("target", "_blank");
         await expect(kafka).toHaveAttribute(
           "href",
-          "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING",
+          "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-events.v2/messages?limit=100&mode=TAILING",
         );
         if (width === 1440) {
           const [live] = await Promise.all([

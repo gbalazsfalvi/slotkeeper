@@ -2,7 +2,7 @@
 
 import json
 
-TOPIC = "slotkeeper.booking-analytics.v1"
+TOPIC = "slotkeeper.booking-events.v2"
 API = "http://127.0.0.1:8087/api/clusters"
 # A different hostname keeps the booking application's host-only cookies off Kafbat.
 LIVE = f"http://localhost:8087/ui/clusters/slotkeeper/all-topics/{TOPIC}/messages?limit=100&mode=TAILING"

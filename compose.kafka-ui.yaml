@@ -5,6 +5,7 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: slotkeeper
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8081
       KAFKA_CLUSTERS_0_READONLY: "true"
       DYNAMIC_CONFIG_ENABLED: "false"
       KAFKA_CLUSTERS_0_PROPERTIES_ALLOW_AUTO_CREATE_TOPICS: "false"

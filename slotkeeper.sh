@@ -15,7 +15,7 @@ while (($#)); do
   esac
 done
 [[ "$REQUESTED_HTTP_PORT" =~ ^[0-9]{4,5}$ && "$REQUESTED_DATABASE_PORT" =~ ^[0-9]{4,5}$ ]] || { echo 'Invalid loopback port.' >&2; exit 2; }
-case "$ACTION" in up|verify|rehearse|pqc-rehearse|pqc-measure|pqc-browser|down|status|intelligence-demo|intelligence-benchmark|intelligence-verify|intelligence-measure|intelligence-down|distributed-demo|distributed-down|distributed-verify|distributed-benchmark|resilience-test|ranking-research) ;; *) echo 'Use up, verify, pqc-rehearse, pqc-measure, pqc-browser, down or status.' >&2; exit 2 ;; esac
+case "$ACTION" in up|verify|rehearse|pqc-rehearse|pqc-measure|pqc-browser|down|status|intelligence-demo|intelligence-benchmark|intelligence-verify|intelligence-measure|intelligence-down|distributed-demo|distributed-down|events-verify|distributed-verify|distributed-benchmark|resilience-test|ranking-research) ;; *) echo 'Use up, verify, pqc-rehearse, pqc-measure, pqc-browser, down or status.' >&2; exit 2 ;; esac
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) exec pwsh -NoProfile -File "$ROOT/slotkeeper.ps1" "$ACTION" "${PS_PORT_ARGUMENTS[@]}" ;;
 esac
@@ -203,7 +203,7 @@ fi
 if [[ "$ACTION" == verify ]]; then toolchains; verify_product; echo 'Locked local verification passed.'; exit 0; fi
 configuration
 assert_owned
-if [[ "$ACTION" == distributed-* || "$ACTION" == ranking-research || "$ACTION" == resilience-test ]]; then
+if [[ "$ACTION" == distributed-* || "$ACTION" == ranking-research || "$ACTION" == resilience-test || "$ACTION" == events-verify ]]; then
   if [[ "$ACTION" != distributed-down ]]; then
     toolchains; build_product; ensure_material
   fi

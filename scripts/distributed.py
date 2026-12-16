@@ -18,6 +18,7 @@ if MODE not in {
     "distributed-demo",
     "distributed-down",
     "distributed-verify",
+    "events-verify",
     "distributed-benchmark",
     "resilience-test",
     "ranking-research",
@@ -42,7 +43,10 @@ lab.COMPOSE += [
     "rehearsal",
 ]
 MEASURE_WRITES = MODE in ("signed", "control")
-if MEASURE_WRITES or DEMO:
+EVENTS = DEMO or MODE == "events-verify"
+if EVENTS:
+    lab.COMPOSE += ["-f", "compose.events.yaml"]
+if MEASURE_WRITES or EVENTS:
     lab.COMPOSE += ["-f", "compose.signed.yaml"]
 if DEMO:
     lab.COMPOSE += ["-f", "compose.kafka-ui.yaml"]
@@ -57,6 +61,8 @@ PORT = (
     if MODE == "volume"
     else 4246
     if MEASURE_WRITES
+    else 4256
+    if MODE == "events-verify"
     else 4226
 )
 lab.BASE = f"http://127.0.0.1:{PORT}"
@@ -126,7 +132,7 @@ def start(workers=2):
 def settled():
     return (
         sql("""SELECT NOT EXISTS(SELECT FROM analytics_events WHERE received IS NULL
-       OR assessed IS NULL OR indexed IS NULL OR failed)
+       OR assessed IS NULL OR indexed IS NULL OR failed OR (envelope IS NOT NULL AND (risk_received IS NULL OR published IS NULL)))
        AND NOT EXISTS(SELECT FROM analytics_assessments WHERE forest IS NULL)""")
         == "t"
     )
@@ -276,9 +282,13 @@ def main():
         from signed import crossover
         import resilience
 
+        if MODE == "events-verify":
+            import event_checks
+
         {
             "resilience-test": lambda r: resilience.recovery(r, settled, save),
             "distributed-verify": verify,
+            "events-verify": lambda r: event_checks.run(r, settled, save),
             "control": lambda r: crossover(r, save, PORT, settled),
             "signed": lambda r: crossover(r, save, PORT, settled),
             "soak": soak,
