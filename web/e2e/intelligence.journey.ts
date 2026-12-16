@@ -3,15 +3,36 @@ import { readFile, mkdir } from "node:fs/promises";
 for (const width of [1440, 390]) {
   test(
     "investigations and event filters at " + width,
-    async ({ page, request }) => {
+    async ({ page, request, baseURL }) => {
       const config = await readFile("../.local/runtime/compose.env", "utf8");
       const id = /^SLOTKEEPER_APP_INSTANCE_ID=([\da-f-]{36})\r?$/im.exec(
         config,
       )?.[1];
       expect(id).toBeTruthy();
-      expect(
-        await (await request.get("/api/instance", { maxRedirects: 0 })).json(),
-      ).toMatchObject({ instanceId: id, project: "Slotkeeper", mode: "LOCAL" });
+      const expected = new Set([id]);
+      if (baseURL && new URL(baseURL).port === "4208") {
+        const second = /^SLOTKEEPER_APP2_INSTANCE_ID=([\da-f-]{36})\r?$/im.exec(
+          config,
+        )?.[1];
+        expect(second).toBeTruthy();
+        expect(second).not.toBe(id);
+        expected.add(second);
+      }
+      // Check both local receivers before sending the synthetic login.
+      const seen = new Set<string>();
+      for (
+        let attempt = 0;
+        attempt < 8 && seen.size < expected.size;
+        attempt++
+      ) {
+        const marker = await (
+          await request.get("/api/instance", { maxRedirects: 0 })
+        ).json();
+        expect(marker).toMatchObject({ project: "Slotkeeper", mode: "LOCAL" });
+        expect(expected.has(marker.instanceId)).toBe(true);
+        seen.add(marker.instanceId);
+      }
+      expect(seen).toEqual(expected);
       await page.setViewportSize({ width, height: width === 390 ? 844 : 980 });
       await page.goto("/");
       await page.getByLabel("Username", { exact: true }).fill("morgan");
