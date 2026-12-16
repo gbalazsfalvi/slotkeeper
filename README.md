@@ -6,6 +6,27 @@ Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redempti
 
 ![Actual signed-path Slotkeeper booking interface](docs/images/slotkeeper-pqc-desktop.png)
 
+## Follow an event across independent processes
+
+Start the [distributed demo](docs/distributed/README.md) with
+`./slotkeeper.ps1 distributed-demo` or `./slotkeeper.sh distributed-demo`.
+Sign in as **morgan** at [the local gateway](http://127.0.0.1:4208) and open **Activity > Model comparison**.
+Compare four ranked lists, inspect disagreements and trace a member's score to the underlying events.
+
+![Read-only comparison with contributions](docs/distributed/comparison.png)
+
+- [Scaling and recovery study (PDF)](docs/distributed/scaling.pdf) and [interactive report](docs/distributed/scaling.html)
+- [Budget-constrained anomaly ranking (PDF)](docs/distributed/ranking.pdf) and [interactive report](docs/distributed/ranking.html)
+
+Across three bursts, the final Elasticsearch audit matched all **1,110,160** PostgreSQL records.
+When the last burst first showed zero outstanding receipts, **176,173** events still awaited assessment.
+The [recovery run](docs/distributed/resilience.json) also exercised Kafka, Elasticsearch and model outages.
+
+In the synthetic 1% scenario, the hybrid found 5.79 relevant members per twenty reviews on average.
+The forest alone found 5.40. The hybrid used 15% rules and 85% forest percentiles. Fuzzy inference
+received zero weight in calibration. The [paired results](docs/distributed/ranking.json) include
+rare-event conditions where the estimated difference is uncertain. Only deterministic rules open cases.
+
 ## Investigate unusual booking behaviour
 
 Start the optional [Booking Intelligence demo](docs/intelligence/README.md) with

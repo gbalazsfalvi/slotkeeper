@@ -27,6 +27,10 @@ jobs:
         run: echo '423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check --status
       - name: Slot alert report integrity
         run: node --test scripts/tests/slot-alerts-report.test.mjs
+      - name: Distributed study evidence and workload regression tests
+        run: |
+          python3 -B -m unittest discover -s scripts/tests
+          python3 -B scripts/evidence.py
       - name: Locked Java, PostgreSQL, Kafka, process and frontend verification
         env:
           SLOTKEEPER_REVISION: ${{ github.sha }}

@@ -1,5 +1,19 @@
 # Local delivery record
 
+## Distributed Booking Intelligence / 16 December 2026
+
+[Reproduction guide and receipts](distributed/README.md) | [Scaling and recovery](distributed/scaling.pdf) | [Ranking study](distributed/ranking.pdf)
+
+- Split transactional capture, broker publication, consumption, scoring and search across local processes. The distributed demo uses two API instances, a gateway and independent worker processes. Prometheus returned five healthy targets. Grafana returned eight panels. Kibana reported available.
+- Strict Gradle verification completed in 12 min 51 s (19 tasks executed, 59 up to date). Current XML includes 180 Java unit tests and 80 integration tests with zero failures, errors or skips. Forty web tests, TypeScript, Prettier, sixteen mocked launcher cases and eight offline study/workload checks passed. The Bash entry point received a syntax check. Native Linux deployment was not tested.
+- Fresh verification compared 560 stored documents and checked four budgets, ranks, overlap, access boundaries and a read-only review path. Chromium passed at both 1440 and 390 CSS pixels through the gateway as well as against the direct receiver. A demo redeploy exposed stale upstream addresses. Gateway recreation and both receiver identities were checked on the repaired launch.
+- Recovery exercised dependency outages, replay, worker loss, late arrivals, a review version race, a malformed pointer, one failed bulk item among 1,000 and alias cutover under concurrent writes. The final field audit matched 14,569 documents and the two review records survived.
+- The primary signed run retained all 180 holds, including warm-up. It recorded 120 timings across twenty trials. In the ten two-receiver trials the fourth measured hold exceeded one second ten times. A separate control warmed each receiver directly and measured sixty holds. None exceeded one second. The fourth-position median changed from 1,323 to 122 ms. This is a post-hoc diagnostic with variable host contention. Four earlier command errors remain in [the attempt log](distributed/attempts.json).
+- A real 3,600.55-second paced run drained 18,000 new events on the initial split build. The final database count including the seed was 18,160. Field-level search reconciliation belongs to the separate burst and recovery experiments.
+- The 10,000, 100,000 and 1,000,000 event bursts drained in 17.617, 92.717 and 3,528.776 seconds after insertion and statistics collection. All 1,110,160 documents matched the source, including 160 initial events. At the first zero-receipt-backlog observation, 83,928 events still awaited indexing and 176,173 awaited assessment. The largest burst averaged 261.5 events per second including setup, excluding the reconciliation pass.
+- Six ranking tests passed. The isolated model image reproduced the frozen calibration and all 320 paired seed/rate/budget hit-count comparisons. In 1,040,000 synthetic member-days, the selected weights were 15% rules, 0% fuzzy and 85% forest percentiles. At 1% prevalence with twenty reviews, the hybrid improved precision by 1.98 percentage points over raw forest ranking (paired seed interval 1.58 to 2.38). This experiment has no production labels.
+- Earlier publication covered the nine commits through `1740d03` and [the successful GitHub run](https://github.com/gbalazsfalvi/slotkeeper/actions/runs/49752373335). This distributed extension, its evidence and workflow changes remain local.
+
 ## Booking Intelligence / 16 December 2026
 
 [Launch and architecture](intelligence/README.md) | [Study](intelligence/STUDY.md) | [Operational evidence](intelligence/REHEARSAL.md) | [Offline comparison](intelligence/results.html)
