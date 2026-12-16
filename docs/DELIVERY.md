@@ -1,5 +1,14 @@
 # Local delivery record
 
+## Versioned booking events / 16 December 2026
+
+- Local distributed demo and disposable `events-verify` fixture only. [Contract, routing, recovery, measurements and screenshots](booking-events/README.md). Historical v1 studies and release assets are unchanged.
+- Both [individual](booking-events/individual.json) and [batched](booking-events/batched.json) trials passed on a fresh PostgreSQL, Kafka, Schema Registry and Elasticsearch stack. Each reconciled 1,662 documents. The compatibility probe rejected a changed room type. The risk handoff recovered on attempt three, exhausted after four on a second event, then accepted a targeted redrive without moving the search receipt. Both groups parked invalid input without copying its payload.
+- The live viewer exposed JSON schema version 1 for the v2 subject and two stable groups with two members each. A browser created and released a signed hold. Both IDs matched across the ledger, stream and Event explorer. The 1440 px and 390 px Playwright journeys passed after the preview order change.
+- A cold-login test initially released the four active jobs before all competing requests had reached the budget. Its barrier now requires all four competing jobs to report overload. The application check passed with the stronger assertion. The first full verification overlapped with demo startup and observed HTTP 200 on an idempotent hold replay in FixtureSmokeTest where it requires HTTP 201. The exact timing cause was not isolated.
+- The final strict `verify` with a single Gradle worker ran after the demo startup and browser checks. It passed in 9 minutes 47 seconds with the original 201 assertion and deadlines intact. Gradle XML results across the modules contained 262 JVM tests including 80 integration tests, zero failures and zero skipped. All 40 web tests passed. Both live v2 groups reported zero lag.
+- The launcher tests, shell syntax, web formatting, type checking, 12 Python tests and 15 frozen study hashes passed.
+
 ## Kafka live viewer / 16 December 2026
 
 - Added [a local walkthrough](distributed/README.md#watch-one-booking-in-kafka) and a demo-only Kafbat UI. Startup checks the active cluster name, read-only status and all three partitions of the analytics topic. The observer publishes only on IPv4 loopback. Its read-only access spans the demo cluster.

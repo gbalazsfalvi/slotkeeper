@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "mode": "events-verify",
+  "run": "f7995e12c9",
+  "baseline": 160,
+  "schema": "PASS",
+  "compatibility": "FULL_TRANSITIVE",
+  "breaking_change_rejected": true,
+  "risk_recovered_attempt": 3,
+  "search_during_risk_failure": "PASS",
+  "risk_exhausted_attempts": 4,
+  "json_bytes": [
+    497,
+    499
+  ],
+  "uuid_bytes": 36,
+  "correlation": "PASS",
+  "redrive": "PASS",
+  "sanitized_dead_letters": 2,
+  "comparison": [
+    {
+      "transport": "v1",
+      "count": 250,
+      "handoff_p50_ms": 134.48,
+      "handoff_p95_ms": 161.41,
+      "last_index_and_assess_ms": 1892.32
+    },
+    {
+      "transport": "v2",
+      "count": 250,
+      "handoff_p50_ms": 1295.87,
+      "handoff_p95_ms": 2206.55,
+      "last_index_and_assess_ms": 2666.38
+    },
+    {
+      "transport": "v2",
+      "count": 250,
+      "handoff_p50_ms": 844.18,
+      "handoff_p95_ms": 1230.52,
+      "last_index_and_assess_ms": 1953.02
+    },
+    {
+      "transport": "v1",
+      "count": 250,
+      "handoff_p50_ms": 122.09,
+      "handoff_p95_ms": 151.18,
+      "last_index_and_assess_ms": 2286.77
+    },
+    {
+      "transport": "v1",
+      "count": 250,
+      "handoff_p50_ms": 83.9,
+      "handoff_p95_ms": 112.09,
+      "last_index_and_assess_ms": 1266.56
+    },
+    {
+      "transport": "v2",
+      "count": 250,
+      "handoff_p50_ms": 1084.71,
+      "handoff_p95_ms": 1607.55,
+      "last_index_and_assess_ms": 2693.31
+    }
+  ],
+  "matched_documents": 1662
+}

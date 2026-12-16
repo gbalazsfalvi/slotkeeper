@@ -14,9 +14,12 @@ Sign in as **morgan** at [the local gateway](http://127.0.0.1:4208) and open **A
 Compare four ranked lists, inspect disagreements and trace a member's score to the underlying events.
 
 To follow a booking, open **Activity > Watch Kafka live** before placing a hold.
-Keep [the live topic](http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING)
+Keep [the live topic](http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-events.v2/messages?limit=100&mode=TAILING)
 open in a second tab. The [walkthrough](docs/distributed/README.md#watch-one-booking-in-kafka)
-shows how to match each message to its Elasticsearch event.
+shows how to match a JSON `eventId` to its Elasticsearch result. Follow a reservation
+by `correlationId`, compare the search and risk groups, and inspect the
+[Schema Registry, retries and dead letters](docs/booking-events/README.md).
+Run `./slotkeeper.ps1 events-verify` or `./slotkeeper.sh events-verify` on a separate fixture to exercise recovery.
 
 ![Read-only comparison with contributions](docs/distributed/comparison.png)
 
