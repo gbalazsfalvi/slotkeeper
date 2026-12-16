@@ -23,7 +23,8 @@ class ApiProblemsTest {
         new org.springframework.transaction.TransactionSystemException(
             "private-sentinel-transaction", new SQLException("private-sentinel-connection"));
     var response =
-        new ApiProblems(JsonMapper.builder().build()).handle(failure, new MockHttpServletRequest());
+        new ApiProblems(JsonMapper.builder().build(), event -> {})
+            .handle(failure, new MockHttpServletRequest());
     assertEquals(503, response.getStatusCode().value());
     assertEquals("SERVICE_UNAVAILABLE", response.getBody().get("code"));
     assertFalse(response.getBody().toString().contains("private-sentinel"));
@@ -77,7 +78,7 @@ class ApiProblemsTest {
   @Test
   void unexpectedFailureDoesNotExposeInternalDetails() {
     var response =
-        new ApiProblems(JsonMapper.builder().build())
+        new ApiProblems(JsonMapper.builder().build(), event -> {})
             .handle(
                 new IllegalStateException("private-sentinel-value"), new MockHttpServletRequest());
     assertEquals(500, response.getStatusCode().value());

@@ -13,14 +13,37 @@ import org.apache.kafka.common.errors.TopicExistsException;
 import org.apache.kafka.common.serialization.*;
 
 /** Local KRaft defaults. The broker is on a private Compose network with no published ports. */
-final class AlertKafkaClients {
+public final class AlertKafkaClients {
+  private final String topicName;
+  private final String group;
+
+  /**
+   * Configure an internal, independent pointer stream.
+   *
+   * @param bootstrap broker address
+   * @param topicName versioned topic
+   * @param group consumer identity
+   */
+  public AlertKafkaClients(String bootstrap, String topicName, String group) {
+    this.bootstrap = bootstrap;
+    this.topicName = topicName;
+    this.group = group;
+  }
+
   private final String bootstrap;
 
   AlertKafkaClients(String bootstrap) {
-    this.bootstrap = bootstrap;
+    this(bootstrap, TOPIC, "slotkeeper.alert-inbox.v1");
   }
 
-  void ensureTopic() throws InterruptedException, ExecutionException, TimeoutException {
+  /**
+   * Provision a bounded topic, tolerating concurrent creation.
+   *
+   * @throws InterruptedException on shutdown
+   * @throws ExecutionException on broker failure
+   * @throws TimeoutException on unavailable broker
+   */
+  public void ensureTopic() throws InterruptedException, ExecutionException, TimeoutException {
     Admin admin =
         Admin.create(
             Map.of(
@@ -32,7 +55,7 @@ final class AlertKafkaClients {
                 6000));
     try {
       var topic =
-          new NewTopic(TOPIC, 3, (short) 1)
+          new NewTopic(topicName, 3, (short) 1)
               .configs(Map.of("retention.ms", "86400000", "segment.ms", "3600000"));
       admin.createTopics(List.of(topic)).all().get(7, TimeUnit.SECONDS);
     } catch (ExecutionException failed) {
@@ -43,7 +66,12 @@ final class AlertKafkaClients {
     }
   }
 
-  KafkaProducer<byte[], byte[]> producer() {
+  /**
+   * Open a private broker client.
+   *
+   * @return owned producer
+   */
+  public KafkaProducer<byte[], byte[]> producer() {
     return new KafkaProducer<>(
         Map.of(
             "bootstrap.servers",
@@ -64,13 +92,18 @@ final class AlertKafkaClients {
         new ByteArraySerializer());
   }
 
-  KafkaConsumer<byte[], byte[]> consumer() {
+  /**
+   * Open a private broker client.
+   *
+   * @return owned consumer
+   */
+  public KafkaConsumer<byte[], byte[]> consumer() {
     return new KafkaConsumer<>(
         Map.of(
             "bootstrap.servers",
             bootstrap,
             "group.id",
-            "slotkeeper.alert-inbox.v1",
+            group,
             "enable.auto.commit",
             false,
             "auto.offset.reset",

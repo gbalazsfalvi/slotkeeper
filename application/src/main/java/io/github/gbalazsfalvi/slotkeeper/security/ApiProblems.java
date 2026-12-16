@@ -23,13 +23,29 @@ import tools.jackson.databind.json.JsonMapper;
 public final class ApiProblems {
   private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ApiProblems.class);
   private final JsonMapper json;
+  private final org.springframework.context.ApplicationEventPublisher events;
+
+  /**
+   * A rejected hold request from an authenticated member.
+   *
+   * @param workspace requested scope, rechecked before storage
+   * @param actor signed-in user
+   * @param code bounded category
+   */
+  public record Rejection(UUID workspace, UUID actor, ProblemCode code) {}
+
+  private static final java.util.regex.Pattern HOLD_PATH =
+      java.util.regex.Pattern.compile("^/api/workspaces/([0-9a-fA-F-]{36})/holds$");
 
   /**
    * Creates the safe problem writer.
    *
+   * @param events optional analytics listeners
    * @param json strict application serializer
    */
-  public ApiProblems(JsonMapper json) {
+  public ApiProblems(
+      JsonMapper json, org.springframework.context.ApplicationEventPublisher events) {
+    this.events = events;
     this.json = json;
   }
 
@@ -150,7 +166,24 @@ public final class ApiProblems {
     };
   }
 
-  private static Map<String, Object> body(HttpServletRequest request, ProblemCode code) {
+  private Map<String, Object> body(HttpServletRequest request, ProblemCode code) {
+    if ("POST".equals(request.getMethod())
+        && switch (code) {
+          case SLOT_UNAVAILABLE, QUOTA_EXCEEDED, ADMISSION_LIMITED, RATE_LIMITED -> true;
+          default -> false;
+        }) {
+      var path = HOLD_PATH.matcher(request.getRequestURI());
+      var auth =
+          org.springframework.security.core.context.SecurityContextHolder.getContext()
+              .getAuthentication();
+      if (path.matches() && auth != null && auth.getPrincipal() instanceof SessionPrincipal actor) {
+        try {
+          events.publishEvent(new Rejection(UUID.fromString(path.group(1)), actor.id(), code));
+        } catch (RuntimeException ignored) {
+          // Optional telemetry cannot change the original problem or retry semantics.
+        }
+      }
+    }
     String title = code.name().replace('_', ' ').toLowerCase(Locale.ROOT);
     title = Character.toUpperCase(title.charAt(0)) + title.substring(1);
     String detail =
