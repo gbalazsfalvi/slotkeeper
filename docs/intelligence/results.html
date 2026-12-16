@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slotkeeper · Booking intelligence results</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#192f4b;background:#f6f7f5;margin:auto;padding:5vw;max-width:1180px}
+header,nav,.key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd7de;padding-bottom:18px}header b{font-size:24px;letter-spacing:-1.6px}
+small,.small{color:#53657c;font-size:13px}h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.05em;line-height:1.04;margin-bottom:16px}
+h2{font-size:22px;letter-spacing:-.035em;margin-top:30px}p{max-width:70ch;color:#485973}nav{margin:28px 0}
+button{color:#254974;border:1px solid #b9c9de;background:white;padding:10px 14px;border-radius:8px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#203b60;color:white;border-color:#203b60}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article,.sheet{border:1px solid #dfe4ed;border-radius:14px;background:white;padding:20px}
+article{border-top:5px solid var(--tone)}article strong{display:block;font-size:40px;line-height:1.2;letter-spacing:-.05em;margin-top:18px}
+article p{margin:6px 0 0;font-size:14px}.sheet{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;font-size:14px;padding:12px 8px;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr{border-bottom:1px solid #e4e9ef}td{background:linear-gradient(to right,var(--shade) var(--value),transparent var(--value)) no-repeat bottom / 100% 4px}
+aside{background:#e2ebfb;padding:18px 22px;margin-top:20px;border-radius:12px}footer{margin-top:32px}
+@media(max-width:720px){section{grid-template-columns:1fr}article strong{font-size:32px}.sheet{padding:10px}}
+</style>
+<header><b>slotkeeper<span style="color:#345fbe">.</span></b><small>ENGINEERING STUDY &nbsp; / &nbsp; DEC 2026</small></header>
+<h1>What deserves a review?</h1>
+<p>Three ways to flag unusual booking behaviour. Each run uses 100,000 synthetic episodes across ten seed groups. Changing the timing regenerates observations and refits the forest.</p>
+<nav><div id="modes"></div><small>Calibration FPR ceiling · 1%</small></nav>
+<main aria-live="polite"></main>
+<footer class="small">Final-hour scores. Intervals use 5,000 seed-level bootstrap resamples. A higher flag rate on a normal scenario means more false alarms. Synthetic intent is not evidence about real people.</footer>
+<script>
+const data={"Irregular gaps": {"rules": {"tp": 2390, "fp": 239, "positive": 9893, "negative": 90107, "cases": {"routine": [0, 22379], "competition": [103, 22645], "changed_plans": [100, 22370], "interrupted": [36, 22713], "recurring": [1963, 3253], "churn": [346, 3270], "held_out_slow": [81, 3370]}, "stats": {"precision": [0.9093598651590838, 0.8994380343570486, 0.9187627756811103], "recall": [0.24169018501110476, 0.23251470114745126, 0.2507880845352851], "fpr": [0.002652248910534712, 0.0023401161172261183, 0.0029776503739194792], "ap": [0.5493144815598215, 0.5389310636544594, 0.5610403843264573], "first_hit_minutes": [50.0, 50.0, 50.0]}}, "fuzzy": {"tp": 863, "fp": 370, "positive": 9893, "negative": 90107, "cases": {"routine": [0, 22379], "competition": [1, 22645], "changed_plans": [0, 22370], "interrupted": [369, 22713], "recurring": [558, 3253], "churn": [2, 3270], "held_out_slow": [303, 3370]}, "stats": {"precision": [0.7014671042790365, 0.679321081198314, 0.7224592902556335], "recall": [0.08721807303730712, 0.08417696663040124, 0.09088156914307467], "fpr": [0.004106375803253635, 0.0036558632233274022, 0.004574219307463403], "ap": [0.43995088301846524, 0.43158191876681046, 0.44813121625564567], "first_hit_minutes": [40.0, 40.0, 40.0]}}, "forest": {"tp": 5086, "fp": 1016, "positive": 9893, "negative": 90107, "cases": {"routine": [1, 22379], "competition": [274, 22645], "changed_plans": [499, 22370], "interrupted": [242, 22713], "recurring": [2635, 3253], "churn": [1668, 3270], "held_out_slow": [783, 3370]}, "stats": {"precision": [0.8335524246893996, 0.825101301601125, 0.8441123640548259], "recall": [0.514215131754337, 0.5014480350403853, 0.5259288577973688], "fpr": [0.011275398679896066, 0.010526128877152008, 0.011911465659390746], "ap": [0.7032097767556744, 0.6952238235159997, 0.7107482843185075], "first_hit_minutes": [40.0, 40.0, 40.0]}}}, "Periodic gaps": {"rules": {"tp": 2428, "fp": 251, "positive": 9893, "negative": 90107, "cases": {"routine": [0, 22379], "competition": [107, 22645], "changed_plans": [116, 22370], "interrupted": [28, 22713], "recurring": [1959, 3253], "churn": [389, 3270], "held_out_slow": [80, 3370]}, "stats": {"precision": [0.9063734261013673, 0.8981535946930992, 0.914999051538924], "recall": [0.24544591542104116, 0.2371072074397925, 0.2538052251192541], "fpr": [0.0027861510125479264, 0.0025136743337507207, 0.00307788356211572], "ap": [0.5573221512494765, 0.5478806644857519, 0.5676593384561999], "first_hit_minutes": [50.0, 50.0, 50.0]}}, "fuzzy": {"tp": 856, "fp": 369, "positive": 9893, "negative": 90107, "cases": {"routine": [0, 22379], "competition": [0, 22645], "changed_plans": [0, 22370], "interrupted": [369, 22713], "recurring": [539, 3253], "churn": [1, 3270], "held_out_slow": [316, 3370]}, "stats": {"precision": [0.6997265225205415, 0.6772008661023834, 0.7272216009803846], "recall": [0.08654956640487685, 0.08376812711783804, 0.08957685212857482], "fpr": [0.004095194045954846, 0.00365301558444326, 0.004469907293709737], "ap": [0.44105487368496804, 0.43453501611527406, 0.4477064459523706], "first_hit_minutes": [40.0, 40.0, 40.0]}}, "forest": {"tp": 5339, "fp": 994, "positive": 9893, "negative": 90107, "cases": {"routine": [0, 22379], "competition": [282, 22645], "changed_plans": [522, 22370], "interrupted": [190, 22713], "recurring": [2755, 3253], "churn": [1713, 3270], "held_out_slow": [871, 3370]}, "stats": {"precision": [0.8434073208823822, 0.8305924173246807, 0.8544062314209702], "recall": [0.5395374374117521, 0.5326694400004174, 0.5462862585741902], "fpr": [0.011032327548419468, 0.010082604052932887, 0.0121529559879913], "ap": [0.7238092433063696, 0.7173038181677799, 0.7299385390540566], "first_hit_minutes": [38.0, 35.0, 40.0]}}}};
+const models=['rules','fuzzy','forest'],labels=['Crisp rules','Fuzzy inference','Isolation Forest'],colors=['#335fb2','#a76132','#23736d'];
+const pct=x=>(100*x).toFixed(2)+'%', number=x=>x.toLocaleString('en-US');
+const modes=document.getElementById('modes');
+function view(title){
+ const run=data[title];
+ Array.from(modes.children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===title)));
+ const cards=models.map((m,i)=>{
+  const d=run[m];return '<article style="--tone:'+colors[i]+'"><b>'+labels[i]+'</b><strong>'+number(d.tp+d.fp)+'</strong><small>reviews per 100,000</small><p>'+number(d.tp)+' labelled positives<br>'+number(d.fp)+' false alerts</p></article>'
+ }).join('');
+ const rows=[['precision','Precision'],['recall','Recall'],['fpr','False positive rate'],['ap','Average precision']].map(([key,label])=>'<tr><th>'+label+'</th>'+models.map(m=>{
+  const [avg,low,high]=run[m].stats[key];return '<td>'+pct(avg)+'<br><small>'+pct(low)+' – '+pct(high)+'</small></td>'
+ }).join('')+'</tr>').join('');
+ const scenarios=Object.keys(run.rules.cases).map((name,i)=>'<tr><th>'+name.replaceAll('_',' ')+'<br><small>'+(['routine','competition','changed_plans','interrupted'].includes(name)?'Normal':'Positive')+' · '+number(run.rules.cases[name][1])+'</small></th>'+models.map((m,j)=>{
+  const [flags,n]=run[m].cases[name];return '<td style="--shade:'+colors[j]+';--value:'+pct(flags/n)+'">'+pct(flags/n)+'<br><small>'+number(flags)+' of '+number(n)+'</small></td>'
+ }).join('')+'</tr>').join('');
+ const table=body=>'<div class="sheet"><table><thead><tr><th>Measure</th>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+ document.querySelector('main').innerHTML='<section>'+cards+'</section><aside><b>Forest vs. rules</b> · '+number(run.forest.tp-run.rules.tp)+' more true alerts and '+number(run.forest.fp-run.rules.fp)+' more false alerts in aggregate. Forest test FPR was '+pct(run.forest.stats.fpr[0])+' against a 1% calibration ceiling.</aside><h2>Mean performance · 95% intervals</h2>'+table(rows)+'<h2>Share flagged by scenario</h2>'+table(scenarios);
+}
+Object.keys(data).forEach(title=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>view(title);modes.append(b)});
+view(Object.keys(data)[0]);
+</script></html>

@@ -6,6 +6,22 @@ Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redempti
 
 ![Actual signed-path Slotkeeper booking interface](docs/images/slotkeeper-pqc-desktop.png)
 
+## Investigate unusual booking behaviour
+
+Start the optional [Booking Intelligence demo](docs/intelligence/README.md) with
+`./slotkeeper.ps1 intelligence-demo` or `./slotkeeper.sh intelligence-demo`.
+Open [the local app](http://127.0.0.1:4196), sign in as **morgan** and select **Activity > Investigations**.
+Compare rule contributions, fuzzy activations and Isolation Forest output on the same history.
+Only deterministic alerts open cases. No automated sanctions are applied.
+
+![Workspace investigation with three model assessments](docs/intelligence/review-1440.png)
+
+The [study](docs/intelligence/STUDY.md) compares two synthetic timing regimes, each with 100,000
+test episodes. Under irregular timing the forest identified 5,086 positives but produced 1,016
+false alerts. The rules identified 2,390 positives with 239 false alerts. See the
+[interactive offline report](docs/intelligence/results.html) (download and open locally),
+[operational evidence](docs/intelligence/REHEARSAL.md) and [mobile view](docs/intelligence/overview-390.png).
+
 ## Watch a booked time
 
 Select **Notify me** on an occupied time. When the current booking is cancelled or the hold expires, **Slot alerts** shows whether that time is still free. **Check time** opens the live calendar. Booking remains an explicit decision.

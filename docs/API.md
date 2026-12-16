@@ -2,6 +2,10 @@
 
 All paths are same-origin. JSON uses UTF-8. Times are ISO8601 UTC instants; workspace dates use its named zone. This contract is the implementation target until DELIVERY.md records observed verification.
 
+## Optional intelligence profile
+
+See the [workspace admin endpoints and concurrency contract](intelligence/README.md#http-contract). The existing activity endpoint continues to use committed PostgreSQL transitions.
+
 ## Session and CSRF
 
 GET /api/session returns200 with {"authenticated":false,"serverNow":"instant"} or {"authenticated":true,"user":{"id":"uuid","displayName":"Alex"},"serverNow":"instant"}. It never returns a password/hash/token. GET /api/workspaces requires authentication and returns {"items":[{"id":"uuid","name":"Harbor Works","timeZone":"Europe/Budapest","role":"MEMBER"}]}.

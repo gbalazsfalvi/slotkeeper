@@ -1,5 +1,9 @@
 # Threat model
 
+## Optional analytics boundary
+
+Kafka pointers require a matching stored workspace and member. The application resolves current membership before reading the projection or writing a review. Observations cannot grant authority or change a booking. Counts can be incomplete during restarts. Member references are pseudonymous and may be linkable with auxiliary data. The local operator on port 5619 has cluster-wide visibility, so this demonstration must use only fictional accounts on a trusted machine. See [retention, failure modes and deployment assumptions](intelligence/README.md).
+
 The original Slotkeeper v1 demonstrates room-booking controls on an owned local environment with synthetic people and workspaces. This model identifies the boundaries those controls address and the evidence needed to assess them. **The local v0.1.0 gate passed at the revision recorded in [DELIVERY.md](DELIVERY.md).** A design statement or passing unit test is not proof that an end-to-end control passed; consult [DELIVERY.md](DELIVERY.md) and the actual rehearsal report.
 
 ## Assets, actors and assumptions

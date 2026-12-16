@@ -1,5 +1,16 @@
 # Local delivery record
 
+## Booking Intelligence / 16 December 2026
+
+[Launch and architecture](intelligence/README.md) | [Study](intelligence/STUDY.md) | [Operational evidence](intelligence/REHEARSAL.md) | [Offline comparison](intelligence/results.html)
+
+- Added the optional analytics stream, scoped event search, three side-by-side assessments and an audited human review process. The demo remains isolated from normal reservations.
+- The initial red tests failed on absent model and decision types. The first Java documentation run rejected missing descriptions. A subsequent verification attempt detected formatting drift while two Java classes were being changed. Both were formatted and the original checks were rerun with no gate changes.
+- Gradle verify completed successfully with strict dependency verification, 78 tasks (22 executed, 56 up to date), including 74 application and six measurement integration tests. A follow-up analytics check covered three additional tests. Current XML totals are 255 Java tests, no failures, errors or skips, including existing up-to-date tests.
+- Forty web tests, two Chromium intelligence journeys at 1440 and 390 CSS pixels, two Python protocol tests, sixteen mocked launcher regression cases and the web formatting check passed. The two interactive report modes and narrow layout were checked in Chromium.
+- The shared verification driver passed a fresh isolated rehearsal with three dependency outages, replay, a version race, tenant checks and reconstruction of 167 documents. PowerShell demo, paired measurement and benchmark launchers ran on Windows. The native Linux launcher was not exercised end to end.
+- Both ten-cohort experiments and the exact predictive reproduction are retained. The model exceeded its 1% calibration ceiling on the held-out population. The existing long PQC performance campaign was not repeated. The results are synthetic and local only. No release, external push or portfolio deployment was performed.
+
 ## Slot alerts · 15 December 2026
 
 The [implementation and reviewer walkthrough](SLOT_ALERTS.md) describe the
