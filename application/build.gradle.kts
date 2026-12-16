@@ -4,6 +4,7 @@ description = "Hardened reservation API, PostgreSQL adapters, sessions and packa
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":analytics"))
     implementation(project(":admission-protocol"))
     implementation(platform(libs.spring.boot.bom))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
