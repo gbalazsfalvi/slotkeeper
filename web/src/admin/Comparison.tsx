@@ -4,7 +4,7 @@ import type { RankedMember } from "../api/intelligence";
 import { useSession } from "../session/SessionProvider";
 import { useResource } from "../shared/hooks";
 import { ErrorNotice, Loading, EmptyState } from "../shared/Feedback";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import "./comparison.css";
 
 const models = ["Rules", "Fuzzy", "Isolation Forest", "Hybrid"];
@@ -131,9 +131,18 @@ export function Comparison({ workspace, timeline }: Props) {
                             key={name}
                             aria-sort={sort === i ? "ascending" : "none"}
                           >
-                            <button onClick={() => sortBy(i)}>
-                              {name}
-                              {sort === i && <ArrowDown size={14} />}
+                            <button aria-label={name} onClick={() => sortBy(i)}>
+                              {i === 2 ? (
+                                <>
+                                  <span className="rank-wide">
+                                    Isolation Forest
+                                  </span>
+                                  <span className="rank-narrow">Forest</span>
+                                </>
+                              ) : (
+                                name
+                              )}
+                              {sort === i && <ArrowUp size={14} />}
                             </button>
                           </th>
                         ))}

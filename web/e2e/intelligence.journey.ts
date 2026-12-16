@@ -52,6 +52,11 @@ for (const width of [1440, 390]) {
         page.getByText("Hour leading to this assessment"),
       ).toBeVisible();
       await expect(page.locator(".intel-event").first()).toBeVisible();
+      expect(
+        await page
+          .locator(".compare-scroll")
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
       await page.locator(".compare").screenshot({
         path: "../.local/illustrations/ranks-" + width + ".png",
         animations: "disabled",
