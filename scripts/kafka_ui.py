@@ -23,10 +23,32 @@ def available(clusters, topic):
     )
 
 
+def contract_ready(schemas, groups):
+    """Distinguish a provisioned topic from a stream with a schema and live readers."""
+    registered = any(
+        item.get("subject") == TOPIC + "-value"
+        and item.get("schemaType") == "JSON"
+        and item.get("id", 0) > 0
+        for item in schemas.get("schemas", [])
+    )
+    active = {
+        group.get("groupId")
+        for group in groups
+        if group.get("state") == "STABLE" and group.get("members", 0) > 0
+    }
+    return registered and {"slotkeeper.search.v2", "slotkeeper.risk.v2"} <= active
+
+
 def ready(opener):
     """Read broker metadata through the UI without joining a consumer group."""
     with opener.open(API, timeout=5) as response:
         clusters = json.load(response)
     with opener.open(f"{API}/slotkeeper/topics/{TOPIC}", timeout=5) as response:
         topic = json.load(response)
-    return available(clusters, topic)
+    if not available(clusters, topic):
+        return False
+    with opener.open(f"{API}/slotkeeper/schemas", timeout=5) as response:
+        schemas = json.load(response)
+    with opener.open(f"{API}/slotkeeper/topics/{TOPIC}/consumer-groups", timeout=5) as response:
+        groups = json.load(response)
+    return contract_ready(schemas, groups)

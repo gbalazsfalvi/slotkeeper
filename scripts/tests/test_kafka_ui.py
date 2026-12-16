@@ -13,6 +13,27 @@ class KafkaUiTest(unittest.TestCase):
         self.cluster = {"name": "slotkeeper", "status": "ONLINE", "readOnly": True}
         self.topic = {"name": "slotkeeper.booking-events.v2", "partitionCount": 3}
 
+    def test_requires_both_stable_readers_and_the_registered_json_subject(self):
+        schemas = {
+            "schemas": [{"subject": kafka_ui.TOPIC + "-value", "schemaType": "JSON", "id": 1}]
+        }
+        groups = [
+            {"groupId": "slotkeeper." + name + ".v2", "state": "STABLE", "members": 2}
+            for name in ("search", "risk")
+        ]
+        self.assertTrue(kafka_ui.contract_ready(schemas, groups))
+        self.assertFalse(kafka_ui.contract_ready({"schemas": []}, groups))
+        self.assertFalse(
+            kafka_ui.contract_ready(
+                {"schemas": [dict(schemas["schemas"][0], schemaType="AVRO")]}, groups
+            )
+        )
+        self.assertFalse(kafka_ui.contract_ready(schemas, groups[:1]))
+        self.assertFalse(kafka_ui.contract_ready(schemas, [groups[0], dict(groups[1], members=0)]))
+        self.assertFalse(
+            kafka_ui.contract_ready(schemas, [groups[0], dict(groups[1], state="EMPTY")])
+        )
+
     def test_requires_an_owned_read_only_cluster(self):
         for clusters in (
             [],

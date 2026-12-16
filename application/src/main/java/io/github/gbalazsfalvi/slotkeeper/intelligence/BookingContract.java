@@ -98,10 +98,17 @@ final class BookingContract {
           || !Instant.parse(node.path("startAt").asString())
               .plusSeconds(1800)
               .equals(Instant.parse(node.path("endAt").asString()))) throw new Invalid();
+      // JSONB does not preserve key order. Lead with the transition in narrow Kafka previews.
+      var ordered = JSON.createObjectNode();
+      for (String key :
+          List.of(
+              "eventType", "room", "memberReference", "startAt", "endAt", "status", "workspace"))
+        ordered.set(key, node.get(key));
+      fields.keySet().forEach(key -> ordered.set(key, node.get(key)));
       return new Event(
           UUID.fromString(node.path("eventId").asString()),
           node.path("workspaceId").asString() + ":" + node.path("memberReference").asString(),
-          JSON.writeValueAsString(node));
+          JSON.writeValueAsString(ordered));
     } catch (RuntimeException malformed) {
       throw new Invalid();
     }

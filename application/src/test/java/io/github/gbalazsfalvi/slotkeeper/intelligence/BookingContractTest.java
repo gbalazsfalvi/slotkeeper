@@ -21,6 +21,13 @@ class BookingContractTest {
   """;
 
   @Test
+  void putsTheTransitionAndRoomFirstInTheLivePreviewRegardlessOfJsonbOrder() {
+    var event = contract.decode(EVENT.getBytes(UTF_8));
+    assertTrue(event.json().startsWith("{\"eventType\":\"HOLD_CREATED\",\"room\":\"Maple\","));
+    assertEquals(BookingContract.JSON.readTree(EVENT), BookingContract.JSON.readTree(event.json()));
+  }
+
+  @Test
   void acceptsAllBookingTransitionsAndValidatesTheKey() {
     for (var pair :
         java.util.Map.of(
