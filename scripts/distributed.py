@@ -39,7 +39,7 @@ lab.COMPOSE += [
     "--profile",
     "rehearsal",
 ]
-if MODE == "signed":
+if MODE == "signed" or DEMO:
     lab.COMPOSE += ["-f", "compose.signed.yaml"]
 PORT = (
     4206
@@ -228,16 +228,30 @@ def main():
         return
     if DEMO:
         start()
-        with lab.opener().open(f"http://127.0.0.1:{PORT + 2}/api/instance", timeout=10) as response:
-            marker = json.load(response)
-            require(
-                marker.get("instanceId")
-                in [
-                    lab.CONFIG["SLOTKEEPER_APP_INSTANCE_ID"],
-                    lab.CONFIG["SLOTKEEPER_APP2_INSTANCE_ID"],
-                ],
-                "Unexpected gateway",
-            )
+        # A rebuilt receiver can get a different address even if the gateway
+        # configuration was unchanged. Resolve both upstreams again at startup.
+        compose("up", "--detach", "--no-deps", "--force-recreate", "gateway")
+        expected = {
+            lab.CONFIG["SLOTKEEPER_APP_INSTANCE_ID"],
+            lab.CONFIG["SLOTKEEPER_APP2_INSTANCE_ID"],
+        }
+        seen = set()
+
+        def gateway():
+            with lab.opener().open(
+                f"http://127.0.0.1:{PORT + 2}/api/instance", timeout=10
+            ) as response:
+                marker = json.load(response)
+                require(
+                    marker.get("instanceId") in expected
+                    and marker.get("mode") == "LOCAL"
+                    and marker.get("project") == "Slotkeeper",
+                    "Unexpected gateway",
+                )
+                seen.add(marker["instanceId"])
+                return seen == expected
+
+        wait_for(gateway, "both gateway receivers", 60)
         print("Slotkeeper gateway", f"http://127.0.0.1:{PORT + 2}")
         print("Grafana http://127.0.0.1:3017/d/slotkeeper-delivery")
         print("Prometheus http://127.0.0.1:9097")
