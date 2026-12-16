@@ -1,0 +1,60 @@
+# Only the isolated intelligence launcher supplies this overlay.
+services:
+  app:
+    environment:
+      SLOTKEEPER_ANALYTICS_ENABLED: "${INTELLIGENCE_ON:-true}"
+      SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL: "SET statement_timeout='10s'; SET slotkeeper.analytics='${INTELLIGENCE_CAPTURE:-on}'"
+    networks: [private, releases, analysis]
+  elasticsearch:
+    profiles: [analytics]
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.10@sha256:cff047b5ac7bc2c8a470b49c5733e64c1689024455e85630288ef5d9a810f6ca
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    healthcheck:
+      test: ["CMD-SHELL","curl -fsS localhost:9200/_cluster/health || exit 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+    mem_limit: 1600m
+    volumes: [search:/usr/share/elasticsearch/data]
+    networks: [analysis]
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+  kibana:
+    profiles: [analytics]
+    image: docker.elastic.co/kibana/kibana:8.17.10@sha256:a4a7d98dad6145cff03d1bcff38462876348dbd64eca12ded61b94dbb1b5398e
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      TELEMETRY_ENABLED: "false"
+      XPACK_FLEET_AGENTS_ENABLED: "false"
+      NEWSFEED_ENABLED: "false"
+      NODE_OPTIONS: "--max-old-space-size=896"
+    ports: ["127.0.0.1:${INTELLIGENCE_KIBANA:-5619}:5601"]
+    mem_limit: 1536m
+    networks: [analysis, viewer]
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+    depends_on:
+      elasticsearch: {condition: service_healthy}
+  forest:
+    profiles: [analytics]
+    build: {context: ., dockerfile: intelligence/Dockerfile}
+    image: slotkeeper-forest-local:${SLOTKEEPER_OWNER_ID}
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    networks: [analysis]
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+volumes:
+  search:
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+networks:
+  analysis:
+    internal: true
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+  viewer:
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}

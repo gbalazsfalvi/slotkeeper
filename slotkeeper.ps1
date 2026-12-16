@@ -9,7 +9,7 @@ public publication or volume deletion is performed. Failed verification is never
 #>
 param(
     [Parameter(Position=0)]
-    [ValidateSet('up','verify','rehearse','pqc-rehearse','pqc-measure','pqc-browser','down','status')]
+    [ValidateSet('up','verify','rehearse','pqc-rehearse','pqc-measure','pqc-browser','down','status','intelligence-demo','intelligence-benchmark','intelligence-verify','intelligence-measure','intelligence-down')]
     [string]$Action = 'up',
     [ValidateRange(1024,65530)][int]$Port = 4190,
     [ValidateRange(1024,65535)][int]$DatabasePort = 55419
@@ -307,6 +307,15 @@ try {
     if ($Action -eq 'verify') { Assert-Toolchains; Verify-Product; Write-Host 'Locked local verification passed.'; return }
     $configuration = Read-LocalConfiguration
     Assert-OwnedResources $configuration
+    if ($Action.StartsWith('intelligence-')) {
+        if ($Action -ne 'intelligence-down') {
+            Assert-Toolchains
+            Build-Product
+            Ensure-PqcMaterial $configuration
+        }
+        Invoke-Checked 'python' @('scripts/intelligence.py', $Action)
+        return
+    }
     Invoke-Compose @('config','--quiet')
     switch ($Action) {
         'up' {

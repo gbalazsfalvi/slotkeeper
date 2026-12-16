@@ -15,7 +15,7 @@ while (($#)); do
   esac
 done
 [[ "$REQUESTED_HTTP_PORT" =~ ^[0-9]{4,5}$ && "$REQUESTED_DATABASE_PORT" =~ ^[0-9]{4,5}$ ]] || { echo 'Invalid loopback port.' >&2; exit 2; }
-case "$ACTION" in up|verify|rehearse|pqc-rehearse|pqc-measure|pqc-browser|down|status) ;; *) echo 'Use up, verify, pqc-rehearse, pqc-measure, pqc-browser, down or status.' >&2; exit 2 ;; esac
+case "$ACTION" in up|verify|rehearse|pqc-rehearse|pqc-measure|pqc-browser|down|status|intelligence-demo|intelligence-benchmark|intelligence-verify|intelligence-measure|intelligence-down) ;; *) echo 'Use up, verify, pqc-rehearse, pqc-measure, pqc-browser, down or status.' >&2; exit 2 ;; esac
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) exec pwsh -NoProfile -File "$ROOT/slotkeeper.ps1" "$ACTION" "${PS_PORT_ARGUMENTS[@]}" ;;
 esac
@@ -203,6 +203,13 @@ fi
 if [[ "$ACTION" == verify ]]; then toolchains; verify_product; echo 'Locked local verification passed.'; exit 0; fi
 configuration
 assert_owned
+if [[ "$ACTION" == intelligence-* ]]; then
+  if [[ "$ACTION" != intelligence-down ]]; then
+    toolchains; build_product; ensure_material
+  fi
+  python3 scripts/intelligence.py "$ACTION"
+  exit $?
+fi
 compose config --quiet
 case "$ACTION" in
   up)
