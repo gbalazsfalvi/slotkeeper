@@ -20,6 +20,7 @@ class PasswordWorkBudgetTest {
   void concurrentColdLoginsCannotRunMoreThanFourEncodingOrMatchingJobs() throws Exception {
     AtomicInteger active = new AtomicInteger(), peak = new AtomicInteger();
     CountDownLatch fourJobs = new CountDownLatch(4),
+        rejected = new CountDownLatch(4),
         release = new CountDownLatch(1),
         start = new CountDownLatch(1);
     PasswordEncoder instrumented =
@@ -64,16 +65,21 @@ class PasswordWorkBudgetTest {
             pool.submit(
                 () -> {
                   start.await();
-                  return assertThrows(
-                      AuthenticationException.class,
-                      () ->
-                          provider.authenticate(
-                              UsernamePasswordAuthenticationToken.unauthenticated(
-                                  "missing", "synthetic-incorrect-password")));
+                  var error =
+                      assertThrows(
+                          AuthenticationException.class,
+                          () ->
+                              provider.authenticate(
+                                  UsernamePasswordAuthenticationToken.unauthenticated(
+                                      "missing", "synthetic-incorrect-password")));
+                  if (error instanceof AuthenticationServiceException) rejected.countDown();
+                  return error;
                 }));
       start.countDown();
       try {
         assertTrue(fourJobs.await(5, TimeUnit.SECONDS));
+        // Keep all four permits occupied until the other four callers actually try to enter.
+        assertTrue(rejected.await(5, TimeUnit.SECONDS));
         assertEquals(4, active.get());
         assertEquals(4, peak.get());
       } finally {
@@ -83,7 +89,7 @@ class PasswordWorkBudgetTest {
       for (var attempt : attempts)
         if (attempt.get(5, TimeUnit.SECONDS) instanceof AuthenticationServiceException)
           overloaded++;
-      assertTrue(overloaded > 0);
+      assertEquals(4, overloaded);
       assertEquals(4, peak.get());
       assertEquals(0, active.get());
     }
