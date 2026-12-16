@@ -28,7 +28,7 @@ final class Assessments {
                     db.query(
                         """
  SELECT id,workspace,member,floor(extract(epoch from happened))::bigint FROM analytics_events
- WHERE received IS NOT NULL AND assessed IS NULL ORDER BY happened,id LIMIT 1 FOR UPDATE SKIP LOCKED
+ WHERE (CASE WHEN envelope IS NULL THEN received ELSE risk_received END) IS NOT NULL AND assessed IS NULL ORDER BY happened,id LIMIT 1 FOR UPDATE SKIP LOCKED
  """,
                         (r, n) ->
                             new Point(
@@ -48,7 +48,7 @@ final class Assessments {
                     db.query(
                         """
  SELECT id,floor(extract(epoch from happened))::bigint FROM analytics_events
- WHERE workspace=? AND member=? AND received IS NOT NULL AND assessed IS NULL
+ WHERE workspace=? AND member=? AND (CASE WHEN envelope IS NULL THEN received ELSE risk_received END) IS NOT NULL AND assessed IS NULL
  AND happened>=to_timestamp(?) AND happened<date_trunc('hour',to_timestamp(?),'UTC')+interval '1 hour'
  ORDER BY happened,id LIMIT 256 FOR UPDATE SKIP LOCKED
  """,
@@ -96,7 +96,7 @@ final class Assessments {
     return db.query(
         """
  SELECT floor(extract(epoch from happened))::bigint,kind,reservation,room,slot,amount
- FROM analytics_events WHERE workspace=? AND member=? AND received IS NOT NULL
+ FROM analytics_events WHERE workspace=? AND member=? AND (CASE WHEN envelope IS NULL THEN received ELSE risk_received END) IS NOT NULL
  AND happened>=to_timestamp(?)-interval '24 hours' AND happened<to_timestamp(?)+interval '1 second'
  """,
         (r, n) ->

@@ -72,6 +72,16 @@
           "expr": "slotkeeper_partition_lag",
           "refId": "A",
           "legendFormat": "partition_lag  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_search_lag",
+          "refId": "B",
+          "legendFormat": "search lag  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_risk_lag",
+          "refId": "C",
+          "legendFormat": "risk lag  {{instance}}"
         }
       ]
     },
@@ -143,6 +153,16 @@
           "expr": "slotkeeper_pending_inference",
           "refId": "C",
           "legendFormat": "pending_inference  {{instance}}"
+          },
+          {
+            "expr": "slotkeeper_pending_search_receipts",
+            "refId": "D",
+            "legendFormat": "search receipts pending  {{instance}}"
+          },
+          {
+            "expr": "slotkeeper_pending_risk_receipts",
+            "refId": "E",
+            "legendFormat": "risk receipts pending  {{instance}}"
         }
       ]
     },
@@ -295,6 +315,26 @@
           "expr": "up{job=\"receivers\"}",
           "refId": "C",
           "legendFormat": "up  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_search_retries",
+          "refId": "D",
+          "legendFormat": "search retries  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_risk_retries",
+          "refId": "E",
+          "legendFormat": "risk retries  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_search_dead_letters",
+          "refId": "F",
+          "legendFormat": "search dead_letters  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_booking_risk_dead_letters",
+          "refId": "G",
+          "legendFormat": "risk dead_letters  {{instance}}"
         }
       ]
     }

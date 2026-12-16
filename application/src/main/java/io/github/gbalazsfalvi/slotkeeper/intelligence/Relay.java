@@ -31,7 +31,7 @@ final class Relay {
             db.query(
                 """
  UPDATE analytics_events SET due=now()+interval '30 seconds' WHERE id IN
- (SELECT id FROM analytics_events WHERE received IS NULL AND due<=now() ORDER BY due,id LIMIT 1024 FOR UPDATE SKIP LOCKED)
+ (SELECT id FROM analytics_events WHERE envelope IS NULL AND received IS NULL AND due<=now() ORDER BY due,id LIMIT 1024 FOR UPDATE SKIP LOCKED)
  RETURNING id,workspace,member
  """,
                 (r, n) ->
@@ -72,7 +72,7 @@ final class Relay {
         // Replaying a committed batch after a crash cannot advance receipt time.
         if (!receipts.isEmpty())
           db.batchUpdate(
-              "UPDATE analytics_events SET received=clock_timestamp() WHERE id=? AND workspace::text||':'||member=? AND received IS NULL",
+              "UPDATE analytics_events SET received=clock_timestamp() WHERE envelope IS NULL AND id=? AND workspace::text||':'||member=? AND received IS NULL",
               receipts);
         if (!records.isEmpty()) consumer.commitSync(Duration.ofSeconds(4));
         long count = 0;

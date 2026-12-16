@@ -1,0 +1,36 @@
+# Only the interactive demo and the isolated contract exercise opt in.
+x-contract: &contract
+  SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL: "SET statement_timeout='10s'; SET slotkeeper.analytics='on'; SET slotkeeper.envelope='v2'"
+services:
+  schema-registry:
+    image: confluentinc/cp-schema-registry:8.2.5@sha256:715c18240422d3c43c17b983ae9e9a0f755546d4a780b948e8782c45a1b10750
+    networks: [releases]
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+    depends_on:
+      kafka: {condition: service_started}
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:9092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: "1"
+      SCHEMA_REGISTRY_HEAP_OPTS: -Xms96m -Xmx320m
+      SCHEMA_REGISTRY_OPTS: -XX:ActiveProcessorCount=2
+    mem_limit: 640m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/subjects"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+  app:
+    environment: *contract
+  app2:
+    environment: *contract
+  publisher:
+    environment: {BOOKING_CONTRACT: v2}
+    depends_on:
+      schema-registry: {condition: service_healthy}
+  analytics-worker:
+    environment: {BOOKING_CONTRACT: v2}
+    depends_on:
+      schema-registry: {condition: service_healthy}

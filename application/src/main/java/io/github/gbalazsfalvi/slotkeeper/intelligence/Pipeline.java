@@ -90,6 +90,25 @@ final class Pipeline {
     relay.publish(() -> unavailable.remove("publisher"));
   }
 
+  void connectBookings(Telemetry telemetry, boolean worker) {
+    var contract = new BookingContract();
+    if (worker) {
+      for (var plan : DeliveryPlan.values()) {
+        String task = "bookings-" + plan.name;
+        var subscriber = new BookingSubscriber(db, contract, plan);
+        telemetry.gauge("booking_" + plan.name + "_lag", subscriber.lag::get);
+        telemetry.gauge("booking_" + plan.name + "_retries", subscriber.retries::get);
+        telemetry.gauge("booking_" + plan.name + "_dead_letters", subscriber.letters::get);
+        unavailable.add(task);
+        schedule(task, () -> subscriber.run(() -> unavailable.remove(task)), 1500);
+      }
+    } else {
+      var publisher = new BookingPublisher(db, contract);
+      unavailable.add("bookings");
+      schedule("bookings", () -> publisher.run(() -> unavailable.remove("bookings")), 1500);
+    }
+  }
+
   boolean healthy() {
     return unavailable.stream()
         .allMatch(

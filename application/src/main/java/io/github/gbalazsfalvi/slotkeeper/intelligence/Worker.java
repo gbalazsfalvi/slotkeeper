@@ -59,6 +59,8 @@ public final class Worker {
     }
     var telemetry = new Telemetry(source);
     telemetry.observe(pipeline, role == Role.WORKER);
+    if ("v2".equals(System.getenv("BOOKING_CONTRACT")))
+      pipeline.connectBookings(telemetry, role == Role.WORKER);
     UUID id = UUID.randomUUID();
     Runtime.getRuntime()
         .addShutdownHook(

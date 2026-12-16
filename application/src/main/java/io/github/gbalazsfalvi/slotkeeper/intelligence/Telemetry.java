@@ -87,16 +87,24 @@ final class Telemetry implements AutoCloseable {
             ? """
  SELECT (SELECT count(*) FROM analytics_quarantine)+(SELECT count(*) FROM analytics_events WHERE failed) AS quarantine,
  (SELECT count(*) FROM analytics_events WHERE received IS NOT NULL AND indexed IS NULL) AS pending_index,
+ (SELECT count(*) FROM analytics_events WHERE envelope IS NOT NULL AND received IS NULL) AS pending_search_receipts,
+ (SELECT count(*) FROM analytics_events WHERE envelope IS NOT NULL AND risk_received IS NULL) AS pending_risk_receipts,
  (SELECT count(*) FROM analytics_assessments WHERE forest IS NULL) AS pending_inference,
  (SELECT coalesce(max(extract(epoch from now()-enqueued)),0) FROM analytics_events WHERE indexed IS NULL) AS oldest_index_seconds
  """
             : """
  SELECT count(*) AS outbox,coalesce(max(extract(epoch from now()-enqueued)),0) AS oldest_outbox_seconds
- FROM analytics_events WHERE received IS NULL
+ FROM analytics_events WHERE (envelope IS NULL AND received IS NULL) OR (envelope IS NOT NULL AND published IS NULL)
  """;
     for (String key :
         worker
-            ? List.of("quarantine", "pending_index", "pending_inference", "oldest_index_seconds")
+            ? List.of(
+                "quarantine",
+                "pending_search_receipts",
+                "pending_risk_receipts",
+                "pending_index",
+                "pending_inference",
+                "oldest_index_seconds")
             : List.of("outbox", "oldest_outbox_seconds")) {
       gauge(key, () -> state.getOrDefault(key, Double.NaN).doubleValue());
     }
