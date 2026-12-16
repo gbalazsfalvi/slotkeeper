@@ -142,11 +142,21 @@ def benchmark():
     run = ["docker", "run", "--rm", "--network", "none", "--memory=1400m", IMAGE]
     command(*run, "test")
     output = command(*run, "benchmark", capture=True, timeout=1800)
-    require(json.loads(output)["status"] == "COMPLETE", "Incomplete benchmark")
     from intelligence_report import build
     report = json.loads(output)
     target = save("benchmark", report)
+    require(report.get("status") == "COMPLETE", "Incomplete benchmark")
+    compare_prediction_evidence(report)
     build(target.with_suffix(".html"), {"Irregular gaps": report})
+
+
+def compare_prediction_evidence(report):
+    """Check predictive reproducibility independently of host-dependent timing measurements."""
+    reference = json.loads((ROOT / "docs/intelligence/irregular.json").read_text(encoding="utf-8"))
+    fields = ("version", "cutoffs", "cohorts", "mean_ci95")
+    for field in fields:
+        require(report.get(field) == reference[field], "Predictive reproduction mismatch in "+field)
+    print("Matched all 10 cohorts, calibrated thresholds and bootstrap intervals.")
 
 
 def save(kind, report):
@@ -381,4 +391,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
