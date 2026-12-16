@@ -1,0 +1,24 @@
+# Included only for distributed-demo and distributed-down. The broker stays internal.
+services:
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1@sha256:c0585fdfed6a9b8adedc3b0965113d4a84f292d61e58a2c7dcc603394defb7d1
+    environment:
+      KAFKA_CLUSTERS_0_NAME: slotkeeper
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_READONLY: "true"
+      DYNAMIC_CONFIG_ENABLED: "false"
+      KAFKA_CLUSTERS_0_PROPERTIES_ALLOW_AUTO_CREATE_TOPICS: "false"
+      LOGGING_LEVEL_ROOT: WARN
+      LOGGING_LEVEL_IO_KAFBAT_UI: WARN
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=2
+    networks: [releases, viewer]
+    ports: ["127.0.0.1:8087:8080"]
+    labels: {io.slotkeeper.owner: "${SLOTKEEPER_OWNER_ID}"}
+    depends_on:
+      kafka: {condition: service_started}
+    read_only: true
+    tmpfs: ["/tmp:size=48m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0

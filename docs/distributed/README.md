@@ -17,7 +17,7 @@ Use the repository toolchains and Docker Desktop. In PowerShell, substitute `./s
 
 | Command | Scope |
 | --- | --- |
-| `./slotkeeper.sh distributed-demo` | Starts two receivers, a gateway, publisher, two workers, broker, storage, inference and dashboards |
+| `./slotkeeper.sh distributed-demo` | Starts two receivers, a gateway, publisher, two workers, broker, storage, inference, dashboards and a read-only Kafka UI |
 | `./slotkeeper.sh distributed-down` | Stops the owned distributed demo, retaining its data volumes |
 | `./slotkeeper.sh distributed-verify` | Verifies all four review budgets, access boundaries, exact projection fields and Chromium journeys on a fresh fixture |
 | `./slotkeeper.sh resilience-test` | Exercises outages, replay, late data, worker death, quarantine, partial bulk failure, rebuild and monitoring in an isolated project |
@@ -29,6 +29,17 @@ Results go to `.local/distributed/`. Each measurement uses a new project identit
 Open [the gateway](http://127.0.0.1:4208), sign in with the local demo administrator `morgan`, and select **Activity → Model comparison** in Harbor Works. The login password is the public demo password in the root guide. Choose a day and a review budget. If the last completed hour belongs to yesterday, select yesterday. A rank with a hash mark is within budget. Select the member reference to see the raw scores, percentile contributions and preceding hour. No ranking action writes a review.
 
 The [operator dashboard](http://127.0.0.1:3017/d/slotkeeper-delivery), [Prometheus](http://127.0.0.1:9097) and [Kibana](http://127.0.0.1:5629/app/dashboards#/view/slotkeeper-operations) are local tools. The gateway and receivers bind to loopback. The broker and Elasticsearch have no published ports. The service network assumes a trusted local machine. The demo has no production authentication layer in front of the observability tools.
+
+## Watch one booking in Kafka
+
+1. Open [Slotkeeper](http://127.0.0.1:4208) as the Harbor Works administrator `morgan`. In **Activity**, select **Watch Kafka live**. The second tab opens [the analytics topic in Live mode](http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING). An empty table is normal until a message arrives.
+2. Keep the stream open. In Slotkeeper, choose **Book a room**, select an available time and click **Hold this time**. Return to the live tab to see the new record. Release the hold to see another record. Each transition gets a different event ID.
+3. In **Activity > Event explorer**, click **Refresh insights** if necessary. Match the Kafka **Value** to the **Event ID** under the corresponding room and time. Indexing is asynchronous. A new message can take a moment to appear in search. If you opened the stream after booking, switch **Live** to **Newest** to read recent messages.
+4. The record key combines the workspace ID and a pseudonymous member reference. The value carries only the event UUID. The timestamp, partition and offset describe delivery. A replay can deliver the same event ID at another offset. The [consumer group view](http://localhost:8087/ui/clusters/slotkeeper/consumer-groups) shows partition assignments and offsets for `slotkeeper.intelligence.v1`. The separate `slotkeeper.slot-released.v1` topic serves slot alerts.
+
+In the [live capture](../images/kafka-live.png), partition 2, offset 460 carries the hold, and offset 461 carries its cancellation. Match their values with the [Event explorer capture](../images/kafka-events.png). The newest message appears first. Offsets and IDs vary by run.
+
+The observer uses [Kafbat UI v1.5.1](https://github.com/kafbat/kafka-ui/releases/tag/v1.5.1), pinned by image digest with [read-only mode](https://ui.docs.kafbat.io/configuration/misc-configuration-properties) and dynamic configuration disabled. Only the distributed demo includes the overlay. It binds to IPv4 loopback on port 8087 and connects to `kafka:9092` inside Compose. The link uses `localhost` to keep the gateway's host-only cookies separate. There is no separate login, and the viewer can read all synthetic topics across workspaces. Use only on a trusted local machine. The UI restriction does not replace broker ACLs. `distributed-down` stops the viewer with the demo.
 
 ## Boundaries and recovery
 

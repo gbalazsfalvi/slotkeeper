@@ -1,5 +1,11 @@
 # Local delivery record
 
+## Kafka live viewer / 16 December 2026
+
+- Added [a local walkthrough](distributed/README.md#watch-one-booking-in-kafka) and a demo-only Kafbat UI. Startup checks the active cluster name, read-only status and all three partitions of the analytics topic. The observer publishes only on IPv4 loopback. Its read-only access spans the demo cluster.
+- The initial readiness test failed on the missing adapter and the first browser test failed on the missing link. Both passed after implementation. The PowerShell demo rebuild and launch succeeded. All 40 web tests, TypeScript, Prettier, ten offline Python tests and the two gateway browser journeys passed. The desktop journey opened the Live view and verified that message production was disabled.
+- A separate end-to-end check opened a live subscription, created a fresh signed hold through the booking UI and released it. Both event IDs matched the PostgreSQL booking ledger, Kafka message values and Elasticsearch results in Event explorer. Only synthetic history remains. This change is local.
+
 ## Distributed Booking Intelligence / 16 December 2026
 
 [Reproduction guide and receipts](distributed/README.md) | [Scaling and recovery](distributed/scaling.pdf) | [Ranking study](distributed/ranking.pdf)

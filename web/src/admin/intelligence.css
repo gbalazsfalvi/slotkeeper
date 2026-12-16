@@ -10,6 +10,7 @@
   margin-bottom: 20px;
   gap: 6px;
 }
+.intel-tabs .intel-live,
 .intel-tabs button,
 .intel-queue button {
   display: inline-flex;
@@ -24,6 +25,12 @@
   border: 1px solid transparent;
   color: #4a586d;
 }
+.intel-tabs .intel-live {
+  color: var(--blue);
+  text-decoration: none;
+  border-color: var(--line);
+}
+.intel-tabs .intel-live:hover,
 .intel-tabs button:hover,
 .intel-tabs button[aria-pressed="true"] {
   background: white;
@@ -311,6 +318,23 @@
 }
 .intel-event code {
   font-size: 13px;
+}
+.intel-trace-hint,
+.intel-trace {
+  color: #4a586d;
+  font-size: 13px;
+}
+.intel-trace {
+  display: flex;
+  flex-basis: 100%;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.intel-event .intel-trace code {
+  user-select: all;
+  overflow-wrap: anywhere;
+  font-size: 12px;
 }
 .intel-warning {
   padding: 12px 16px;

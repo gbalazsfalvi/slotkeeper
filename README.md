@@ -13,6 +13,11 @@ Start the [distributed demo](docs/distributed/README.md) with
 Sign in as **morgan** at [the local gateway](http://127.0.0.1:4208) and open **Activity > Model comparison**.
 Compare four ranked lists, inspect disagreements and trace a member's score to the underlying events.
 
+To follow a booking, open **Activity > Watch Kafka live** before placing a hold.
+Keep [the live topic](http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING)
+open in a second tab. The [walkthrough](docs/distributed/README.md#watch-one-booking-in-kafka)
+shows how to match each message to its Elasticsearch event.
+
 ![Read-only comparison with contributions](docs/distributed/comparison.png)
 
 - [Scaling and recovery study (PDF)](docs/distributed/scaling.pdf) and [interactive report](docs/distributed/scaling.html)

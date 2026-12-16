@@ -98,6 +98,39 @@ for (const width of [1440, 390]) {
         page.getByText("Observed", { exact: true }).first(),
       ).toBeVisible();
       await button("Event explorer").click();
+      const kafka = page.getByRole("link", { name: "Watch Kafka live" });
+      if (baseURL && new URL(baseURL).port === "4208") {
+        await expect(kafka).toBeVisible();
+        await expect(kafka).toHaveAttribute("target", "_blank");
+        await expect(kafka).toHaveAttribute(
+          "href",
+          "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING",
+        );
+        if (width === 1440) {
+          const [live] = await Promise.all([
+            page.waitForEvent("popup"),
+            kafka.click(),
+          ]);
+          try {
+            await expect(
+              live.getByText("Live", { exact: true }).first(),
+            ).toBeVisible({ timeout: 30000 });
+            await expect(
+              live.getByRole("button", { name: "Produce Message" }).first(),
+            ).toBeDisabled();
+            await expect(
+              live.getByRole("button", { name: "Stop loading" }),
+            ).toBeVisible();
+          } finally {
+            await live.close();
+          }
+        }
+        await expect(
+          page.locator(".intel-event").first().getByText("Event ID"),
+        ).toBeVisible();
+      } else {
+        await expect(kafka).toHaveCount(0);
+      }
       await page.getByLabel("Event type").selectOption("EXPIRED");
       await button("Apply filters").click();
       await expect(page.locator(".intel-event").first()).toContainText(

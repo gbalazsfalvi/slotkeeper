@@ -9,6 +9,7 @@ import {
   ListFilter,
   Files,
   ListOrdered,
+  ExternalLink,
 } from "lucide-react";
 import { useSession } from "../session/SessionProvider";
 import type { Room, Workspace } from "../api/contracts";
@@ -29,6 +30,11 @@ const title = (text: string) =>
 const reference = (id: string) => "Member " + id.slice(0, 8).toUpperCase();
 const date = (v: string, w: Workspace) =>
   instantDateLabel(v, w.timeZone) + " · " + timeLabel(v, w.timeZone);
+// Only the local distributed gateway runs alongside the read-only observer.
+const distributedDemo = window.location.origin === "http://127.0.0.1:4208";
+const kafkaLive =
+  "http://localhost:8087/ui/clusters/slotkeeper/all-topics/slotkeeper.booking-analytics.v1/messages?limit=100&mode=TAILING";
+
 const views = [
   ["History", History],
   ["Intelligence", ChartNoAxesCombined],
@@ -64,6 +70,16 @@ export function ActivityHub(props: Props) {
               {name}
             </button>
           ))}
+          {distributedDemo && (
+            <a
+              className="intel-live"
+              href={kafkaLive}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch Kafka live <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          )}
           <button
             aria-label="Refresh insights"
             onClick={() => setRevision((n) => n + 1)}
@@ -309,6 +325,12 @@ function Explorer({
   return (
     <section className="surface intel-panel">
       <h2>{member ? "Hour leading to this assessment" : "Event explorer"}</h2>
+      {distributedDemo && !member && (
+        <p className="intel-trace-hint">
+          Open Watch Kafka live before booking. Match the message value to the
+          event ID below after refreshing this view.
+        </p>
+      )}
       {!member && (
         <form
           className="intel-filters"
@@ -406,6 +428,12 @@ function Explorer({
             <span>{rooms.find((r) => r.id === e.room)?.name ?? "—"}</span>
             {!member && <code>{e.member}</code>}
             <time>{date(e.happened, w)}</time>
+            {distributedDemo && !member && (
+              <span className="intel-trace">
+                <span>Event ID</span>
+                <code>{e.id}</code>
+              </span>
+            )}
           </div>
         ))
       )}

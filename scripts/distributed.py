@@ -1,6 +1,7 @@
 """Local-only process, recovery and load experiments on owned disposable fixtures."""
 
 import backlog
+import kafka_ui
 import hmac
 import os
 import subprocess
@@ -43,6 +44,8 @@ lab.COMPOSE += [
 MEASURE_WRITES = MODE in ("signed", "control")
 if MEASURE_WRITES or DEMO:
     lab.COMPOSE += ["-f", "compose.signed.yaml"]
+if DEMO:
+    lab.COMPOSE += ["-f", "compose.kafka-ui.yaml"]
 if MEASURE_WRITES:
     lab.COMPOSE += ["-f", "compose.trials.yaml"]
 PORT = (
@@ -111,7 +114,10 @@ def start(workers=2):
         sql(Path("intelligence/comparison.sql").read_text())
         compose("up", "--detach", "--no-deps", "prometheus", "grafana")
         if DEMO:
-            compose("up", "--detach", "--no-deps", "kibana")
+            compose("up", "--detach", "--no-deps", "kibana", "kafka-ui")
+            wait_for(
+                lambda: kafka_ui.ready(lab.opener()), "read-only Kafka UI and analytics topic", 150
+            )
             wait_for(lab.dashboard, "dashboard import", 240)
     wait_for(lab.ready, "projection and scoring")
     wait_for(settled, "all projections")
@@ -257,6 +263,7 @@ def main():
 
         wait_for(gateway, "both gateway receivers", 60)
         print("Slotkeeper gateway", f"http://127.0.0.1:{PORT + 2}")
+        print("Watch Kafka live", kafka_ui.LIVE)
         print("Grafana http://127.0.0.1:3017/d/slotkeeper-delivery")
         print("Prometheus http://127.0.0.1:9097")
         print("Kibana http://127.0.0.1:5629/app/dashboards#/view/slotkeeper-operations")
