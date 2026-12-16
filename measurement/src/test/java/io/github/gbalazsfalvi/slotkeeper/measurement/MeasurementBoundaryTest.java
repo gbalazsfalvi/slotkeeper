@@ -104,9 +104,13 @@ class MeasurementBoundaryTest {
           var late =
               new BrowserActor(staleHttp, fixture.browserPort(), fixture.database().session(0));
           var stale =
-              late.hold(
+              late.startHold(
                   fixture.intent(0, 0, "stale-generation"), System.nanoTime(), 250, new Random(2));
-          assertEquals(503, stale.status());
+          // Probe the fence once. The workload loop retries even a correct 503 and can
+          // overwrite it with a transport timeout in the last milliseconds of the budget.
+          stale.attempt();
+          assertFalse(late.hasUnacknowledgedExchange(), "Missing response to stale request");
+          assertEquals(503, stale.lastStatus());
           assertEquals(
               0L,
               fixture

@@ -135,6 +135,12 @@ final class BrowserActor {
       else readyAt = now + TimeUnit.MILLISECONDS.toNanos(pause);
     }
 
+    /** The fence probe needs the actual response before a workload retry can replace it. */
+    int lastStatus() {
+      if (attempts == 0) throw new IllegalStateException("No HTTP attempt has been made.");
+      return terminal.status;
+    }
+
     RequestSample sample() {
       if (!finished())
         throw new IllegalStateException("An unfinished intent has no terminal sample.");
