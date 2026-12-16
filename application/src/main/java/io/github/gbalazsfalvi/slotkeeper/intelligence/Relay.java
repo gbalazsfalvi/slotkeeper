@@ -22,7 +22,7 @@ final class Relay {
     clients = new AlertKafkaClients(bootstrap, TOPIC, "slotkeeper.intelligence.v1");
   }
 
-  void publish() throws Exception {
+  void publish(Runnable onReady) throws Exception {
     clients.ensureTopic();
     try (var producer = clients.producer()) {
       while (!Thread.currentThread().isInterrupted()) {
@@ -42,6 +42,7 @@ final class Relay {
         var pending = claims.stream().map(producer::send).toList();
         for (var ack : pending) ack.get(10, TimeUnit.SECONDS);
 
+        onReady.run();
         if (claims.isEmpty()) Thread.sleep(100);
       }
     }

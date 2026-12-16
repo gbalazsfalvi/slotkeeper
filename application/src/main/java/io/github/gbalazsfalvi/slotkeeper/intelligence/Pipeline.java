@@ -51,7 +51,7 @@ final class Pipeline {
     schedule("counters", rejections::flush, 3000);
     if ("api".equals(mode)) return;
     if (!"embedded".equals(mode)) throw new IllegalArgumentException("Invalid analytics mode");
-    schedule("publisher", relay::publish, 2000);
+    schedule("publisher", this::publish, 2000);
     schedule("broker", relay::consume, 2000);
     schedule("search", index::sync, 600);
     schedule("scoring", scores::update, 600);
@@ -82,6 +82,12 @@ final class Pipeline {
         Math.min(interval, 10000),
         interval,
         TimeUnit.MILLISECONDS);
+  }
+
+  void publish() throws Exception {
+    // Successful reconnects enter a long-lived loop. Clear stale retry status
+    // on the first successful lease cycle rather than waiting for its return.
+    relay.publish(() -> unavailable.remove("publisher"));
   }
 
   boolean healthy() {

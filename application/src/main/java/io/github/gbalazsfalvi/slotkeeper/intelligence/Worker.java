@@ -76,7 +76,7 @@ public final class Worker {
       pipeline.schedule("retention", pipeline::prune, 3600000);
       pipeline.schedule("metrics", pipeline::metrics, 15000);
     } else {
-      pipeline.schedule("publisher", pipeline.relay::publish, 1200);
+      pipeline.schedule("publisher", pipeline::publish, 1200);
     }
     pipeline.schedule(
         "heartbeat",
