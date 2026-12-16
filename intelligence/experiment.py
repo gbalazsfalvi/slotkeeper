@@ -28,7 +28,7 @@ SCENARIOS = NORMAL | POSITIVE
 JAR = Path(__file__).with_name("analytics.jar")
 if not JAR.exists():
     JAR = Path(__file__).resolve().parents[1] / "analytics/build/libs/analytics-0.1.0.jar"
-VERSION = "if-v1-seed-721"
+VERSION = "if-v2-seed-721"
 
 
 def episode(rng, scenario):
@@ -37,8 +37,11 @@ def episode(rng, scenario):
     size = rng.randint(lo, hi)
     result, available = [], []
     confirmed = 0
+    # Randomly distribute slack before, between and after holds. A 201s floor
+    # keeps every fourth approval outside the preceding 600-second budget.
+    offsets = sorted(rng.sample(range(3460 - 201*(size-1)), size))
     for i in range(size):
-        t = 10 + i * (3400 // size) + rng.randrange(24)
+        t = 10 + 201*i + offsets[i]
         if available and rng.random() < repeat:
             slot = rng.choice(available)
         else:
@@ -180,12 +183,12 @@ def benchmark(model):
         results = scores(model, windows)
         row = {k: metrics(names, v, cuts[k]) for k, v in results.items()}
         row["seed"] = seed
-        row["live_rules"] = metrics(names, results["rules"], 70)
+        row["exploratory_70"] = metrics(names, results["rules"], 70)
         report["cohorts"].append(row)
         costs.append(windows[:, -1, 11:])
         print("Completed cohort", seed, file=sys.stderr)
     report["mean_ci95"] = {k: intervals([row[k] for row in report["cohorts"]])
-                           for k in (*cuts, "live_rules")}
+                           for k in (*cuts, "exploratory_70")}
     latency = []
     cpu = time.process_time_ns()
     for x in windows[:500, -1, :9]:
