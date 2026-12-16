@@ -11,7 +11,7 @@ public final class Batch {
   /**
    * Evaluate six causal snapshots of each episode.
    *
-   * @param args unused
+   * @param args optional final flag for a single end-of-hour snapshot
    * @throws IOException on an interrupted measurement
    */
   public static void main(String[] args) throws IOException {
@@ -25,7 +25,9 @@ public final class Batch {
         String[] p = token.split(",");
         stream.add(new Event(Long.parseLong(p[0]), p[1], p[2], p[3], p[4], Integer.parseInt(p[5])));
       }
-      for (int end = 600; end <= 3600; end += 600) {
+      for (int end = args.length == 1 && args[0].equals("final") ? 3600 : 600;
+          end <= 3600;
+          end += 600) {
         var features = Behaviour.window(stream, end, 3600);
         long c = bean.getCurrentThreadCpuTime(), start = System.nanoTime();
         int rule = Behaviour.rules(features);

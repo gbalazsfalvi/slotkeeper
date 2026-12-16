@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: receivers
+    static_configs:
+      - targets: ["app:9111", "app2:9111", "publisher:9111"]
+  - job_name: workers
+    dns_sd_configs:
+      - names: [analytics-worker]
+        type: A
+        port: 9111
+        refresh_interval: 5s

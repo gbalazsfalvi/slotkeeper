@@ -73,13 +73,13 @@ def episode(rng, scenario):
     return " ".join(result)
 
 
-def snapshots(streams):
+def snapshots(streams, final=False):
     data = subprocess.run(
         ["java", "-Xmx192m", "-cp", str(JAR),
-         "io.github.gbalazsfalvi.slotkeeper.analytics.Batch"],
+         "io.github.gbalazsfalvi.slotkeeper.analytics.Batch"] + (["final"] if final else []),
         input=("\n".join(streams)+"\n").encode(), stdout=subprocess.PIPE,
         check=True, timeout=180)
-    return np.fromstring(data.stdout.replace(b"\n", b","), sep=",").reshape(len(streams), 6, 14)
+    return np.fromstring(data.stdout.replace(b"\n", b","), sep=",").reshape(len(streams), 1 if final else 6, 14)
 
 
 def population(seed, n, training=False, calibration=False):
@@ -116,13 +116,15 @@ def serve(model, reference):
         def do_POST(self):
             try:
                 size = int(self.headers["Content-Length"])
-                if self.path != "/score" or not 1 <= size <= 2048:
+                batch = self.path == "/batch"
+                if self.path not in ("/score","/batch") or not 1 <= size <= 65536:
                     raise ValueError()
-                x = np.asarray(json.loads(self.rfile.read(size)), dtype=float)
-                if x.shape != (9,) or not np.isfinite(x).all():
+                raw = json.loads(self.rfile.read(size))
+                x = np.asarray(raw if batch else [raw], dtype=float)
+                if x.ndim != 2 or not 1 <= len(x) <= 128 or x.shape[1] != 9 or not np.isfinite(x).all():
                     raise ValueError()
-                result = json.dumps(dict(score=score(model, x[None, :])[0],
-                                         median=reference, version=VERSION)).encode()
+                rows = [dict(score=value, median=reference, version=VERSION) for value in score(model, x)]
+                result = json.dumps(rows if batch else rows[0]).encode()
             except (TypeError, ValueError, OverflowError):
                 self.send_error(400)
                 return

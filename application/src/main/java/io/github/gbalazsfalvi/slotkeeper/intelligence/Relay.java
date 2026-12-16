@@ -22,18 +22,16 @@ final class Relay {
     clients = new AlertKafkaClients(bootstrap, TOPIC, "slotkeeper.intelligence.v1");
   }
 
-  void run() throws Exception {
+  void publish() throws Exception {
     clients.ensureTopic();
-    try (var producer = clients.producer();
-        var consumer = clients.consumer()) {
-      consumer.subscribe(List.of(TOPIC));
+    try (var producer = clients.producer()) {
       while (!Thread.currentThread().isInterrupted()) {
         // Claim with a bounded lease. No SQL lock survives the trip to the broker.
         var claims =
             db.query(
                 """
  UPDATE analytics_events SET due=now()+interval '30 seconds' WHERE id IN
- (SELECT id FROM analytics_events WHERE received IS NULL AND due<=now() ORDER BY due,id LIMIT 32 FOR UPDATE SKIP LOCKED)
+ (SELECT id FROM analytics_events WHERE received IS NULL AND due<=now() ORDER BY due,id LIMIT 1024 FOR UPDATE SKIP LOCKED)
  RETURNING id,workspace,member
  """,
                 (r, n) ->
@@ -43,6 +41,18 @@ final class Relay {
                         r.getString(1).getBytes(US_ASCII)));
         var pending = claims.stream().map(producer::send).toList();
         for (var ack : pending) ack.get(10, TimeUnit.SECONDS);
+
+        if (claims.isEmpty()) Thread.sleep(100);
+      }
+    }
+  }
+
+  void consume() throws Exception {
+    clients.ensureTopic();
+    try (var consumer = clients.consumer(1024)) {
+      consumer.subscribe(List.of(TOPIC));
+      while (!Thread.currentThread().isInterrupted()) {
+        var receipts = new ArrayList<Object[]>();
         var records = consumer.poll(Duration.ofMillis(350));
         for (var r : records) {
           String id =
@@ -56,11 +66,13 @@ final class Relay {
                 r.offset());
             continue;
           }
-          db.update(
-              "UPDATE analytics_events SET received=clock_timestamp() WHERE id=? AND workspace::text||':'||member=? AND received IS NULL",
-              UUID.fromString(id),
-              key);
+          receipts.add(new Object[] {UUID.fromString(id), key});
         }
+        // Replaying a committed batch after a crash cannot advance receipt time.
+        if (!receipts.isEmpty())
+          db.batchUpdate(
+              "UPDATE analytics_events SET received=clock_timestamp() WHERE id=? AND workspace::text||':'||member=? AND received IS NULL",
+              receipts);
         if (!records.isEmpty()) consumer.commitSync(Duration.ofSeconds(4));
         long count = 0;
         for (var part : consumer.assignment()) count += consumer.currentLag(part).orElse(0);

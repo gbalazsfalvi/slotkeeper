@@ -19,9 +19,10 @@ import tools.jackson.databind.json.JsonMapper;
 final class Pipeline {
   private final ScheduledExecutorService workers =
       Executors.newScheduledThreadPool(
-          6, Thread.ofPlatform().daemon().name("analytics-", 0).factory());
-  private final Relay relay;
-  private final Assessments scores;
+          8, Thread.ofPlatform().daemon().name("analytics-", 0).factory());
+  private final String mode;
+  final Relay relay;
+  final Assessments scores;
   private final Rejections rejections;
   final SearchIndex index;
   final JdbcTemplate db;
@@ -33,7 +34,9 @@ final class Pipeline {
       TransactionTemplate tx,
       JsonMapper json,
       Rejections rejections,
-      @Value("${slotkeeper.alerts.bootstrap}") String broker) {
+      @Value("${slotkeeper.alerts.bootstrap}") String broker,
+      @Value("${slotkeeper.analytics.mode:embedded}") String mode) {
+    this.mode = mode;
     this.db = new JdbcTemplate(source);
     this.rejections = rejections;
     this.remote = new Remote(json);
@@ -44,8 +47,12 @@ final class Pipeline {
 
   @PostConstruct
   void start() {
-    schedule("broker", relay::run, 2000);
+
     schedule("counters", rejections::flush, 3000);
+    if ("api".equals(mode)) return;
+    if (!"embedded".equals(mode)) throw new IllegalArgumentException("Invalid analytics mode");
+    schedule("publisher", relay::publish, 2000);
+    schedule("broker", relay::consume, 2000);
     schedule("search", index::sync, 600);
     schedule("scoring", scores::update, 600);
     schedule("forest", scores::enrich, 1000);
@@ -58,7 +65,7 @@ final class Pipeline {
     void run() throws Exception;
   }
 
-  private void schedule(String name, Job job, int interval) {
+  void schedule(String name, Job job, int interval) {
     workers.scheduleWithFixedDelay(
         () -> {
           try {
@@ -77,14 +84,33 @@ final class Pipeline {
         TimeUnit.MILLISECONDS);
   }
 
+  boolean healthy() {
+    return unavailable.stream()
+        .allMatch(
+            name ->
+                name.equals("retention")
+                    || name.equals("metrics")
+                    || name.equals("broker") && relay.lag.get() >= 0);
+  }
+
   Set<String> unavailable() {
     var result = new TreeSet<>(unavailable);
+    if ("api".equals(mode)) {
+      for (String role : List.of("worker", "publisher")) {
+        if (!Boolean.TRUE.equals(
+            db.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM analytics_nodes WHERE role=? AND heartbeat>now()-interval '20 seconds' AND healthy)",
+                Boolean.class,
+                role))) result.add(role);
+      }
+      return result;
+    }
     if (relay.lag.get() >= 0) result.remove("broker");
     else result.add("broker");
     return result;
   }
 
-  private void prune() {
+  void prune() {
     db.update("DELETE FROM analytics_events WHERE happened<now()-interval '30 days'");
     db.update("DELETE FROM analytics_assessments WHERE observed<now()-interval '30 days'");
     db.update("DELETE FROM analytics_quarantine WHERE created<now()-interval '30 days'");
@@ -98,7 +124,7 @@ final class Pipeline {
         Map.of("query", Map.of("range", Map.of("at", Map.of("lt", "now-30d")))));
   }
 
-  private void metrics() {
+  void metrics() {
     var point = new LinkedHashMap<String, Object>();
     point.put("at", Instant.now().toString());
     point.put("lag", relay.lag.get());

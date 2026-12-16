@@ -98,6 +98,16 @@ public final class AlertKafkaClients {
    * @return owned consumer
    */
   public KafkaConsumer<byte[], byte[]> consumer() {
+    return consumer(8);
+  }
+
+  /**
+   * Open a consumer with an explicit receipt batch limit.
+   *
+   * @param limit maximum records per poll
+   * @return owned client
+   */
+  public KafkaConsumer<byte[], byte[]> consumer(int limit) {
     return new KafkaConsumer<>(
         Map.of(
             "bootstrap.servers",
@@ -111,7 +121,7 @@ public final class AlertKafkaClients {
             "allow.auto.create.topics",
             false,
             "max.poll.records",
-            8,
+            limit,
             "max.partition.fetch.bytes",
             65536,
             "fetch.max.bytes",

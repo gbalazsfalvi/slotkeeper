@@ -1,0 +1,302 @@
+{
+  "title": "Slotkeeper · Delivery and recovery",
+  "uid": "slotkeeper-delivery",
+  "editable": false,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "schemaVersion": 41,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Signed hold · last 1,024 requests",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_hold_p50_ms",
+          "refId": "A",
+          "legendFormat": "hold_p50_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_hold_p95_ms",
+          "refId": "B",
+          "legendFormat": "hold_p95_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_hold_p99_ms",
+          "refId": "C",
+          "legendFormat": "hold_p99_ms  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Kafka · assigned partition lag",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_partition_lag",
+          "refId": "A",
+          "legendFormat": "partition_lag  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Oldest outstanding event",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_oldest_outbox_seconds",
+          "refId": "A",
+          "legendFormat": "oldest_outbox_seconds  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_oldest_index_seconds",
+          "refId": "B",
+          "legendFormat": "oldest_index_seconds  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Processing backlog",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_outbox",
+          "refId": "A",
+          "legendFormat": "outbox  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_pending_index",
+          "refId": "B",
+          "legendFormat": "pending_index  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_pending_inference",
+          "refId": "C",
+          "legendFormat": "pending_inference  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Elasticsearch bulk · request latency",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_index_bulk_p50_ms",
+          "refId": "A",
+          "legendFormat": "index_bulk_p50_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_index_bulk_p95_ms",
+          "refId": "B",
+          "legendFormat": "index_bulk_p95_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_index_bulk_p99_ms",
+          "refId": "C",
+          "legendFormat": "index_bulk_p99_ms  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Forest batch · request latency",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_forest_batch_p50_ms",
+          "refId": "A",
+          "legendFormat": "forest_batch_p50_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_forest_batch_p95_ms",
+          "refId": "B",
+          "legendFormat": "forest_batch_p95_ms  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_forest_batch_p99_ms",
+          "refId": "C",
+          "legendFormat": "forest_batch_p99_ms  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Database connections",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_pool_active",
+          "refId": "A",
+          "legendFormat": "pool_active  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_pool_idle",
+          "refId": "B",
+          "legendFormat": "pool_idle  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_pool_waiting",
+          "refId": "C",
+          "legendFormat": "pool_waiting  {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Recovery and quarantine",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "slotkeeper"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        }
+      },
+      "targets": [
+        {
+          "expr": "slotkeeper_retry_pending",
+          "refId": "A",
+          "legendFormat": "retry_pending  {{instance}}"
+        },
+        {
+          "expr": "slotkeeper_quarantine",
+          "refId": "B",
+          "legendFormat": "quarantine  {{instance}}"
+        },
+        {
+          "expr": "up{job=\"receivers\"}",
+          "refId": "C",
+          "legendFormat": "up  {{instance}}"
+        }
+      ]
+    }
+  ]
+}
