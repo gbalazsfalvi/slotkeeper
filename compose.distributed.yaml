@@ -20,6 +20,8 @@ x-background: &background
     kafka: {condition: service_started}
     analytics-access: {condition: service_completed_successfully}
 services:
+  issuer:
+    image: slotkeeper-issuer-local:${DISTRIBUTED_TAG:-${SLOTKEEPER_OWNER_ID}}
   migrate:
     image: slotkeeper-local:${DISTRIBUTED_TAG:-${SLOTKEEPER_OWNER_ID}}
   forest:

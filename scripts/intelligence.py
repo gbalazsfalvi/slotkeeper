@@ -218,7 +218,7 @@ def recovery():
     return retained
 
 
-def exercise(report):
+def exercise(report, distributed=False):
     admin, member, dual = Session("morgan"), Session("alex"), Session("jordan")
     harbor = "/workspaces/"+admin.spaces["Harbor Works"]
     studio = "/workspaces/"+dual.spaces["Studio North"]
@@ -282,6 +282,12 @@ def exercise(report):
     wait_for(ready, "consumer catch-up")
     require(int(sql("SELECT count(*) FROM analytics_events a JOIN booking_events b ON b.id=a.id")) == 6,
             "Missing business events")
+    if distributed:
+        response=member.request(harbor+"/holds",body,200,key)
+        require(response["replayed"],"Signed receipt replay failed")
+        require(sql("SELECT count(*) FROM booking_events")=="6","Duplicate mutation")
+        report["signed_receipts"]="PASS"
+        return
     report["recovery_documents"] = recovery()
     # Sequential diagnostic, never used as a replacement for the existing PQC performance gates.
     def sample():

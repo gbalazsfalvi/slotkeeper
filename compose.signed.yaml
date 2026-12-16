@@ -1,0 +1,13 @@
+# Keep probes off the receiver JVM's CPU budget as far as possible. The
+# endpoint, HTTP 200 requirement, connection and request deadlines are unchanged.
+x-measured: &measured
+  healthcheck:
+    test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null --connect-timeout 2 --max-time 3 -w '%{http_code}' http://127.0.0.1:4190/actuator/health)\" = 200"]
+  environment:
+    JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1
+services:
+  issuer:
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1
+  app: *measured
+  app2: *measured
