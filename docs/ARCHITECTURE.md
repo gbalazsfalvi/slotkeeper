@@ -4,6 +4,14 @@ Slotkeeper is a local, synthetic room-reservation reference with a modular booki
 
 **Verification status:** the local v0.1.0 gate passed. [DELIVERY.md](DELIVERY.md) and the [original evidence](evidence/v0.1.0/README.md) record the exact tested revision and observations.
 
+## System map
+
+[Engineering handbook](handbook/README.md) · [Module, route and schema inventory](handbook/atlas.md) · [Decision records](decisions/README.md)
+
+![Distributed booking and analytics paths](handbook/figures/system.svg)
+
+The diagram below focuses on the booking and alert paths. The distributed profile adds a schema-aware publisher and two consumer groups, followed by search and assessment work. See the [event contract and fault drills](booking-events/README.md) for the exact delivery boundary.
+
 ## Components and dependencies
 
 ```mermaid
@@ -20,7 +28,7 @@ flowchart LR
     Measure[Isolated measurement artifact] -->|owned fixtures only| App
 ```
 
-The normal project edges are `application -> core + admission-protocol`, `issuer -> core + admission-protocol`, and `admission-protocol -> core`. The issuer has no application dependency. `measurement` may compose both only in its own separate classpath; neither normal product artifact contains it, `verification` or `training-target`.
+The normal project edges are `application -> core + admission-protocol + analytics`, `issuer -> admission-protocol`, and `admission-protocol -> core`. The issuer has no application dependency. `measurement` may compose both only in its own separate classpath; neither normal product artifact contains it, `verification` or `training-target`.
 
 | Module | Responsibility |
 | --- | --- |
@@ -28,6 +36,7 @@ The normal project edges are `application -> core + admission-protocol`, `issuer
 | `admission-protocol` | Closed JWS profile, fixed ML-DSA-65 primitive, pinned TLS, offline key bootstrap, workspace capacity and numeric telemetry SPI |
 | `issuer` | Independent mTLS-only executable, durable nonrefundable grants, one renewal and issuer-only signing material |
 | `application` | Authenticated browser API, receipt-first orchestration, public-key verification, atomic booking/redemption, JDBC adapters and packaged React UI |
+| `analytics` | Framework-independent event windows, rule contributions and fuzzy scoring shared by research and workers |
 | `measurement` | Owned disposable fixtures, Ed25519/budget-off comparison DI, physical/logical studies and typed portable reports |
 | `verification` / `training-target` | Preserved v1 verifier and separate intentionally vulnerable teaching artifact; excluded from normal runtime |
 

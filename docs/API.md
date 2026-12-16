@@ -1,6 +1,6 @@
 # Slotkeeper browser HTTP contract v1 with signed admission
 
-All paths are same-origin. JSON uses UTF-8. Times are ISO8601 UTC instants; workspace dates use its named zone. This contract is the implementation target until DELIVERY.md records observed verification.
+Browser paths are same-origin. JSON uses UTF-8. Times are ISO 8601 UTC instants; workspace dates use its named zone. Use the [route inventory](handbook/atlas.md) to locate handlers and the [delivery log](DELIVERY.md) for observed checks.
 
 ## Optional intelligence profile
 
@@ -8,19 +8,19 @@ See the [workspace admin endpoints and concurrency contract](intelligence/README
 
 ## Session and CSRF
 
-GET /api/session returns200 with {"authenticated":false,"serverNow":"instant"} or {"authenticated":true,"user":{"id":"uuid","displayName":"Alex"},"serverNow":"instant"}. It never returns a password/hash/token. GET /api/workspaces requires authentication and returns {"items":[{"id":"uuid","name":"Harbor Works","timeZone":"Europe/Budapest","role":"MEMBER"}]}.
+GET /api/session returns 200 with {"authenticated":false,"serverNow":"instant"} or {"authenticated":true,"user":{"id":"uuid","displayName":"Alex"},"serverNow":"instant"}. It never returns a password/hash/token. GET /api/workspaces requires authentication and returns {"items":[{"id":"uuid","name":"Harbor Works","timeZone":"Europe/Budapest","role":"MEMBER"}]}.
 
-GET /api/csrf returns {"headerName":"X-CSRF-TOKEN","token":"opaque"}. This token is private runtime state and must never be copied to public evidence. Anonymous token/session creation is bounded separately at60requests per fixed minute per actual peer; normal authenticated refresh uses the existing session.
+GET /api/csrf returns {"headerName":"X-CSRF-TOKEN","token":"opaque"}. This token is private runtime state and must never be copied to public evidence. Anonymous token/session creation is bounded separately at 60 requests per fixed minute per actual peer; normal authenticated refresh uses the existing session.
 
-POST /api/session uses application/x-www-form-urlencoded with username and password and the CSRF header. Success200 has the authenticated session view; bad credentials401 have a fixed generic error. Login rotates the session identity. Fetch CSRF again after login. POST /api/logout with the current CSRF header returns204, invalidates server session state and expires the cookie.
+POST /api/session uses application/x-www-form-urlencoded with username and password and the CSRF header. Success 200 has the authenticated session view; bad credentials 401 have a fixed generic error. Login rotates the session identity. Fetch CSRF again after login. POST /api/logout with the current CSRF header returns 204, invalidates server session state and expires the cookie.
 
-Cookie: SLOTKEEPER_SESSION; HttpOnly; SameSite=Lax; Path=/; idle timeout30minutes. Local HTTP uses Secure=false. Authentication credentials are never stored in browser localStorage.
+Cookie: SLOTKEEPER_SESSION; HttpOnly; SameSite=Lax; Path=/; idle timeout 30 minutes. Local HTTP uses Secure=false. Authentication credentials are never stored in browser localStorage.
 
 ## Rooms and availability
 
 GET /api/workspaces/{workspaceId}/rooms returns {"items":[{"id":"uuid","workspaceId":"uuid","name":"Oak","description":"A quiet room.","enabled":true}]} for an authorized member.
 
-Scoped admins can POST the collection with {"name":"Oak","description":"A quiet room."}, returning201. PATCH /rooms/{roomId} accepts only name, description and enabled; at least one must be supplied. Names are1–80 trimmed characters, descriptions0–500. User-supplied owner/workspace/role/ID fields are forbidden. Mutations return the room view. At most20rooms exist per workspace, including disabled rooms; concurrent creations share a durable workspace guard.
+Scoped admins can POST the collection with {"name":"Oak","description":"A quiet room."}, returning 201. PATCH /rooms/{roomId} accepts only name, description and enabled; at least one must be supplied. Names are 1–80 trimmed characters, descriptions 0–500. User-supplied owner/workspace/role/ID fields are forbidden. Mutations return the room view. At most 20 rooms exist per workspace, including disabled rooms; concurrent creations share a durable workspace guard.
 
 GET /api/workspaces/{workspaceId}/availability?roomId={uuid}&date=YYYY-MM-DD returns:
 
@@ -34,7 +34,7 @@ GET /api/workspaces/{workspaceId}/availability?roomId={uuid}&date=YYYY-MM-DD ret
 }
 ~~~
 
-Availability values: AVAILABLE, HELD, BOOKED, UNAVAILABLE. It exposes no other user's identity. Dates are today through today+6 in the workspace zone. Local schedule is09:00–17:00, daily, at30minute boundaries. Existing past slots remain unavailable. The durable database decision time is authoritative; the client countdown is advisory. `serverNow` is a nondecreasing booking timestamp, advanced from wall time through a persisted singleton fence. During a backward clock adjustment it may pause until wall time catches up;120timestamp seconds are not an unconditional physical-elapsed-time promise. See decisions/0005-durable-booking-time.md.
+Availability values: AVAILABLE, HELD, BOOKED, UNAVAILABLE. It exposes no other user's identity. Dates are today through today+6 in the workspace zone. Local schedule is 09:00–17:00, daily, at 30-minute boundaries. Existing past slots remain unavailable. The durable database decision time is authoritative; the client countdown is advisory. `serverNow` is a nondecreasing booking timestamp, advanced from wall time through a persisted singleton fence. During a backward clock adjustment it may pause until wall time catches up. 120 timestamp seconds are not an unconditional physical-elapsed-time promise. See decisions/0005-durable-booking-time.md.
 
 ## Slot alerts
 
@@ -64,7 +64,7 @@ Without a configured broker the feature reports disabled with an empty list and 
 
 ## Reservation views and mutations
 
-POST /api/workspaces/{workspaceId}/holds with {"roomId":"uuid","startAt":"2026-11-18T11:00:00Z"} and Idempotency-Key creates a hold. First creation201; an authorized same-key same-input replay200.
+POST /api/workspaces/{workspaceId}/holds with {"roomId":"uuid","startAt":"2026-11-18T11:00:00Z"} and Idempotency-Key creates a hold. First creation 201; an authorized same-key same-input replay 200.
 
 Fresh holds obtain an ML-DSA-65 permit over a separate authenticated service connection.
 There is no browser permit field, upload step or algorithm option. Three distinct approved
@@ -73,7 +73,7 @@ abandonment and later slot conflicts do not refund approvals. An exact authorize
 receipt remains recoverable during issuer outage and after permit expiry. The complete
 trust, renewal, clock and one-use contract is in [Signed hold admission](ADMISSION.md).
 
-POST /api/workspaces/{workspaceId}/reservations/{id}/confirm with empty JSON object and Idempotency-Key confirms an unexpired own hold. First transition200 and harmless replay200. POST /reservations/{id}/cancel with empty JSON object cancels an own HELD/CONFIRMED reservation; repeated own CANCELLED cancellation is harmless200. Expired/invalid transitions409. All paths include the same workspace prefix.
+POST /api/workspaces/{workspaceId}/reservations/{id}/confirm with empty JSON object and Idempotency-Key confirms an unexpired own hold. First transition 200 and harmless replay 200. POST /reservations/{id}/cancel with empty JSON object cancels an own HELD/CONFIRMED reservation; repeated own CANCELLED cancellation is harmless 200. Expired/invalid transitions 409. All paths include the same workspace prefix.
 
 Every success returns:
 
@@ -96,9 +96,9 @@ Every success returns:
 
 Status is HELD, CONFIRMED, CANCELLED or EXPIRED at the observed time. expiresAt records the original hold deadline even after confirmation; confirmedAt remains recorded after cancellation. A replay returns the same resource identity and current authorized state, not an invented historical status. No second business effect is applied.
 
-Idempotency-Key must match [A-Za-z0-9][A-Za-z0-9._:-]{7,127}. Its scope is workspace, authenticated actor and operation. Fingerprint input has an explicit field order, normalized UUIDs/Instant values and operation name; duplicate JSON keys/unknown fields are rejected before canonicalization. A different validated request under a retained key returns409 IDEMPOTENCY_CONFLICT. Records are retained for30days and at least until the linked slot has ended; an old request outside the booking horizon cannot recreate a past reservation after cleanup. Current authentication/authority and traffic admission precede receipt reuse.
+Idempotency-Key must match `[A-Za-z0-9][A-Za-z0-9._:-]{7,127}`. Its scope is workspace, authenticated actor and operation. Fingerprint input has an explicit field order, normalized UUIDs/Instant values and operation name; duplicate JSON keys/unknown fields are rejected before canonicalization. A different validated request under a retained key returns 409 IDEMPOTENCY_CONFLICT. Records are retained for 30 days and at least until the linked slot has ended; an old request outside the booking horizon cannot recreate a past reservation after cleanup. Current authentication/authority and traffic admission precede receipt reuse.
 
-GET /api/workspaces/{workspaceId}/reservations/{id} exposes an own scoped reservation; foreign ownership/workspace is404. GET /api/workspaces/{workspaceId}/my-bookings?page=0&size=20 returns {"items":[reservationView],"page":0,"size":20,"hasMore":false}. page is0–1000; size1–50. Order is startAt descending then ID.
+GET /api/workspaces/{workspaceId}/reservations/{id} exposes an own scoped reservation; foreign ownership/workspace is 404. GET /api/workspaces/{workspaceId}/my-bookings?page=0&size=20 returns {"items":[reservationView],"page":0,"size":20,"hasMore":false}. page is 0–1000; size 1–50. Order is startAt descending then ID.
 
 ## Quotas and activity
 
@@ -114,18 +114,18 @@ Stable error shape:
 {"type":"urn:slotkeeper:problem:slot-unavailable","title":"Slot unavailable","status":409,"code":"SLOT_UNAVAILABLE","detail":"This slot is no longer available. Choose another time.","requestId":"uuid"}
 ~~~
 
-Codes: VALIDATION_ERROR400, AUTHENTICATION_REQUIRED401, INVALID_CREDENTIALS401, FORBIDDEN403, CSRF_INVALID403, NOT_FOUND404, SLOT_UNAVAILABLE409, QUOTA_EXCEEDED409, HOLD_EXPIRED409, INVALID_STATE409, IDEMPOTENCY_CONFLICT409, PAYLOAD_TOO_LARGE413, UNSUPPORTED_MEDIA_TYPE415, RATE_LIMITED429, RESOURCE_BUSY503, SERVICE_UNAVAILABLE503, INTERNAL_ERROR500.
+Codes: VALIDATION_ERROR 400, AUTHENTICATION_REQUIRED 401, INVALID_CREDENTIALS 401, FORBIDDEN 403, CSRF_INVALID 403, NOT_FOUND 404, SLOT_UNAVAILABLE 409, QUOTA_EXCEEDED 409, HOLD_EXPIRED 409, INVALID_STATE 409, IDEMPOTENCY_CONFLICT 409, PAYLOAD_TOO_LARGE 413, UNSUPPORTED_MEDIA_TYPE 415, RATE_LIMITED 429, RESOURCE_BUSY 503, SERVICE_UNAVAILABLE 503, INTERNAL_ERROR 500.
 
-Signed-admission additions: ADMISSION_REJECTED403 for unverifiable authority,
-ADMISSION_EXPIRED409 for authority that expired before the locked booking decision,
-and ADMISSION_LIMITED429 for the nonrefundable rolling approval budget. The latter
+Signed-admission additions: ADMISSION_REJECTED 403 for unverifiable authority,
+ADMISSION_EXPIRED 409 for authority that expired before the locked booking decision,
+and ADMISSION_LIMITED 429 for the nonrefundable rolling approval budget. The latter
 includes a bounded 1–600-second Retry-After hint. Keep the same idempotency key on
 an ambiguous retry; choosing a new key creates a new intent and charge. Issuer,
-clock, ledger or compute unavailability returns a bounded503 for a fresh request.
+clock, ledger or compute unavailability returns a bounded 503 for a fresh request.
 
-A JDBC transaction-completion failure wrapped in TransactionSystemException returns SERVICE_UNAVAILABLE503 even when the driver provides no SQLState. Completion failures already translated to data-access exceptions retain their documented category, including RESOURCE_BUSY503 for transient resource failures. The write outcome can be unknown. Retry hold creation or confirmation with the original authorized scope, typed input and Idempotency-Key so a committed receipt resolves the result. A503 does not establish that no write committed. For operations without an idempotency receipt, inspect current authorized state before attempting another write.
+A JDBC transaction-completion failure wrapped in TransactionSystemException returns SERVICE_UNAVAILABLE 503 even when the driver provides no SQLState. Completion failures already translated to data-access exceptions retain their documented category, including RESOURCE_BUSY 503 for transient resource failures. The write outcome can be unknown. Retry hold creation or confirmation with the original authorized scope, typed input and Idempotency-Key so a committed receipt resolves the result. A 503 does not establish that no write committed. For operations without an idempotency receipt, inspect current authorized state before attempting another write.
 
-JSON bodies max16KiB; URL-form login fields are bounded before hashing; pagination/date/text limits above apply. Password input max256characters and username max80. Reject malformed/duplicate/unknown fields without echoing the input. Login20attempts per actual peer per UTC fixed minute; authenticated mutations60per actor/workspace per UTC fixed minute. Rate decisions are atomic across app processes. A mutation scope is checked for current membership before a rate bucket is allocated; foreign workspace probes cannot create unbounded buckets. 429 includes Retry-After to the next window, at least one second. A fixed-window boundary can permit a burst spanning two windows; this is documented behavior, not a rolling-window claim. Ignore client-supplied Forwarded/X-Forwarded-For when deriving the peer.
+JSON bodies max 16 KiB; URL-form login fields are bounded before hashing; pagination/date/text limits above apply. Password input max 256 characters and username max 80. Reject malformed/duplicate/unknown fields without echoing the input. Login 20 attempts per actual peer per UTC fixed minute; authenticated mutations 60 per actor/workspace per UTC fixed minute. Rate decisions are atomic across app processes. A mutation scope is checked for current membership before a rate bucket is allocated; foreign workspace probes cannot create unbounded buckets. 429 includes Retry-After to the next window, at least one second. A fixed-window boundary can permit a burst spanning two windows; this is documented behavior, not a rolling-window claim. Ignore client-supplied Forwarded/X-Forwarded-For when deriving the peer.
 
 ## Local health/ownership marker
 

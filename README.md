@@ -6,6 +6,14 @@ Fresh holds use a separate issuer, ML-DSA-65 permits and atomic one-use redempti
 
 ![Actual signed-path Slotkeeper booking interface](docs/images/slotkeeper-pqc-desktop.png)
 
+## Engineering handbook
+
+[Read the illustrated handbook](docs/handbook/slotkeeper-handbook.pdf) · [Browse the chapters](docs/handbook/README.md) · [Find a route, migration or test](docs/handbook/atlas.md)
+
+Follow one disputed room through admission, a database race, a lost response and independent consumer recovery. The [offline reader](docs/handbook/index.html) includes chapter search and links to the implementation. Download the HTML to use it outside GitHub.
+
+![Slotkeeper system map](docs/handbook/figures/system.svg)
+
 ## Follow an event across independent processes
 
 Start the [distributed demo](docs/distributed/README.md) with

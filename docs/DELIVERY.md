@@ -1,5 +1,9 @@
 # Local delivery record
 
+## Engineering handbook / 16 December 2026
+
+The [local handbook](handbook/README.md) documents the product at e95f56f. It includes 32 chapters, two appendices, 20 vector diagrams and a [generated implementation atlas](handbook/atlas.md). Four [decision records](decisions/README.md) describe the admission, alert, analytics and review boundaries. The [build procedure](../scripts/handbook/README.md) keeps the print and browser editions tied to the same Markdown. This documentation change adds no application code and leaves frozen evidence intact.
+
 ## Versioned booking events / 16 December 2026
 
 - Local distributed demo and disposable `events-verify` fixture only. [Contract, routing, recovery, measurements and screenshots](booking-events/README.md). Historical v1 studies and release assets are unchanged.
