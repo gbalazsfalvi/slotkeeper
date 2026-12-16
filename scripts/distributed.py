@@ -21,6 +21,7 @@ if MODE not in {
     "resilience-test",
     "ranking-research",
     "signed",
+    "control",
     "volume",
     "soak",
 }:
@@ -39,8 +40,11 @@ lab.COMPOSE += [
     "--profile",
     "rehearsal",
 ]
-if MODE == "signed" or DEMO:
+MEASURE_WRITES = MODE in ("signed", "control")
+if MEASURE_WRITES or DEMO:
     lab.COMPOSE += ["-f", "compose.signed.yaml"]
+if MEASURE_WRITES:
+    lab.COMPOSE += ["-f", "compose.trials.yaml"]
 PORT = (
     4206
     if DEMO
@@ -49,7 +53,7 @@ PORT = (
     else 4236
     if MODE == "volume"
     else 4246
-    if MODE == "signed"
+    if MEASURE_WRITES
     else 4226
 )
 lab.BASE = f"http://127.0.0.1:{PORT}"
@@ -220,7 +224,7 @@ def main():
         research()
         return
     if MODE == "distributed-benchmark":
-        for task in ("signed", "volume", "soak"):
+        for task in ("signed", "control", "volume", "soak"):
             subprocess.run([sys.executable, "-B", __file__, task], check=True)
         return
     if MODE == "distributed-down":
@@ -268,6 +272,7 @@ def main():
         {
             "resilience-test": lambda r: resilience.recovery(r, settled, save),
             "distributed-verify": verify,
+            "control": lambda r: crossover(r, save, PORT, settled),
             "signed": lambda r: crossover(r, save, PORT, settled),
             "soak": soak,
             "volume": lambda r: backlog.volume(r, save),

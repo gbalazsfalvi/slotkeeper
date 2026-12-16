@@ -1,0 +1,4 @@
+# Freeze routing across both arms of the latency experiment.
+services:
+  gateway:
+    volumes: ["./docker/trial-gateway.conf:/etc/nginx/conf.d/default.conf:ro"]

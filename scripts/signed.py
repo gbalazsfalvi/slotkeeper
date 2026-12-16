@@ -46,11 +46,13 @@ def configure(apis, workers):
         )
 
 
-def trial(index, base):
+def trial(index, base, warmup_routes=()):
     observations = []
-    for i in range(3):
-        session = lab.Session("write-" + str(index * 3 + i))
-        session.base = base
+    # Three writes per member stay within the real per-user quota.
+    routes = (*(warmup_routes or (base,)), base, base)
+    for i, route in enumerate(routes):
+        session = lab.Session("write-" + str(index * len(routes) + i))
+        session.base = route
         path = "/workspaces/" + session.spaces["Harbor Works"]
         room = session.request(path + "/rooms")["items"][0]["id"]
         day = (datetime.now(timezone.utc) + timedelta(days=2)).date().isoformat()
@@ -66,15 +68,15 @@ def trial(index, base):
             session.request(path + "/reservations/" + response["id"] + "/cancel", {})
             observations.append(elapsed)
     return dict(
-        warmup=observations[:3],
-        samples=observations[3:],
-        median_ms=statistics.median(observations[3:]),
+        warmup=observations[:-6],
+        samples=observations[-6:],
+        median_ms=statistics.median(observations[-6:]),
     )
 
 
 def crossover(report, save, port, settled):
     require(
-        lab.MODE == "signed" and sql("SELECT count(*) FROM booking_events") == "0",
+        lab.MODE in ("signed", "control") and sql("SELECT count(*) FROM booking_events") == "0",
         "Disposable signed fixture required",
     )
     sql("""WITH members AS (
@@ -84,18 +86,25 @@ def crossover(report, save, port, settled):
          INSERT INTO workspace_memberships(workspace_id,user_id,role)
          SELECT w.id,m.id,'MEMBER' FROM workspaces w CROSS JOIN members m WHERE w.name='Harbor Works'""")
     report.update(trials=[], api_cpu=1, worker_cpu=1.5, tiered_stop_at_level=1)
+    control = lab.MODE == "control"
+    configs = tuple(pair for pair in CONFIGS if pair[0] == 2) if control else CONFIGS
+    warmup_routes = (lab.BASE, f"http://127.0.0.1:{port + 1}") if control else ()
+    transitions = 24 if control else 18
     for repeat in range(5):
-        for apis, workers in CONFIGS if repeat % 2 == 0 else reversed(CONFIGS):
+        for apis, workers in configs if repeat % 2 == 0 else reversed(configs):
             configure(apis, workers)
             before = int(sql("SELECT count(*) FROM analytics_events"))
             sample = trial(
-                len(report["trials"]), f"http://127.0.0.1:{port + 2 if apis == 2 else port}"
+                len(report["trials"]),
+                f"http://127.0.0.1:{port + 2 if apis == 2 else port}",
+                warmup_routes,
             )
             sample.update(apis=apis, workers=workers, repeat=repeat + 1)
             wait_for(settled, "signed backlog")
             added = int(sql("SELECT count(*) FROM analytics_events")) - before
-            require(added == (18 if workers else 0), "Capture count mismatch")
+            require(added == (transitions if workers else 0), "Capture count mismatch")
             report["trials"].append(sample)
             save(report)
-    require(sql("SELECT count(*) FROM booking_events") == "360", "Lost transitions")
-    report.update(events=360, signed=180, timed=120)
+    total = 5 * len(configs) * transitions
+    require(sql("SELECT count(*) FROM booking_events") == str(total), "Lost transitions")
+    report.update(events=total, signed=total // 2, timed=5 * len(configs) * 6)
