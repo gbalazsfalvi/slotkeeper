@@ -12,6 +12,7 @@ final class SearchIndex {
   private final JdbcTemplate db;
   private final Remote remote;
   private boolean ready;
+  private long nextCheck;
 
   SearchIndex(JdbcTemplate db, Remote remote) {
     this.db = db;
@@ -71,7 +72,8 @@ final class SearchIndex {
 
   synchronized void sync() {
     try {
-      if (!ready) {
+      if (!ready || System.nanoTime() - nextCheck >= 0) {
+        nextCheck = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
         if (remote.call("HEAD", BASE + "_alias/" + ALIAS, null) == null) rebuild();
         ready = true;
       }
@@ -92,7 +94,13 @@ final class SearchIndex {
           .append('\n');
       body.append(remote.json.writeValueAsString(doc)).append('\n');
     }
-    var items = remote.call("POST", BASE + target + "/_bulk", body.toString()).path("items");
+    var items =
+        remote
+            .call(
+                "POST",
+                BASE + target + "/_bulk" + (rebuilding ? "" : "?require_alias=true"),
+                body.toString())
+            .path("items");
     if (items.size() != rows.size()) throw new IllegalStateException("Incomplete bulk");
     for (int i = 0; i < items.size(); i++) {
       var row = rows.get(i);

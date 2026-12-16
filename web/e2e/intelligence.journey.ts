@@ -1,0 +1,61 @@
+import { test, expect } from "@playwright/test";
+import { readFile, mkdir } from "node:fs/promises";
+for (const width of [1440, 390]) {
+  test(
+    "investigations and event filters at " + width,
+    async ({ page, request }) => {
+      const config = await readFile("../.local/runtime/compose.env", "utf8");
+      const id = /^SLOTKEEPER_APP_INSTANCE_ID=([\da-f-]{36})\r?$/im.exec(
+        config,
+      )?.[1];
+      expect(id).toBeTruthy();
+      expect(
+        await (await request.get("/api/instance", { maxRedirects: 0 })).json(),
+      ).toMatchObject({ instanceId: id, project: "Slotkeeper", mode: "LOCAL" });
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 980 });
+      await page.goto("/");
+      await page.getByLabel("Username", { exact: true }).fill("morgan");
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill("Slotkeeper-Local-Only!");
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.getByRole("button", { name: "Activity", exact: true }).click();
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      await button("Intelligence").click();
+      const shot = async (name: string) => {
+        await page.evaluate(() => document.fonts.ready);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+        await mkdir("../.local/illustrations", { recursive: true });
+        await page.screenshot({
+          path: "../.local/illustrations/" + name + "-" + width + ".png",
+          fullPage: true,
+          animations: "disabled",
+        });
+      };
+      await expect(page.getByText("Hourly activity")).toBeVisible();
+      await shot("overview");
+      await button("Investigations").click();
+      await expect(
+        page.getByText("Isolation Forest", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("if-v2-seed-721", { exact: false }),
+      ).toBeVisible();
+      await shot("review");
+      await button("Model observations").click();
+      await expect(
+        page.getByText("Observed", { exact: true }).first(),
+      ).toBeVisible();
+      await button("Event explorer").click();
+      await page.getByLabel("Event type").selectOption("EXPIRED");
+      await button("Apply filters").click();
+      await expect(page.locator(".intel-event").first()).toContainText(
+        "Expired",
+      );
+      await shot("events");
+    },
+  );
+}

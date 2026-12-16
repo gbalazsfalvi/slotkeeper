@@ -239,6 +239,7 @@ export function server(options: FixtureOptions = {}) {
         });
       if (url.endsWith("/reservations/reservation-one"))
         return json(booking ?? held);
+      if (url.endsWith("/analytics")) return json({ enabled: false });
       if (url.includes("/activity?"))
         return json({
           items: [

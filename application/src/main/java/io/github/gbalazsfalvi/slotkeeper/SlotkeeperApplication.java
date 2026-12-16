@@ -16,6 +16,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
       "io.github.gbalazsfalvi.slotkeeper.http",
       "io.github.gbalazsfalvi.slotkeeper.security",
       "io.github.gbalazsfalvi.slotkeeper.persistence",
+      "io.github.gbalazsfalvi.slotkeeper.intelligence",
       "io.github.gbalazsfalvi.slotkeeper.admission"
     })
 @EnableScheduling

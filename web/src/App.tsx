@@ -20,7 +20,7 @@ import { WorkspacePicker } from "./workspaces/WorkspacePicker";
 import { AvailabilityView } from "./reservations/AvailabilityView";
 import { MyBookings } from "./reservations/MyBookings";
 import { RoomsView } from "./admin/RoomsView";
-import { ActivityView } from "./admin/ActivityView";
+import { ActivityHub } from "./admin/Intelligence";
 import { EmptyState, ErrorNotice, Loading } from "./shared/Feedback";
 import { useCooldown, useResource } from "./shared/hooks";
 
@@ -239,7 +239,7 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
     rooms: ["Manage rooms", "Keep the spaces in your workspace up to date."],
     activity: [
       "Workspace activity",
-      "A record of successful booking changes in this workspace.",
+      "Explore booking history and review activity in this workspace.",
     ],
   };
   return (
@@ -374,7 +374,7 @@ function WorkspaceConsole({ workspace }: { workspace: Workspace }) {
               />
             )}
             {view === "activity" && admin && (
-              <ActivityView
+              <ActivityHub
                 workspace={workspace}
                 rooms={rooms.data?.items ?? []}
               />

@@ -233,6 +233,32 @@ export class ApiClient {
       `/workspaces/${encodeURIComponent(workspaceId)}/my-bookings?page=${page}&size=20`,
       { signal },
     );
+  overview = (id: string, signal: AbortSignal) =>
+    this.request<import("./intelligence").Overview>(
+      `/workspaces/${encodeURIComponent(id)}/analytics`,
+      { signal },
+    );
+  events = (id: string, query: URLSearchParams, signal: AbortSignal) =>
+    this.request<
+      import("./intelligence").Results<import("./intelligence").Observation>
+    >(`/workspaces/${encodeURIComponent(id)}/events?${query}`, { signal });
+  cases = (
+    id: string,
+    page: number,
+    observations: boolean,
+    signal: AbortSignal,
+  ) =>
+    this.request<
+      import("./intelligence").Results<import("./intelligence").Assessment>
+    >(
+      `/workspaces/${encodeURIComponent(id)}/investigations?page=${page}&observations=${observations}`,
+      { signal },
+    );
+  decision = (workspace: string, id: string, version: number, action: string) =>
+    this.mutate<{ state: string; version: number }>(
+      `/workspaces/${encodeURIComponent(workspace)}/investigations/${encodeURIComponent(id)}/decisions`,
+      { version, action },
+    );
   activity = (workspaceId: string, page: number, signal?: AbortSignal) =>
     this.request<Page<ActivityEvent>>(
       `/workspaces/${encodeURIComponent(workspaceId)}/activity?page=${page}&size=20`,

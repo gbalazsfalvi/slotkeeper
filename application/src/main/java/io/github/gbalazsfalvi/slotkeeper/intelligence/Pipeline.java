@@ -88,7 +88,10 @@ final class Pipeline {
     db.update("DELETE FROM analytics_events WHERE happened<now()-interval '30 days'");
     db.update("DELETE FROM analytics_assessments WHERE observed<now()-interval '30 days'");
     db.update("DELETE FROM analytics_quarantine WHERE created<now()-interval '30 days'");
-    index.prune();
+    if (remote.call("HEAD", SearchIndex.BASE + "_alias/" + SearchIndex.ALIAS, null) != null)
+      index.prune();
+    // A cold cluster does not have metrics until the first 15-second sample.
+    if (remote.call("HEAD", SearchIndex.BASE + "booking-ops-v1", null) == null) return;
     remote.call(
         "POST",
         SearchIndex.BASE + "booking-ops-v1/_delete_by_query?conflicts=proceed",
